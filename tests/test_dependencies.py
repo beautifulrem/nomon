@@ -1,8 +1,8 @@
 """docs/dependencies.md has a line for everything that we chose to depend on, and none for what is gone (SEC-04).
 
-Every program is one exact version with a hash, an image would need the hash of its content, no Python package in the
-lock file is younger than a week, and the licences fit the rule for codecs (SEC-09). deploy/test_locks.py shows that
-the tools keep to the lock files.
+Every program is one exact version, the tools of the checks with a hash, an image would need the hash of its content, no
+Python package in the lock file is younger than a week, and the licences fit the rule for codecs (SEC-09).
+deploy/test_locks.py shows that the tools keep to the lock files.
 """
 
 import json
@@ -19,10 +19,15 @@ from tests.test_links import ROOT, SKIP
 MACHINES = ("linux-x64", "linux-arm64", "macos-arm64")
 ROW = re.compile(r"^\| ([\w./-]+) \| ([^|\s][^|]*) \|(?: [^|\s][^|]*\|){2}$", re.MULTILINE)
 LISTS = ("pyproject.toml", "mise.toml", "package.json", "Cargo.toml", "fetch.sh", ".github/workflows/*.yml")
-IMAGES = {  # {kind of file: how a line of it asks for a container image}
-    r"(^|/)(Docker|Container)file[^/]*$": r"^\s*FROM\s+(?!scratch\b)",
-    r"\.ya?ml$": r"^\s*-?\s*(image|container):\s*\S|docker://",
-    r"\.(sh|service|ya?ml)$|(^|/)Makefile$": r"\b(docker|podman)\s+(run|pull|create)\b",
+# What a module of ours may link beside the licences of `list.licences`. The exception of LLVM only allows more than
+# Apache-2.0 does, and CC0-1.0 gives up every right, so neither asks for anything that our own licence does not give.
+ALSO_LINKED = {"Apache-2.0 WITH LLVM-exception", "CC0-1.0"}
+IMAGES = {  # {kind of file: how a line of it asks for a container image; the group is where the name of it stands}
+    r"(^|/)(Docker|Container)file[^/]*$": r"(?i)^\s*FROM\s+(?:--\S+\s+)*(?!scratch\b)(\S+)",
+    r"\.ya?ml$": r"(?:^\s*-?\s*(?:image|container):\s*|docker://)(\S+)",
+    r"\.container$": r"(?i)^\s*Image\s*=\s*(\S+)",
+    # A command has options before the name, so its place is all of the command, up to the next one of the line.
+    r"\.(sh|service|ya?ml)$|(^|/)Makefile$": r"\b(?:docker|podman)\s+(?:run|pull|create)\b([^;&|]*)",
 }
 
 
@@ -60,7 +65,8 @@ def test_every_dependency_has_a_line():
     assert used == {place: set(listed().get(place, {})) for place in used}
 
 
-def test_every_program_is_one_version_with_a_hash():
+def test_every_program_is_one_version_and_the_tools_have_a_hash():
+    """Python has its hash inside uv and Rust in the list of its release, so the repository holds none for these two."""
     tools = tomllib.loads((ROOT / "mise.toml").read_text())["tools"]
     rust = tomllib.loads((ROOT / "rust-toolchain.toml").read_text())["toolchain"]["channel"]
     pins = tools | {"python": (ROOT / ".python-version").read_text().strip(), "rust": rust}
@@ -75,14 +81,23 @@ def test_every_program_is_one_version_with_a_hash():
     assert {name: found for name, found in hashes.items() if not all(found)} == {}
     assert {name: locked[name][0]["version"] for name in tools} == tools
 
+    # mise brings these tools. The workflow installs it: one version, and for each machine the hash of the program.
+    workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text()
+    assert re.search(r"^ +version: \d+\.\d+\.\d+\n +sha256: \$\{\{ matrix\.mise \}\}$", workflow, re.MULTILINE)
+    assert len(re.findall(r'^ +- \{ machine: [\w.-]+, mise: "[0-9a-f]{64}" \}$', workflow, re.MULTILINE)) == len(
+        MACHINES
+    )
+
 
 def loose_images(name: str, text: str) -> list[str]:
     """Lines of a file that ask for a container image without the hash of its content."""
     asks = [how for kind, how in IMAGES.items() if re.search(kind, name)]
+    pinned = re.compile(r"@sha256:[0-9a-f]{64}\b")
     return [
         line.strip()
         for line in text.splitlines()
-        if any(re.search(how, line) for how in asks) and not re.search(r"@sha256:[0-9a-f]{64}\b", line)
+        # Without its comment: a hash there pins nothing.
+        if any(not pinned.search(place) for how in asks for place in re.findall(how, re.sub(r"(^|\s)#.*", "", line)))
     ]
 
 
@@ -104,6 +119,16 @@ def test_every_image_is_pinned_by_the_hash_of_its_content():
         "- uses: docker://alpine:3",
     ]
     assert loose_images("deploy/install.sh", f"podman run {pinned}\ndocker pull debian:13") == ["docker pull debian:13"]
+    # The hash has to stand in the name of the image that is asked for, not somewhere on its line.
+    for name, line in {
+        "deploy/Dockerfile": "from debian:13",
+        "deploy/compose.yaml": f"image: postgres:18 # was {pinned}",
+        "deploy/install.sh": f"docker pull {pinned} && docker run --rm alpine:3",
+        "deploy/nomon.container": "Image=docker.io/library/debian:13",
+    }.items():
+        assert loose_images(name, line) == [line]
+    assert loose_images("deploy/install.sh", f"docker run --rm -v data:/data {pinned} make") == []
+    assert loose_images("deploy/nomon.container", f"Image=docker.io/library/{pinned}") == []
     assert loose_images("docs/formats.md", "docker run debian:13") == []  # a page installs nothing
 
 
@@ -128,7 +153,7 @@ def test_the_programs_of_the_checks_wait_a_week_too():
 
 
 def test_our_licence_and_those_of_the_first_codecs_are_on_the_list():
-    """A codec may carry only a licence of `list.licences`. Our own code and what our first codecs link must fit too."""
+    """A codec may carry only a licence of `list.licences`. Ours does, and every part that our first codecs link fits."""
     allowed = set(names("licences"))
     assert tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["license"] == "Apache-2.0"
     assert "Apache-2.0" in allowed
@@ -136,9 +161,11 @@ def test_our_licence_and_those_of_the_first_codecs_are_on_the_list():
 
     linked = listed()["codecs"]
     assert set(linked) >= {"xz", "brotli"}
-    # An exception of LLVM only allows more. "or" means that we may choose.
-    fits = {
-        name: allowed & set(licence.removesuffix(" WITH LLVM-exception").split(" or "))
+    # "and" joins the parts, which all have to fit; "or" means that we may choose.
+    unfit = {
+        (name, part)
         for name, licence in linked.items()
+        for part in licence.split(" and ")
+        if not (allowed | ALSO_LINKED) & set(part.split(" or "))
     }
-    assert [name for name, found in fits.items() if not found] == []
+    assert unfit == set()

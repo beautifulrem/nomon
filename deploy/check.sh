@@ -107,11 +107,11 @@ check_secrets() { # in every commit up to this one, in what is staged and in oth
 check_dependencies() { # known holes and licences of all packages in the lock files; cargo-deny has the licences of Rust
 	local file code try locks=()
 	while IFS= read -r -d '' file; do locks+=(--lockfile "$file"); done < <(list '*uv.lock' '*Cargo.lock' '*package-lock.json')
-	for try in 1 2 3; do # 127 is no finding: the scanner could not reach its data. It is asked three times.
+	for try in 1 2 3; do # 1 is a finding. 129 (osv.dev did not answer) and 127 (another error) are none: asked three times
 		osv-scanner scan source --config osv-scanner.toml --licenses="$LICENCES" "${locks[@]}" && return
 		code=$?
-		[ $code -eq 127 ] || break
-		echo "The scanner could not reach its data (try $try of 3)."
+		[ $code -eq 127 ] || [ $code -eq 129 ] || break
+		echo "The scanner ended with an error that is no finding (try $try of 3)."
 	done
 	return $code
 }

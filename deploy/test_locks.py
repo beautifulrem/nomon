@@ -1,7 +1,8 @@
-"""What the lock files promise holds (SEC-04): an install refuses another hash, and no tool takes a young version.
+"""What the lock files promise holds (SEC-04): an install refuses another file, and no tool takes a young version.
 
-For the second, a server on this machine plays the package index of each tool. It offers a package `waits` in two
-versions: 1.0.0 came out an hour more than seven days ago, 2.0.0 an hour less. The tools read our own settings.
+A server on this machine plays the package index of each tool. It offers a package `waits` in two versions: 1.0.0 came
+out an hour more than seven days ago, 2.0.0 an hour less. The tools read our own settings. deploy/ages.py, which lists
+what is young in a lock file, reads the lock files that the tools wrote here.
 """
 
 import base64
@@ -20,6 +21,7 @@ from threading import Thread
 
 import pytest
 
+from deploy import ages
 from tests.test_links import ROOT
 
 AGES = {"1.0.0": timedelta(days=7, hours=1), "2.0.0": timedelta(days=7, hours=-1)}
@@ -27,9 +29,7 @@ NPMRC = ROOT / "website" / ".npmrc"
 
 
 def run(folder: Path, *command: str, **settings: str) -> subprocess.CompletedProcess:
-    """Run a tool in a folder, without the proxy that would keep it from reaching this machine."""
-    env = {name: value for name, value in os.environ.items() if "proxy" not in name.lower()} | settings
-    return subprocess.run(command, check=False, cwd=folder, env=env, capture_output=True, text=True)
+    return subprocess.run(command, check=False, cwd=folder, env=os.environ | settings, capture_output=True, text=True)
 
 
 def test_an_install_refuses_another_hash(tmp_path):
@@ -50,8 +50,14 @@ def test_an_install_refuses_another_hash(tmp_path):
 
 
 @pytest.fixture
-def index():
-    """An index on this machine: its address, {path: (type, content)}, and {version of `waits`: when it came out}."""
+def index(monkeypatch):
+    """An index on this machine: its address, {path: (type, content)}, and {version of `waits`: when it came out}.
+
+    It is asked without the proxy, which may be another machine. The install above needs the proxy where there is one.
+    """
+    for name in [name for name in os.environ if "proxy" in name.lower()]:
+        monkeypatch.delenv(name)
+    monkeypatch.setenv("no_proxy", "127.0.0.1")  # without any such name, Python on macOS takes the proxy of the system
     pages: dict[str, tuple[str, bytes]] = {}
 
     class Page(BaseHTTPRequestHandler):
@@ -76,6 +82,13 @@ def index():
     yield f"http://127.0.0.1:{server.server_port}", pages, times
     server.shutdown()
     server.server_close()
+
+
+def test_only_the_index_on_this_machine_is_asked_without_the_proxy(monkeypatch, request, tmp_path):
+    monkeypatch.setenv("HTTPS_PROXY", "http://proxy.example:3128")
+    assert run(tmp_path, "printenv", "HTTPS_PROXY").stdout == "http://proxy.example:3128\n"
+    request.getfixturevalue("index")
+    assert run(tmp_path, "printenv", "HTTPS_PROXY").returncode == 1
 
 
 def wheel(version: str) -> bytes:
@@ -116,50 +129,81 @@ def test_uv_waits_a_week(index, tmp_path):
     assert 'name = "waits"\nversion = "2.0.0"' in (tmp_path / "uv.lock").read_text()
 
 
-def package(version: str) -> bytes:
-    """An empty JavaScript package."""
-    data, content = io.BytesIO(), json.dumps({"name": "waits", "version": version}).encode()
+def archive(files: dict[str, str]) -> bytes:
+    """A .tar.gz with these files."""
+    data = io.BytesIO()
     with tarfile.open(fileobj=data, mode="w:gz") as file:
-        about = tarfile.TarInfo("package/package.json")
-        about.size = len(content)
-        file.addfile(about, io.BytesIO(content))
+        for name, content in files.items():
+            about = tarfile.TarInfo(name)
+            about.size = len(content.encode())
+            file.addfile(about, io.BytesIO(content.encode()))
     return data.getvalue()
 
 
-@pytest.mark.skipif(not NPMRC.exists(), reason="this copy of the repository has no home page, so nothing for npm")
-def test_npm_waits_a_week(index, tmp_path):
+@pytest.fixture
+def npm(index, tmp_path):
+    """Runs npm in a project that takes `waits` from the index on this machine, under the settings of the home page."""
+    if not NPMRC.exists():
+        pytest.skip("this copy of the repository has no home page, so nothing for npm")
     address, pages, times = index
     versions = {}
     for version in times:
-        content = package(version)
+        content = archive({"package/package.json": json.dumps({"name": "waits", "version": version})})
         pages[f"/waits-{version}.tgz"] = ("application/octet-stream", content)
         integrity = "sha512-" + base64.b64encode(hashlib.sha512(content).digest()).decode()
         place = {"tarball": f"{address}/waits-{version}.tgz", "integrity": integrity}
         versions[version] = {"name": "waits", "version": version, "dist": place}
     page = {"name": "waits", "dist-tags": {"latest": "2.0.0"}, "versions": versions, "time": times}
     pages["/waits"] = ("application/json", json.dumps(page).encode())
-
     (tmp_path / ".npmrc").write_text(NPMRC.read_text() + f"registry={address}\n")
     (tmp_path / "package.json").write_text('{"name": "scratch"}')
-    install = ("npm", "install", "--no-audit", "--no-fund", f"--cache={tmp_path / 'cache'}")
+
+    def run_npm(*command: str, cache: str = "cache") -> subprocess.CompletedProcess:
+        once = "--fetch-retries=0"  # or a file that is refused is asked for again, for two minutes
+        return run(tmp_path, "npm", *command, "--no-audit", "--no-fund", once, f"--cache={tmp_path / cache}")
+
+    return run_npm
+
+
+def test_npm_waits_a_week(index, npm, tmp_path):
+    lock = tmp_path / "package-lock.json"
 
     def chosen() -> str:
-        return json.loads((tmp_path / "package-lock.json").read_text())["packages"]["node_modules/waits"]["version"]
+        return json.loads(lock.read_text())["packages"]["node_modules/waits"]["version"]
 
-    assert run(tmp_path, *install, "waits").returncode == 0
+    assert npm("install", "waits").returncode == 0
     assert chosen() == "1.0.0"
-    assert run(tmp_path, *install, "waits@2.0.0").returncode != 0
+    assert npm("install", "waits@2.0.0").returncode != 0
     assert chosen() == "1.0.0"
-    # What docs/dependencies.md says for a fix that cannot wait.
-    assert run(tmp_path, *install, "--min-release-age=0", "waits@2.0.0").returncode == 0
+    assert ages.young(ages.packages(lock, index[0])) == {}
+    # What docs/dependencies.md says for a fix that cannot wait. The lock file does not show it, deploy/ages.py does.
+    assert npm("install", "--min-release-age=0", "waits@2.0.0").returncode == 0
     assert chosen() == "2.0.0"
+    assert list(ages.young(ages.packages(lock, index[0]))) == ["waits 2.0.0"]
 
 
-def test_cargo_waits_a_week(index, tmp_path):
+def test_npm_refuses_another_file(index, npm):
+    assert npm("install", "--package-lock-only", "waits").returncode == 0
+    kind, locked = index[1]["/waits-1.0.0.tgz"]
+    index[1]["/waits-1.0.0.tgz"] = (kind, archive({"package/package.json": '{"name": "waits", "version": "1.0.1"}'}))
+    refused = npm("ci", cache="first")
+    assert refused.returncode != 0
+    assert "EINTEGRITY" in refused.stderr
+    index[1]["/waits-1.0.0.tgz"] = (kind, locked)
+    assert npm("ci", cache="second").returncode == 0  # so nothing but the hash stood in the way
+
+
+@pytest.fixture
+def cargo(index, tmp_path):
+    """Runs cargo in a project that asks for a version of `waits` from the index on this machine, under our settings."""
     address, pages, times = index
-    # A lock file needs no file of the package, so the hash of one is never compared.
-    entry = {"name": "waits", "deps": [], "cksum": "0" * 64, "features": {}, "yanked": False}
-    lines = [entry | {"vers": version, "pubtime": time} for version, time in times.items()]
+    lines = []
+    for version, time in times.items():
+        about = f'[package]\nname = "waits"\nversion = "{version}"\nedition = "2024"\n'
+        content = archive({f"waits-{version}/Cargo.toml": about, f"waits-{version}/src/lib.rs": ""})
+        pages[f"/crates/waits/{version}/download"] = ("application/gzip", content)
+        entry = {"name": "waits", "vers": version, "deps": [], "features": {}, "yanked": False, "pubtime": time}
+        lines.append(entry | {"cksum": hashlib.sha256(content).hexdigest()})
     pages["/index/config.json"] = ("application/json", json.dumps({"dl": f"{address}/crates"}).encode())
     pages["/index/wa/it/waits"] = ("text/plain", "\n".join(map(json.dumps, lines)).encode())
 
@@ -170,17 +214,34 @@ def test_cargo_waits_a_week(index, tmp_path):
     (tmp_path / "src").mkdir()
     (tmp_path / "src" / "lib.rs").touch()
     project = '[package]\nname = "scratch"\nversion = "0.0.0"\nedition = "2024"\n\n[dependencies]\nwaits = "{}"\n'
-    home = {"CARGO_HOME": str(tmp_path / "home")}
 
-    (tmp_path / "Cargo.toml").write_text(project.format("*"))
-    assert run(tmp_path, "cargo", "generate-lockfile", **home).returncode == 0
-    assert 'name = "waits"\nversion = "1.0.0"' in (tmp_path / "Cargo.lock").read_text()
+    def run_cargo(wish: str, *command: str, **settings: str) -> subprocess.CompletedProcess:
+        (tmp_path / "Cargo.toml").write_text(project.format(wish))
+        return run(tmp_path, "cargo", *command, CARGO_HOME=str(tmp_path / "home"), **settings)
 
-    (tmp_path / "Cargo.toml").write_text(project.format("=2.0.0"))
-    assert run(tmp_path, "cargo", "generate-lockfile", **home).returncode != 0
+    return run_cargo
 
-    # What docs/dependencies.md says for a fix that cannot wait.
-    (tmp_path / "Cargo.toml").write_text(project.format("*"))
-    allow = home | {"CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE": "allow"}
-    assert run(tmp_path, "cargo", "update", "--package", "waits", "--precise", "2.0.0", **allow).returncode == 0
-    assert 'name = "waits"\nversion = "2.0.0"' in (tmp_path / "Cargo.lock").read_text()
+
+def test_cargo_waits_a_week(index, cargo, tmp_path):
+    lock = tmp_path / "Cargo.lock"
+    assert cargo("*", "generate-lockfile").returncode == 0
+    assert 'name = "waits"\nversion = "1.0.0"' in lock.read_text()
+    assert cargo("=2.0.0", "generate-lockfile").returncode != 0
+    assert ages.young(ages.crates(lock, f"{index[0]}/index")) == {}
+
+    # What docs/dependencies.md says for a fix that cannot wait. The lock file does not show it, deploy/ages.py does.
+    allow = {"CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE": "allow"}
+    assert cargo("*", "update", "--package", "waits", "--precise", "2.0.0", **allow).returncode == 0
+    assert 'name = "waits"\nversion = "2.0.0"' in lock.read_text()
+    assert list(ages.young(ages.crates(lock, f"{index[0]}/index"))) == ["waits 2.0.0"]
+
+
+def test_cargo_refuses_another_file(index, cargo):
+    assert cargo("*", "generate-lockfile").returncode == 0
+    kind, locked = index[1]["/crates/waits/1.0.0/download"]
+    index[1]["/crates/waits/1.0.0/download"] = (kind, archive({"waits-1.0.0/src/lib.rs": "pub fn more() {}"}))
+    refused = cargo("*", "fetch", "--locked")
+    assert refused.returncode != 0
+    assert "failed to verify the checksum of `waits v1.0.0" in refused.stderr
+    index[1]["/crates/waits/1.0.0/download"] = (kind, locked)
+    assert cargo("*", "fetch", "--locked").returncode == 0  # so nothing but the hash stood in the way

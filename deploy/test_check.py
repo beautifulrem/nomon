@@ -49,12 +49,16 @@ def test_a_broken_branch_is_refused(copy, git, check, file, added, message):
     assert done.stdout.endswith(f"Refused by: {check}\n")
 
 
-@pytest.mark.parametrize(("answers_from", "code", "calls"), [(2, 0, 2), (3, 0, 3), (4, 1, 3)])
-def test_a_scanner_without_its_data_is_asked_three_times(copy, tmp_path, answers_from, code, calls):
-    """The scanner ends with 127 when it cannot reach the lists of holes and licences. That is no finding."""
+@pytest.mark.parametrize(
+    ("answers_from", "ends_with", "code", "calls"),
+    [(2, 127, 0, 2), (3, 129, 0, 3), (4, 127, 1, 3), (4, 129, 1, 3), (2, 1, 1, 1)],
+)
+def test_a_scanner_that_ends_with_an_error_is_asked_three_times(copy, tmp_path, answers_from, ends_with, code, calls):
+    """The scanner ends with 129 when osv.dev does not answer and with 127 for another error. Only 1 is a finding."""
     scanner = tmp_path / "bin" / "osv-scanner"
     scanner.parent.mkdir()
-    scanner.write_text('#!/bin/sh\necho call >>"$CALLS"\n[ "$(wc -l <"$CALLS")" -ge "$ANSWERS_FROM" ] || exit 127\n')
+    ends = '[ "$(wc -l <"$CALLS")" -ge "$ANSWERS_FROM" ] || exit "$ENDS_WITH"'
+    scanner.write_text(f'#!/bin/sh\necho call >>"$CALLS"\n{ends}\n')
     scanner.chmod(0o755)
     settings = {
         **os.environ,
@@ -62,6 +66,7 @@ def test_a_scanner_without_its_data_is_asked_three_times(copy, tmp_path, answers
         "PATH": f"{scanner.parent}{os.pathsep}{os.environ['PATH']}",
         "CALLS": str(tmp_path / "calls"),
         "ANSWERS_FROM": str(answers_from),
+        "ENDS_WITH": str(ends_with),
     }
     done = subprocess.run(["deploy/check.sh", "dependencies"], check=False, cwd=copy, env=settings)
     assert done.returncode == code

@@ -62,13 +62,13 @@ Programs for the checks. We run them and ship none of them, so their licences do
 
 ## codecs
 
-What our own first codecs put into their modules. The codecs are not in this repository yet. A module of ours is submitted like a miner's, so each of these licences has to be one that `list.licences` in `rules.toml` allows, and `tests/test_dependencies.py` compares them. We read each licence in the release itself on 2026-12-24.
+What our own first codecs put into their modules. The codecs are not in this repository yet. A module of ours is submitted like a miner's: its manifest names one licence of `list.licences` in `rules.toml`, ours Apache-2.0, and everything that is linked into it has to allow that. A row names the licence of every part, joined by "and"; "or" means that we may choose. `tests/test_dependencies.py` demands that each part is offered under a licence of the list, or under one of two more: Apache-2.0 with the exception of LLVM, which only allows more than Apache-2.0 does, and CC0-1.0, which gives up every right. We read each licence in the release itself on 2026-12-24.
 
 | Name | Licence | Added | Why |
 |---|---|---|---|
 | xz | 0BSD | 2026-12-24, beautifulrem | liblzma of XZ Utils 5.8.5 compresses the streams of a patch. Only the library is taken; the scripts and the build files of that package have other licences |
 | brotli | MIT | 2026-12-24, beautifulrem | Brotli 1.2.1, the second compressor for the streams of a patch |
-| wasi-sdk | Apache-2.0 WITH LLVM-exception | 2026-12-24, beautifulrem | WASI SDK 35 compiles C++ to Wasm. Its C++ library and compiler-rt go into the modules under this licence, parts of its C library under MIT, and the allocator dlmalloc under CC0 |
+| wasi-sdk | Apache-2.0 WITH LLVM-exception and MIT and BSD-2-Clause and BSD-3-Clause and CC0-1.0 | 2026-12-24, beautifulrem | WASI SDK 35 compiles C++ to Wasm. Its C++ library and compiler-rt go into the modules under the first of these. Its C library, wasi-libc, is offered under the same, under Apache-2.0 or under MIT; in it, musl is under MIT, cloudlibc under BSD-2-Clause, musl-fts under BSD-3-Clause, and the allocator dlmalloc under CC0-1.0 |
 
 zstd 1.6.0, which the runner links to measure a module, is offered under BSD-3-Clause or GPL-2.0. We take it under BSD-3-Clause.
 
@@ -82,7 +82,7 @@ zstd 1.6.0, which the runner links to measure a module, is offered under BSD-3-C
 
 ## Updates
 
-A new version waits 7 days, because a stolen account at a package index is mostly noticed within days. Each tool has the wait in its own settings. `deploy/test_locks.py` tries it out with an index of its own: uv, cargo and npm pass over a version that is an hour too young, take it with the command of the last column, and uv stops an install whose hash differs from the lock file. Dependabot opens one pull request a month for the actions and for the Python packages, and at once for a known hole.
+A new version waits 7 days, because a stolen account at a package index is mostly noticed within days. Each tool has the wait in its own settings. `deploy/test_locks.py` tries it out with an index of its own: uv, cargo and npm pass over a version that is an hour too young and take it with the command of the last column, and each of the three stops an install when a file does not have the hash of the lock file. The cases for npm read `website/.npmrc`, so they run only where the home page is. Dependabot opens one pull request a month for the actions and for the Python packages, and at once for a known hole.
 
 | Pin | Where the wait is set | Update by hand | When a fix cannot wait 7 days |
 |---|---|---|---|
@@ -91,10 +91,10 @@ A new version waits 7 days, because a stolen account at a package index is mostl
 | `package-lock.json` | `min-release-age` in `website/.npmrc` | `npm update` | `npm install --min-release-age=0 <name>@<version>` |
 | `mise.toml` and `mise.lock` | `minimum_release_age` in `mise.toml` | `mise outdated --bump` lists what is new. Write the version into `mise.toml`, then run `mise lock --platform linux-x64,linux-arm64,macos-arm64` | `MISE_MINIMUM_RELEASE_AGE=0s mise outdated --bump`, then the same |
 | `.python-version` | nowhere; python.org has the date of each release | write the full version, such as `3.14.11`. uv fetches that build and compares it with the hash that uv itself carries, so `uv python list` has to know the version | the same |
-| `rust-toolchain.toml` | nowhere; blog.rust-lang.org has the date of each release | write the full version, and build the recorded modules again in the same commit | the same |
+| `rust-toolchain.toml` | nowhere; blog.rust-lang.org has the date of each release | write the full version, and build the recorded modules again in the same commit. rustup compares what it fetches with the hashes in the list of that release; the repository holds no hash for it | the same |
 | actions in `.github/workflows` | `cooldown` in `.github/dependabot.yml` | the full commit hash of a release, with its version as a comment | the same |
-| mise in `.github/workflows` | nowhere; its releases are dated on GitHub | its version, the same as on our machines | the same |
+| mise in `.github/workflows` | nowhere; its releases are dated on GitHub | its version, the same as on our machines, and for each machine the hash of the program: the lines for `mise-v…-linux-x64`, `-linux-arm64` and `-macos-arm64` in `SHASUMS256.txt` of that release | the same |
 
-The wait works while a version is chosen. `uv.lock` records when each file was uploaded, so `tests/test_dependencies.py` also refuses a version there that is not a week old, unless `pyproject.toml` names it as a fix. The other lock files have no dates: whoever reviews a change of one looks them up.
+The wait works while a version is chosen. `uv.lock` records when each file was uploaded, so `tests/test_dependencies.py` also refuses a version there that is not a week old, unless `pyproject.toml` names it as a fix. The other lock files have no dates. `uv run deploy/ages.py` asks crates.io and the registry of npm for every version in them and lists what is not a week old; whoever changes or reviews one of these lock files runs it. It is no part of `deploy/check.sh` yet: the lock files of the runner and of the home page were written before the wait was set, and their last version is a week old on 2026-12-30.
 
 Nothing here uses a container image yet. One has to be named with the hash of its content (`name@sha256:…`), because a tag can be moved to another image; `tests/test_dependencies.py` refuses a file that asks for an image by tag alone.

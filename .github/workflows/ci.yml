@@ -26,7 +26,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        machine: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]
+        include: # mise: the SHA-256 of that program for the machine, from SHASUMS256.txt of its release
+          - { machine: ubuntu-24.04, mise: "afd33f0ecd6682a1760541af388d3b3edb005b7b225193af87221cba0bc45128" }
+          - { machine: ubuntu-24.04-arm, mise: "ddf0f92897d024ee839a6c06358df6a7a2563cf04f33f7fd4d27618dfa525a46" }
+          - { machine: macos-15, mise: "a59205557d94a9d43f334e5a336a69462df0e965ded1ee3bc9330f42fd92d54d" }
     runs-on: ${{ matrix.machine }}
     timeout-minutes: 30
     permissions:
@@ -43,6 +46,7 @@ jobs:
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           version: 2026.12.4
+          sha256: ${{ matrix.mise }}
           cache: false
       - run: deploy/check.sh
         env:
