@@ -1,0 +1,14 @@
+{"fn":"project","id":"project-0","in":{"addresses":["https://github.com/BurntSushi/ripgrep"],"name":"ripgrep","source":"debian"},"out":"github.com/burntsushi/ripgrep","v":1}
+{"fn":"project","id":"project-1","in":{"addresses":["https://example.org","https://github.com/A/B.git"],"name":"x","source":"debian"},"out":"github.com/a/b","v":1}
+{"fn":"project","id":"project-2","in":{"addresses":["git@gitlab.com:A/B.git"],"name":"x","source":"pypi"},"out":"gitlab.com/a/b","v":1}
+{"fn":"project","id":"project-3","in":{"addresses":["git+https://codeberg.org/A/B"],"name":"x","source":"pypi"},"out":"codeberg.org/a/b","v":1}
+{"fn":"project","id":"project-4","in":{"addresses":["https://www.github.com/A/B/tree/main/sub#readme"],"name":"x","source":"pypi"},"out":"github.com/a/b","v":1}
+{"fn":"project","id":"project-5","in":{"addresses":["https://github.com/sponsors/A","https://github.com/A/B"],"name":"x","source":"pypi"},"out":"github.com/a/b","v":1}
+{"fn":"project","id":"project-6","in":{"addresses":["https://github.com/A"],"name":"x","source":"pypi"},"out":"pypi:x","v":1}
+{"fn":"project","id":"project-7","in":{"addresses":[],"name":"X","source":"debian"},"out":"debian:x","v":1}
+{"fn":"project","id":"project-8","in":{"addresses":["https://notgithub.com/A/B"],"name":"x","source":"debian"},"out":"debian:x","v":1}
+{"fn":"project","id":"project-9","in":{"addresses":["https://github.com.evil.org/A/B"],"name":"x","source":"debian"},"out":"debian:x","v":1}
+{"fn":"project","id":"project-10","in":{"addresses":["https://evil.org/github.com/A/B"],"name":"x","source":"debian"},"out":"debian:x","v":1}
+{"fn":"project","id":"project-11","in":{"addresses":[],"name":"Some-Org/Model-1","source":"huggingface"},"out":"huggingface:some-org","v":1}
+{"fn":"project","id":"project-12","in":{"addresses":["https://github.com/A/B"],"name":"Some-Org/Model-2","source":"huggingface"},"out":"huggingface:some-org","v":1}
+{"fn":"project","id":"project-13","in":{"addresses":[],"name":"Some-Org/Model-1","source":"sn127"},"out":"sn127","v":1}

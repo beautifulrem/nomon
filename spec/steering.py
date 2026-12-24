@@ -28,10 +28,10 @@ def support(stakes: dict[str, int], preferences: dict[str, dict[str, int]], doma
 def steer(backing: dict[str, Fraction], previous: dict[str, int], p: dict[str, int]) -> dict[str, int]:
     """Next season's claims in ppm of total emission, after all three limits."""
     cap, pool, half = p["domain_cap_ppm"], p["steer_pool_ppm"], Fraction(p["half_support_ppm"], PPM)
-    want = {d: cap * s / (half + s) if s else Fraction(0) for d, s in backing.items()}
+    want = {d: Fraction(cap * s, half + s) if s else Fraction(0) for d, s in backing.items()}
     mass = sum(want.values())
     if mass > pool:
-        want = {d: w * pool / mass for d, w in want.items()}
+        want = {d: Fraction(w * pool, mass) for d, w in want.items()}
     out = {}
     for d, w in want.items():
         before = previous.get(d, 0)

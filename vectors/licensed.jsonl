@@ -1,0 +1,21 @@
+{"fn":"licensed","id":"licensed-0","in":{"licence":"0BSD","text_bytes":11357},"out":null,"v":1}
+{"fn":"licensed","id":"licensed-1","in":{"licence":"Apache-2.0","text_bytes":11357},"out":null,"v":1}
+{"fn":"licensed","id":"licensed-2","in":{"licence":"BSD-2-Clause","text_bytes":11357},"out":null,"v":1}
+{"fn":"licensed","id":"licensed-3","in":{"licence":"BSD-3-Clause","text_bytes":11357},"out":null,"v":1}
+{"fn":"licensed","id":"licensed-4","in":{"licence":"ISC","text_bytes":11357},"out":null,"v":1}
+{"fn":"licensed","id":"licensed-5","in":{"licence":"MIT","text_bytes":11357},"out":null,"v":1}
+{"fn":"licensed","id":"licensed-6","in":{"licence":"MPL-2.0","text_bytes":11357},"out":null,"v":1}
+{"fn":"licensed","id":"licensed-7","in":{"licence":"Zlib","text_bytes":11357},"out":null,"v":1}
+{"fn":"licensed","id":"licensed-8","in":{"licence":"MIT","text_bytes":1},"out":null,"v":1}
+{"fn":"licensed","id":"licensed-9","in":{"licence":"MIT","text_bytes":65536},"out":null,"v":1}
+{"error":"B_LICENCE","fn":"licensed","id":"licensed-10","in":{"licence":"MIT","text_bytes":0},"v":1}
+{"error":"B_LICENCE","fn":"licensed","id":"licensed-11","in":{"licence":"MIT","text_bytes":null},"v":1}
+{"error":"B_LICENCE","fn":"licensed","id":"licensed-12","in":{"licence":"GPL-3.0-only","text_bytes":35149},"v":1}
+{"error":"B_LICENCE","fn":"licensed","id":"licensed-13","in":{"licence":"AGPL-3.0-only","text_bytes":34523},"v":1}
+{"error":"B_LICENCE","fn":"licensed","id":"licensed-14","in":{"licence":"CC-BY-NC-4.0","text_bytes":19000},"v":1}
+{"error":"B_LICENCE","fn":"licensed","id":"licensed-15","in":{"licence":"Proprietary","text_bytes":1000},"v":1}
+{"error":"B_LICENCE","fn":"licensed","id":"licensed-16","in":{"licence":"mit","text_bytes":1000},"v":1}
+{"error":"B_LICENCE","fn":"licensed","id":"licensed-17","in":{"licence":"MIT ","text_bytes":1000},"v":1}
+{"error":"B_LICENCE","fn":"licensed","id":"licensed-18","in":{"licence":"MIT OR Apache-2.0","text_bytes":11357},"v":1}
+{"error":"B_LICENCE","fn":"licensed","id":"licensed-19","in":{"licence":"Apache-2.0 WITH LLVM-exception","text_bytes":11357},"v":1}
+{"error":"B_LICENCE","fn":"licensed","id":"licensed-20","in":{"licence":"","text_bytes":1000},"v":1}

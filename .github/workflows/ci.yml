@@ -1,0 +1,70 @@
+# Every check of deploy/check.sh on each kind of machine that Nomon runs on. The rule for the branch `main` asks for
+# `gate` only (.github/rulesets/main.json). Nothing here can write, has a secret or uses a cache, so a pull request
+# leaves nothing behind.
+name: ci
+
+on:
+  push:
+    branches: [main, next]
+  pull_request:
+  schedule:
+    - cron: "23 5 * * *" # a hole in a dependency becomes known without any change here
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs: # one name for each machine, or the last one would hide the others
+      Linux_X64: ${{ steps.vectors.outputs.Linux_X64 }}
+      Linux_ARM64: ${{ steps.vectors.outputs.Linux_ARM64 }}
+      macOS_ARM64: ${{ steps.vectors.outputs.macOS_ARM64 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the search for secrets reads every commit
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          version: 2026.12.4
+          cache: false
+      - run: deploy/check.sh
+        env:
+          GH_TOKEN: ${{ github.token }} # reads public data: zizmor asks GitHub whether each pinned commit is genuine
+      - name: Work out all test vectors again
+        id: vectors
+        run: |
+          uv run --locked vectors/make.py
+          hash=$(LC_ALL=C; cat vectors/*.jsonl | shasum -a 256 | cut -d ' ' -f 1)
+          echo "${RUNNER_OS}_$RUNNER_ARCH=$hash" | tee -a "$GITHUB_OUTPUT"
+
+  gate:
+    needs: check
+    if: always() # GitHub counts a skipped job as passed
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: All machines passed and gave the same vectors
+        env:
+          RESULT: ${{ needs.check.result }}
+          HASHES: ${{ toJSON(needs.check.outputs) }}
+        run: |
+          echo "$RESULT $HASHES"
+          [ "$RESULT" = success ]
+          jq --exit-status 'length == 3 and ([.[]] | unique | length == 1)' <<<"$HASHES"

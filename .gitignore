@@ -3,3 +3,20 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .DS_Store
+node_modules/
+website/dist/
+
+# Working files of the domain study
+research/domain-study/pairs/
+research/domain-study/data/
+research/domain-study/out/
+research/domain-study/eng/
+research/domain-study/fill/
+research/domain-study/ai/
+research/domain-study/tmp/
+research/domain-study/log/
+research/domain-study/bin/
+research/domain-study/src/
+
+# Built by the study of weight updates
+research/weight-steps/step

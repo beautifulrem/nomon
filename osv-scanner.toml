@@ -1,0 +1,30 @@
+# Read by `osv-scanner` for every lock file. deploy/check.sh has the list of licences that we accept.
+
+[[PackageOverrides]]
+ecosystem = "crates.io"
+license.ignore = true
+reason = "cargo-deny checks them. It also knows exceptions such as the one of LLVM, which this scanner refuses"
+
+[[PackageOverrides]]
+name = "colorama"
+ecosystem = "PyPI"
+license.override = ["BSD-3-Clause"]
+reason = "Its LICENSE.txt is BSD-3-Clause; the package only gives a free text that the scanner cannot read"
+
+[[PackageOverrides]]
+name = "pycryptodome"
+ecosystem = "PyPI"
+license.override = ["BSD-2-Clause"]
+reason = "Its LICENSE.rst says BSD-2-Clause and public domain; the scanner cannot read the free text of the package"
+
+[[PackageOverrides]]
+name = "regex"
+ecosystem = "PyPI"
+license.override = ["Apache-2.0"]
+reason = "Apache-2.0, and for code from Python 1.6 the CNRI licence, which allows the same"
+
+[[PackageOverrides]]
+name = "gsap"
+ecosystem = "npm"
+license.ignore = true
+reason = "Not open source, but free on any website: https://gsap.com/standard-license"

@@ -7,7 +7,6 @@ import pytest
 from spec.params import PPM, RULES, domains, load
 from spec.records import Evidence, capped_saving, threshold
 from spec.rewards import Gain, credit, shares
-from spec.rounding import apportion
 from spec.steering import mechanism_vectors, steer, support
 
 P = load("testnet")
@@ -20,11 +19,6 @@ def run(prefs, stakes, seasons=1, start=None):
     for _ in range(seasons):
         claims = steer(support(stakes, prefs, D), claims, P)
     return claims
-
-
-def test_apportion_is_exact():
-    assert apportion({"a": 1, "b": 1, "c": 1}, 65535) == {"a": 21845, "b": 21845, "c": 21845}
-    assert apportion({"a": 1, "b": 1}, 3) == {"a": 2, "b": 1}
 
 
 def test_no_preferences_means_base_weights():

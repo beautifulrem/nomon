@@ -1,0 +1,15 @@
+name: Question of a miner
+description: Something about writing, submitting or testing a program is unclear.
+labels: [question, miner]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What do you want to do?
+    validations: { required: true }
+  - type: textarea
+    id: tried
+    attributes:
+      label: What have you read or tried?
+      description: Commands with their output as text. Leave out your program if you want to keep it to yourself.
+    validations: { required: true }

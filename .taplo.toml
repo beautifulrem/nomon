@@ -1,0 +1,6 @@
+# Read by `taplo fmt`. How an array is laid out stays with its author.
+[formatting]
+indent_string = "    "
+align_comments = false
+array_auto_expand = false
+array_auto_collapse = false

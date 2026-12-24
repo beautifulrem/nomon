@@ -1,0 +1,10 @@
+{"fn":"enter","id":"enter-0","in":{"block_seconds":12,"cutoff_time":1798300002,"entered":0,"fields":[["sealed","00",35251946]],"registered":1},"out":null,"v":1}
+{"error":"C_EARLY","fn":"enter","id":"enter-1","in":{"block_seconds":12,"cutoff_time":1798300002,"entered":0,"fields":[["sealed","00",35251945]],"registered":1},"v":1}
+{"error":"C_SECOND","fn":"enter","id":"enter-2","in":{"block_seconds":12,"cutoff_time":1798300002,"entered":1,"fields":[["sealed","00",35251945]],"registered":1},"v":1}
+{"error":"C_SECOND","fn":"enter","id":"enter-3","in":{"block_seconds":12,"cutoff_time":1798300002,"entered":1,"fields":[["sealed","00",35251946]],"registered":1},"v":1}
+{"error":"C_UNREGISTERED","fn":"enter","id":"enter-4","in":{"block_seconds":12,"cutoff_time":1798300002,"entered":0,"fields":[["sealed","00",35251946]],"registered":0},"v":1}
+{"error":"C_UNREGISTERED","fn":"enter","id":"enter-5","in":{"block_seconds":12,"cutoff_time":1798300002,"entered":1,"fields":[],"registered":0},"v":1}
+{"error":"C_FORMAT","fn":"enter","id":"enter-6","in":{"block_seconds":12,"cutoff_time":1798300002,"entered":0,"fields":[],"registered":1},"v":1}
+{"error":"C_FORMAT","fn":"enter","id":"enter-7","in":{"block_seconds":12,"cutoff_time":1798300002,"entered":0,"fields":[["sealed","00",35251946],["sealed","00",35251946]],"registered":1},"v":1}
+{"error":"C_FORMAT","fn":"enter","id":"enter-8","in":{"block_seconds":12,"cutoff_time":1798300002,"entered":0,"fields":[["raw","6e31727c6e777c616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261627c354645636a5632616a504b326165427936786d5141577156694d58337344377869787153343679503863374c3870485a7c68747470733a2f2f6578616d706c652e6f72672f636f6465632f37",null]],"registered":1},"v":1}
+{"error":"C_FORMAT","fn":"enter","id":"enter-9","in":{"block_seconds":12,"cutoff_time":1798300002,"entered":0,"fields":[["other","",null]],"registered":1},"v":1}

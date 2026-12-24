@@ -1,0 +1,30 @@
+name: Disputed score
+description: A published result, record or weight looks wrong to you.
+labels: [score]
+body:
+  - type: input
+    id: entry
+    attributes:
+      label: Entry
+      description: Hotkey and block of its commitment.
+      placeholder: "5F…:8730011"
+    validations: { required: true }
+  - type: input
+    id: place
+    attributes:
+      label: Where it stands
+      description: Network, round and domain, and the number of the task if it is about one task.
+      placeholder: testnet, round 17, native, task 3
+    validations: { required: true }
+  - type: textarea
+    id: values
+    attributes:
+      label: What is published, and what you get
+      description: How did you work out your value? Name the commit, the commands and the hashes of the files.
+    validations: { required: true }
+  - type: dropdown
+    id: own
+    attributes:
+      label: Is it your own entry?
+      options: ["Yes", "No, but I have one in the same domain", "No"]
+    validations: { required: true }

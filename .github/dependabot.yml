@@ -1,0 +1,15 @@
+# Once a month, one pull request for each kind. A new release waits a week first (SEC-04); GitHub does not apply that wait
+# to an update that closes a known hole, and proposes it at once. mise.toml has no such robot: docs/dependencies.md says
+# how to update it.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    groups: { actions: { patterns: ["*"] } }
+  - package-ecosystem: uv
+    directory: /
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    groups: { python: { patterns: ["*"] } }

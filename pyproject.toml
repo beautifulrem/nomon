@@ -2,14 +2,24 @@
 name = "nomon"
 version = "0.0.1"
 description = "A Bittensor subnet that pays for smaller, exact updates"
-requires-python = ">=3.12"
+requires-python = ">=3.14"
 license = "Apache-2.0"
+dependencies = [
+    "bittensor==11.3.14",
+]
 
 [dependency-groups]
-dev = ["pytest", "ruff"]
+dev = ["pytest", "ruff", "ty"]
+
+[tool.uv]
+exclude-newer = "7 days" # a new release waits a week, unless it closes a hole (SEC-04)
 
 [tool.ruff]
 line-length = 120
+extend-exclude = ["research/domain-study", "website"] # one-off study and drawing scripts
+
+[tool.ty.src]
+exclude = ["research", "website"] # their scripts need packages that nothing else uses
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

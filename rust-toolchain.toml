@@ -1,0 +1,5 @@
+# One compiler for the runner and for our codecs. The hash of a module depends on it.
+[toolchain]
+channel = "1.100.0"
+targets = ["wasm32-unknown-unknown"]
+components = ["clippy", "rustfmt"]

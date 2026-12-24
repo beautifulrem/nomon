@@ -1,0 +1,20 @@
+# The programs that deploy/check.sh uses, here and in CI. mise.lock holds the SHA-256 of every download, for Linux on
+# x86-64 and arm64 and for macOS on arm64. Python and Rust stand in .python-version and rust-toolchain.toml; ruff, ty
+# and pytest in uv.lock. docs/dependencies.md says why each is here and how to update it.
+
+[settings]
+minimum_release_age = "7d" # a new release waits a week, unless it closes a hole (SEC-04)
+
+[tools]
+uv = "0.13.17"
+node = "26.15.0"
+actionlint = "1.7.12"
+shellcheck = "0.12.0"
+shfmt = "3.15.0"
+taplo = "0.10.0"
+zizmor = "1.33.1"
+gitleaks = "8.30.1"
+osv-scanner = "2.8.0"
+cargo-nextest = "0.9.154"
+cargo-deny = "0.22.3"
+"aqua:bnjbvr/cargo-machete" = "0.10.1"

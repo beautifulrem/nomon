@@ -1,0 +1,28 @@
+name: Change of a rule
+description: You propose to change spec/, rules.toml, a domain or a format.
+labels: [rule]
+body:
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What goes wrong today?
+      description: Name the rule or the constant, and show a case.
+    validations: { required: true }
+  - type: textarea
+    id: change
+    attributes:
+      label: The exact change
+      description: The new text, formula or value.
+    validations: { required: true }
+  - type: textarea
+    id: effect
+    attributes:
+      label: Who gains and who loses?
+      description: Say how you know, such as with a simulation, past rounds worked out again, or a proof. Also say how it could be abused.
+    validations: { required: true }
+  - type: textarea
+    id: interest
+    attributes:
+      label: Your own interest
+      description: Do you mine, validate or hold stake in this subnet, or work for somebody who does?
+    validations: { required: true }

@@ -1,0 +1,24 @@
+name: Incident
+description: The running subnet does not do what it should, such as no new round, no weights or old results.
+labels: [incident]
+body:
+  - type: markdown
+    attributes:
+      value: If somebody could still use it against others, take the [private form](https://github.com/beautifulrem/nomon/security/advisories/new) instead.
+  - type: textarea
+    id: seen
+    attributes:
+      label: What do you see?
+      description: Links, round numbers, blocks and messages as text.
+    validations: { required: true }
+  - type: input
+    id: since
+    attributes:
+      label: Network, and since when
+      placeholder: testnet, 2027-01-05 14:20 UTC
+    validations: { required: true }
+  - type: textarea
+    id: others
+    attributes:
+      label: Who else sees it?
+      description: Other validators, other networks, or only you?

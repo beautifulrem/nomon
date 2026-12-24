@@ -4,7 +4,13 @@
 #           simulated = from a simulation on measured noise
 #           proposed  = reasoned, no measurement yet; the note says which run will supply it
 #           testnet   = confirmed on public testnet; the note names the round range
-# A network that needs its own value adds a key with the network's name next to `value`.
+# A network that needs its own value adds a key with the network's name next to `value`: testnet, localnet.
+# Offsets in blocks count from the cutoff of a round.
+
+[meta]
+version = 1 # raised with every change; the file it replaces is kept as rules/<version>.toml
+from_round = 0 # first round that uses this version
+scoring = 1 # raised only when a stored score would come out differently
 
 [param.max_entries]
 value = 128
@@ -50,9 +56,9 @@ note = "Live proven gain at which a domain pays its whole share. Set again from 
 
 [param.decay_ppb]
 value = 977_159_968
-unit = "ppb per day"
+unit = "ppb per round"
 status = "proposed"
-note = "Half-life of 30 days. Set again from the pace of testnet records"
+note = "Half-life of 30 days at one round a day; another round length needs another value. Set again from the pace of testnet records"
 
 [param.max_unpacker_bytes]
 value = 4_194_304
@@ -90,16 +96,259 @@ unit = "ppm of the subnet's alpha stake, owner excluded"
 status = "measured"
 note = "Backing that earns half the cap. Compared with holders on 139 live subnets. research/steering"
 
-# Base weights: research/domain-study. A change needs an improvement proposal.
+[param.round_blocks]
+value = 7_200
+localnet = 720
+unit = "blocks"
+status = "proposed"
+note = "One day. X9"
+
+[param.open_blocks]
+value = 1_800
+localnet = 180
+unit = "blocks after the cutoff"
+status = "proposed"
+note = "Until then an opened claim and its files must have arrived. X9"
+
+[param.list_block]
+value = 6_900
+localnet = 690
+unit = "blocks after the cutoff"
+status = "proposed"
+note = "Lists are closed"
+
+[param.list_deadline_block]
+value = 7_100
+localnet = 710
+unit = "blocks after the cutoff"
+status = "proposed"
+note = "Last block in which the hashes of the lists count; the draw is at round_blocks. Later or never: the round is void"
+
+[param.start_block]
+value = 7_500
+localnet = 750
+unit = "blocks after the cutoff"
+status = "proposed"
+note = "tasks.json is fixed; runs begin"
+
+[param.plan_block]
+value = 10_800
+localnet = 1_080
+unit = "blocks after the cutoff"
+status = "proposed"
+note = "The registered hotkeys for the plan are read here. Also the target for publication"
+
+[param.publish_block]
+value = 13_500
+localnet = 1_350
+unit = "blocks after the cutoff"
+status = "proposed"
+note = "Latest end of the exchange of results"
+
+[param.season_rounds]
+value = 30
+testnet = 3
+localnet = 3
+unit = "rounds"
+status = "proposed"
+note = "Season of round r is r // season_rounds. Three on testnet, so that two changes of preference fit before the submission"
+
+[param.reveal_reserve_blocks]
+value = 600
+localnet = 60
+unit = "blocks"
+status = "proposed"
+note = "Added to the time lock for a wrong guess of the time of the cutoff. X12"
+
+[param.sealed_rounds]
+value = 3
+unit = "rounds"
+status = "simulated"
+note = "research/record-rule, sealed.py. X2 confirms it"
+
+[param.term_rounds]
+value = 20
+unit = "rounds in which the domain ran and the entry was scored, sealed ones included"
+status = "proposed"
+note = "Fallback of X9"
+
+[param.max_run_bytes]
+value = 18_874_368_000
+unit = "bytes of old plus new tree in one run, counted once for every codec that reads them"
+status = "proposed"
+note = "18,000 MiB: 17.5 hours on our two cores at 7 s per MiB. Decides how many entries start in a run. X11 and X9"
+
+[param.screen_tasks]
+value = 6
+unit = "tasks at the start of a round"
+status = "proposed"
+note = "Fallback of X10"
+
+[param.screen_wealth_ppm]
+value = 500_000
+unit = "ppm of the starting wealth, at the lowest margin"
+status = "proposed"
+note = "Below it the rest of the round is skipped for the entry. X10"
+
+[param.project_min_days]
+value = 90
+unit = "days"
+status = "proposed"
+note = "X13"
+
+[param.young_project_days]
+value = 365
+unit = "days"
+status = "proposed"
+note = "X13"
+
+[param.young_projects_max]
+value = 2
+unit = "tasks per domain and round from young projects"
+status = "proposed"
+note = "X13"
+
+[param.source_max]
+value = 12
+unit = "tasks per domain and round from one source, in a domain with at least source_max_from sources"
+status = "proposed"
+note = "X8"
+
+[param.source_max_from]
+value = 3
+unit = "sources that the rules list for the domain"
+status = "proposed"
+note = "With two sources the limit would make a domain insufficient whenever one of them is quiet. X8"
+
+[param.sample_bytes]
+value = 8_388_608
+unit = "bytes of each side of a task in AI weights"
+status = "measured"
+note = "Independent pieces of this size cost 0.2% more on a whole model. research/weight-steps"
+
+[param.max_task_bytes]
+value = 1_073_741_824
+unit = "bytes, old plus new tree"
+status = "proposed"
+note = "Largest pair in the domain study: 774 MiB"
+
+[param.large_task_bytes]
+value = 268_435_456
+unit = "bytes, old plus new tree"
+status = "proposed"
+note = "At most one task above it per round, all domains together. X9"
+
+[param.guest_memory_bytes]
+value = 1_073_741_824
+unit = "bytes"
+status = "proposed"
+note = "Two jobs fit into the server. X11"
+
+[param.max_packer_bytes]
+value = 16_777_216
+unit = "bytes"
+status = "proposed"
+note = "X11: twice our largest module, never less than this"
+
+[param.max_functions]
+value = 20_000
+unit = "functions in one module"
+status = "proposed"
+note = "X11"
+
+[param.max_locals]
+value = 10_000
+unit = "locals in one function"
+status = "proposed"
+note = "X11"
+
+[param.max_table_entries]
+value = 10_000
+unit = "entries of the one table that is allowed"
+status = "proposed"
+note = "X11"
+
+[param.max_globals]
+value = 1_000
+unit = "globals in one module"
+status = "proposed"
+note = "X11"
+
+[param.max_stack_bytes]
+value = 1_048_576
+unit = "bytes"
+status = "proposed"
+note = "X6"
+
+[param.max_compile_seconds]
+value = 120
+unit = "seconds; refused after three tries"
+status = "proposed"
+note = "X11"
+
+[param.max_manifest_bytes]
+value = 65_536
+unit = "bytes"
+status = "proposed"
+note = "Also the limit for LICENSE. The longest common licence, GPL-3.0, has 35,149 bytes"
+
+[param.max_redirects]
+value = 3
+unit = "redirects of one download"
+status = "proposed"
+note = "GitHub and Hugging Face need one or two"
+
+[param.max_first_byte_seconds]
+value = 60
+unit = "seconds from asking one address to the head of its reply"
+status = "proposed"
+note = "Name, connection and TLS included. Each redirect starts again"
+
+[param.max_bundle_seconds]
+value = 600
+unit = "seconds for the four files of a bundle together"
+status = "proposed"
+note = "35 kB/s are enough for the largest bundle"
+
+[param.max_preference_bytes]
+value = 4_096
+unit = "bytes"
+status = "proposed"
+note = "A preference has under 400"
+
+[param.max_round_file_bytes]
+value = 16_777_216
+unit = "bytes"
+status = "proposed"
+note = "128 entries with 96 tasks give about 6 MB of results"
+
+# Lists of names that the rules use.
+
+[list.subnets]
+value = ["sn127"]
+note = "Subnets whose miners supply tasks. Each is one source and one project (TSK-10)"
+
+[list.code_hosts]
+value = ["github.com", "gitlab.com", "codeberg.org", "bitbucket.org", "salsa.debian.org", "gitlab.freedesktop.org", "gitlab.gnome.org", "invent.kde.org", "framagit.org"]
+note = "Where an address names the project itself, so that one tool in Debian, PyPI and GitHub is one project. The hosts with the most packages; X8 shows which are missing"
+
+[list.licences]
+value = ["0BSD", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "MIT", "MPL-2.0", "Zlib"]
+note = "SPDX names that a submission may carry. All allow anybody to mirror, use and ship the winner, also inside closed products. RQ-17"
+
+# Base weights and sources. A source that is not listed supplies nothing. The weights: research/domain-study. A change needs an improvement proposal, except for the fixed rule for a domain that runs dry (INC-11).
 
 [domain.native]
 weight_ppm = 350_000
+sources = ["debian", "pypi", "github"]
 about = "Executables and libraries, with the packages around them: browsers, command-line tools, Debian packages, Python wheels with native code, container layers"
 
 [domain.android]
 weight_ppm = 400_000
+sources = ["fdroid"]
 about = "Android apps: bytecode, resources and native libraries"
 
 [domain.weights]
 weight_ppm = 250_000
+sources = ["huggingface", "sn127"]
 about = "AI model weights: fine-tunes against their base, and consecutive training checkpoints"

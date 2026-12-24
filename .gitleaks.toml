@@ -1,0 +1,25 @@
+# Read by `gitleaks`: its own rules for keys and passwords, and what else must never be in this repository.
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "public-ip-address"
+description = "Address of a machine"
+regex = '''\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b|(?i:\b2[0-9a-f]{3}:(?:[0-9a-f]{0,4}:){2,6}[0-9a-f]{0,4}\b)'''
+
+[[rules.allowlists]]
+description = "Private, local and example addresses"
+regexes = [
+    '''^(?:0|10|127|169\.254|172\.(?:1[6-9]|2\d|3[01])|192\.168|192\.0\.2|198\.51\.100|203\.0\.113|255)\.''',
+    '''(?i)^2001:db8:''',
+]
+
+[[rules.allowlists]]
+description = "Version numbers of packages with four parts"
+paths = ['''^research/domain-study/results/pairs\.jsonl$''']
+
+[[rules]]
+id = "home-folder"
+description = "Path on somebody's computer"
+regex = '''(?:/Users|/Volumes|[A-Z]:\\Users)[/\\][\w.-]+'''

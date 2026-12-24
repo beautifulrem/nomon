@@ -1,10 +1,9 @@
 """Load rules.toml, the only place where a rule constant may be written."""
 
-import hashlib
 import tomllib
 from pathlib import Path
 
-RULES = Path(__file__).resolve().parent.parent / "rules.toml"
+RULES = Path(__file__).resolve().parent.with_name("rules.toml")
 PPM = 1_000_000
 
 
@@ -22,6 +21,11 @@ def domains(path: Path = RULES) -> dict[str, int]:
     return weights
 
 
-def digest(path: Path = RULES) -> str:
-    """Hash recorded in every round receipt, so a silent rule change is visible."""
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+def sources(path: Path = RULES) -> dict[str, list[str]]:
+    """Return {domain: names of the sources that may supply its tasks}."""
+    return {name: d["sources"] for name, d in tomllib.loads(path.read_text())["domain"].items()}
+
+
+def names(which: str, path: Path = RULES) -> list[str]:
+    """Return one of the lists of names: subnets, code_hosts or licences."""
+    return tomllib.loads(path.read_text())["list"][which]["value"]

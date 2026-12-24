@@ -1,0 +1,20 @@
+name: Question of a validator
+description: Something about running a validator or checking our results is unclear.
+labels: [question, validator]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What do you want to do?
+    validations: { required: true }
+  - type: textarea
+    id: tried
+    attributes:
+      label: What have you read or tried?
+      description: Commands with their output as text. Never post a key or a seed phrase.
+    validations: { required: true }
+  - type: input
+    id: machine
+    attributes:
+      label: Machine and network
+      placeholder: 4 cores, 16 GB, Ubuntu 24.04 on x86-64, testnet

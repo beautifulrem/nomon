@@ -39,7 +39,7 @@ class Evidence:
     peak: dict[int, int] = field(default_factory=dict)
 
     @classmethod
-    def new(cls, p: dict[str, int]) -> "Evidence":
+    def new(cls, p: dict[str, int]) -> Evidence:
         ladder = tuple(range(p["margin_ppm"], p["cap_ppm"], p["ladder_step_ppm"]))
         # A bet b is fair only while 1 + b * (saving - margin) stays positive for the worst saving.
         bets = {m: tuple(b for b in (1, 2, 4, 8, 16, 32) if b * (p["cap_ppm"] + m) < PPM) for m in ladder}

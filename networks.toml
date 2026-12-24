@@ -1,0 +1,9 @@
+# What each network is. The command line, the validator and the site read it and refuse a chain with another genesis hash.
+# formats.md, section 9, has the keys.
+
+[testnet]
+genesis = "0x8f9cf856bf558a14440e75569c9e58594757048d7b3a84b5d25f6bd978263105"
+netuid = 772
+endpoints = ["wss://test.finney.opentensor.ai:443", "wss://test.chain.opentensor.ai:443"]
+block_seconds = 12
+owner = "5DFwbqZ2Z8dXSCHVDdXoAF5z3WV52khR4KBqPGfzcLSVxpN9"
