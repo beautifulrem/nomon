@@ -23,6 +23,7 @@ defaults:
 
 jobs:
   check:
+    name: check (${{ matrix.machine }}) # or the name would carry the hash as well
     strategy:
       fail-fast: false
       matrix:
