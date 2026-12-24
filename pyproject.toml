@@ -1,0 +1,16 @@
+[project]
+name = "nomon"
+version = "0.0.1"
+description = "A Bittensor subnet that pays for smaller, exact updates"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

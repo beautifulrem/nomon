@@ -1,0 +1,105 @@
+# Every constant of the protocol. Code, tests, documentation and the whitepaper read this file.
+#
+# status    measured  = from data in research/, on the outside world as it is today
+#           simulated = from a simulation on measured noise
+#           proposed  = reasoned, no measurement yet; the note says which run will supply it
+#           testnet   = confirmed on public testnet; the note names the round range
+# A network that needs its own value adds a key with the network's name next to `value`.
+
+[param.max_entries]
+value = 128
+unit = "tests per season and domain; a test is one entry against one record holder"
+status = "proposed"
+note = "128 is the most UIDs with two mechanisms (research/reports/05-chain.md). One entry per UID and season is an assumption: RQ-05"
+
+[param.season_error_ppm]
+value = 50_000
+unit = "ppm, probability"
+status = "proposed"
+note = "At most one season in twenty may see a false record in a domain. A policy choice"
+
+[param.margin_ppm]
+value = 10_000
+unit = "ppm of the record's cost"
+status = "simulated"
+note = "Smallest gain worth paying for. research/record-rule"
+
+[param.ladder_step_ppm]
+value = 5_000
+unit = "ppm of the record's cost"
+status = "proposed"
+note = "Resolution of the proven gain. Checked in phase 2 against the size of real records"
+
+[param.cap_ppm]
+value = 250_000
+unit = "ppm of the record's cost"
+status = "simulated"
+note = "Limit of what one task can count for. Best of 10%, 25% and 50% over the three domains. research/record-rule"
+
+[param.tasks_per_round]
+value = 24
+unit = "tasks per domain, each from a different project"
+status = "simulated"
+note = "A 5% gain is noticed in 5 to 7 rounds, but only about 1% of it is proven then (research/record-rule). Validator cost at this number is still unmeasured: phase 2, E9"
+
+[param.full_gain_ppm]
+value = 100_000
+unit = "ppm of the record's cost"
+status = "proposed"
+note = "Live proven gain at which a domain pays its whole share. Set again from phase 2 records"
+
+[param.decay_ppb]
+value = 977_159_968
+unit = "ppb per day"
+status = "proposed"
+note = "Half-life of 30 days. Set again from the pace of testnet records"
+
+[param.max_unpacker_bytes]
+value = 4_194_304
+unit = "bytes"
+status = "proposed"
+note = "The largest unpacker of our own engines is far below it. Phase 1 measures the Wasm builds"
+
+[param.unpacker_share_ppm]
+value = 10_000
+unit = "ppm of the unpacker's compressed size, charged to every task"
+status = "proposed"
+note = "Assumes one unpacker serves 100 updates. Phase 1 reports how sensitive the ranking is to it"
+
+[param.steer_pool_ppm]
+value = 300_000
+unit = "ppm of miner emission"
+status = "proposed"
+note = "The owner's 70/30 rule. On chain: mechanism split [45875, 19660]"
+
+[param.domain_cap_ppm]
+value = 200_000
+unit = "ppm of miner emission"
+status = "proposed"
+note = "The most stake can add to one domain"
+
+[param.season_step_ppm]
+value = 50_000
+unit = "ppm of miner emission per season"
+status = "proposed"
+note = "The most one domain's steered share can move in a season"
+
+[param.half_support_ppm]
+value = 100_000
+unit = "ppm of the subnet's alpha stake, owner excluded"
+status = "measured"
+note = "Backing that earns half the cap. Compared with holders on 139 live subnets. research/steering"
+
+# Base weights: research/domain-study. A change needs an improvement proposal.
+
+[domain.native]
+weight_ppm = 350_000
+about = "Executables and libraries, with the packages around them: browsers, command-line tools, Debian packages, Python wheels with native code, container layers"
+
+[domain.android]
+weight_ppm = 400_000
+about = "Android apps: bytecode, resources and native libraries"
+
+[domain.weights]
+weight_ppm = 250_000
+about = "AI model weights: fine-tunes against their base, and consecutive training checkpoints"
