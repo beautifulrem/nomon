@@ -6,7 +6,7 @@ Nomon is registered on testnet, but no round has run on any network yet. Reports
 
 ## How to report
 
-Please report privately through GitHub: **Security**, then **Report a vulnerability**, or [the form itself](https://github.com/beautifulrem/nomon/security/advisories/new). Only the maintainer can read it. The form needs a GitHub account and is the only private channel: we have no mail address for reports yet. Do not open a public issue for something that can be exploited.
+Please report privately through GitHub: the tab **Security and quality**, then **Advisories**, then **Report a vulnerability**, or [the form itself](https://github.com/beautifulrem/nomon/security/advisories/new). Only the maintainer can read it. The form needs a GitHub account and is the only private channel: we have no mail address for reports yet. Do not open a public issue for something that can be exploited.
 
 Say what an attacker gains, how to reproduce it, and which commit you looked at.
 

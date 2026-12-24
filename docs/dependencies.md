@@ -96,3 +96,5 @@ A new version waits 7 days, because a stolen account at a package index is mostl
 | mise in `.github/workflows` | nowhere; its releases are dated on GitHub | its version, the same as on our machines | the same |
 
 The wait works while a version is chosen. `uv.lock` records when each file was uploaded, so `tests/test_dependencies.py` also refuses a version there that is not a week old, unless `pyproject.toml` names it as a fix. The other lock files have no dates: whoever reviews a change of one looks them up.
+
+Nothing here uses a container image yet. One has to be named with the hash of its content (`name@sha256:…`), because a tag can be moved to another image; `tests/test_dependencies.py` refuses a file that asks for an image by tag alone.

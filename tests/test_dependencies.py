@@ -1,11 +1,13 @@
 """docs/dependencies.md has a line for everything that we chose to depend on, and none for what is gone (SEC-04).
 
-Every program is one exact version with a hash, nothing in a lock file is younger than a week, and the licences fit
-the rule for codecs (SEC-09). deploy/test_locks.py shows that the tools keep to the lock files.
+Every program is one exact version with a hash, an image would need the hash of its content, no Python package in the
+lock file is younger than a week, and the licences fit the rule for codecs (SEC-09). deploy/test_locks.py shows that
+the tools keep to the lock files.
 """
 
 import json
 import re
+import subprocess
 import tomllib
 from collections import defaultdict
 from datetime import UTC, datetime, timedelta
@@ -17,6 +19,11 @@ from tests.test_links import ROOT, SKIP
 MACHINES = ("linux-x64", "linux-arm64", "macos-arm64")
 ROW = re.compile(r"^\| ([\w./-]+) \| ([^|\s][^|]*) \|(?: [^|\s][^|]*\|){2}$", re.MULTILINE)
 LISTS = ("pyproject.toml", "mise.toml", "package.json", "Cargo.toml", "fetch.sh", ".github/workflows/*.yml")
+IMAGES = {  # {kind of file: how a line of it asks for a container image}
+    r"(^|/)(Docker|Container)file[^/]*$": r"^\s*FROM\s+(?!scratch\b)",
+    r"\.ya?ml$": r"^\s*-?\s*(image|container):\s*\S|docker://",
+    r"\.(sh|service|ya?ml)$|(^|/)Makefile$": r"\b(docker|podman)\s+(run|pull|create)\b",
+}
 
 
 def chosen(page: Path) -> set[str]:
@@ -67,6 +74,37 @@ def test_every_program_is_one_version_with_a_hash():
     }
     assert {name: found for name, found in hashes.items() if not all(found)} == {}
     assert {name: locked[name][0]["version"] for name in tools} == tools
+
+
+def loose_images(name: str, text: str) -> list[str]:
+    """Lines of a file that ask for a container image without the hash of its content."""
+    asks = [how for kind, how in IMAGES.items() if re.search(kind, name)]
+    return [
+        line.strip()
+        for line in text.splitlines()
+        if any(re.search(how, line) for how in asks) and not re.search(r"@sha256:[0-9a-f]{64}\b", line)
+    ]
+
+
+def test_every_image_is_pinned_by_the_hash_of_its_content():
+    """A tag can be moved to another image. Nothing here asks for an image yet; the examples show what is refused."""
+    listing = ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"]  # as deploy/check.sh lists them
+    files = subprocess.run(listing, cwd=ROOT, check=True, capture_output=True, text=True).stdout.split("\0")
+    files = [name for name in files if any(re.search(kind, name) for kind in IMAGES) and (ROOT / name).exists()]
+    assert {name: found for name in files if (found := loose_images(name, (ROOT / name).read_text()))} == {}
+
+    pinned = "debian@sha256:" + 64 * "0"
+    assert loose_images("deploy/Dockerfile", f"FROM {pinned}\nFROM scratch\nRUN make") == []
+    assert loose_images("deploy/Dockerfile", "FROM debian:13 AS build") == ["FROM debian:13 AS build"]
+    assert loose_images("deploy/compose.yaml", f"  db:\n    image: postgres:18\n  cache:\n    image: {pinned}") == [
+        "image: postgres:18"
+    ]
+    assert loose_images(".github/workflows/ci.yml", "    container: ubuntu:24.04\n      - uses: docker://alpine:3") == [
+        "container: ubuntu:24.04",
+        "- uses: docker://alpine:3",
+    ]
+    assert loose_images("deploy/install.sh", f"podman run {pinned}\ndocker pull debian:13") == ["docker pull debian:13"]
+    assert loose_images("docs/formats.md", "docker run debian:13") == []  # a page installs nothing
 
 
 def test_no_python_package_in_the_lock_file_is_younger_than_a_week():

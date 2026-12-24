@@ -55,7 +55,7 @@ We chose the domains by measuring 173 pairs of real versions from 13 kinds of da
 
 ## Not published yet
 
-The experiments behind these numbers, the design documents and the home page are not public yet. Until they are, the measurements above are our word. Files here name some of them: folders under `research/` and `website/`, the pages `docs/engine.md`, `docs/decisions.md` and `docs/launch.md`, and codes such as X11, RQ-05 or TSK-10, which stand for experiments, open questions and requirements.
+The experiments behind these numbers, the design documents, the runner for the programs of miners and the home page are not public yet. Until they are, the measurements above are our word. Files here name some of them: folders under `research/`, `runner/` and `website/`, the pages `docs/engine.md`, `docs/decisions.md` and `docs/launch.md`, and codes such as X11, RQ-05 or TSK-10, which stand for experiments, open questions and requirements.
 
 ## Earlier work and award
 
