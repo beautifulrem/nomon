@@ -32,12 +32,20 @@ uv run pytest
 
 Notes in `rules.toml` name studies under `research/`. They are not published yet.
 
-## Earlier work
+## Earlier work and award
 
-This work was started on 2026-12-23 for the 2026 Bittensor Global Hackathon. The project was called Diffgolf until 2026-12-24. It builds on things made before it, and they are not claimed as new:
+This project began as **Diffgolf**. Its prototype won **third prize at the Shenzhen Proof of Intelligence AI Ideathon** on 2026-12-13 ([prototype](https://github.com/beautifulrem/diffgolf-shenzhen)). Work on this repository started on 2026-12-23, and the project was renamed Nomon on 2026-12-24. No code was copied from the prototype. We ask to be judged only on what is new.
 
-- Three delta engines for executables and studies on Firefox, Debian and Python wheels, made before 2026-12-13. They will serve as the unpaid start line.
-- A [prototype](https://github.com/beautifulrem/diffgolf-shenzhen) shown at the Shenzhen ideathon in December 2026: a local demonstration without a chain connection.
+| Part | In the awarded prototype | New since 2026-12-23 |
+|---|---|---|
+| Idea: commit code first, test it on later updates, byte-exact, smallest wins | yes | unchanged |
+| Stake steering | the formula, the 70/30 split and the limits of 20 and 5 points | rewritten; support now counts as a share of the subnet's stake, with the half-way point compared with holders on 139 live subnets |
+| Domains and base weights | four domains, weights assumed | three domains, derived from 173 measured pairs out of 14 kinds of data |
+| Record rule | a fixed threshold in two batches | replaced by a betting test with a bounded rate of false records |
+| Rewards | another formula | replaced by a credit that halves every 30 days |
+| Chain | 60 transactions on a local chain; the public testnet was only read | nothing on a public network yet |
+| Engine for daily rounds | none; an interactive web demo | not built yet |
+| Codecs: three delta engines for executables, and ordered differences for AI weights, a published method (ULPack) | yes, older than the prototype or shown in it | not claimed as new; they are the unpaid start line |
 
 ## License
 
