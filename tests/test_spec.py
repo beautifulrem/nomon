@@ -106,3 +106,7 @@ def test_every_parameter_says_where_it_comes_from():
     for name, entry in tomllib.loads(RULES.read_text())["param"].items():
         assert entry["status"] in {"measured", "simulated", "proposed", "testnet"}, name
         assert entry["unit"] and entry["note"], name
+
+
+def test_broken():
+    assert PPM == 1
