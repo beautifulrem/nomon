@@ -135,19 +135,42 @@ def test_every_image_is_pinned_by_the_hash_of_its_content():
     assert loose_images("docs/formats.md", "docker run debian:13") == []  # a page installs nothing
 
 
+def young(packages: list[dict], youngest: str) -> dict[str, str]:
+    """{package of uv.lock: when a file of it was uploaded}, for the files of an index that came after `youngest`.
+
+    A file without a date counts as well: nothing shows that it has waited. deploy/ages.py does the same.
+    """
+    return {
+        package["name"]: file.get("upload-time", "no date")
+        for package in packages
+        if "registry" in package["source"]
+        for file in [*([package["sdist"]] if "sdist" in package else []), *package.get("wheels", [])]
+        if "upload-time" not in file or file["upload-time"] > youngest
+    }
+
+
 def test_no_python_package_in_the_lock_file_is_younger_than_a_week():
     """uv waits when it chooses a version. This also sees a version that came into the lock file another way."""
     wait = tomllib.loads((ROOT / "pyproject.toml").read_text())["tool"]["uv"]
     assert wait["exclude-newer"] == "7 days"
     youngest = (datetime.now(UTC) - timedelta(days=7)).isoformat()
-    young = {
-        package["name"]: file["upload-time"]
-        for package in tomllib.loads((ROOT / "uv.lock").read_text())["package"]
-        for file in [package.get("sdist", {}), *package.get("wheels", [])]
-        # One that closes a hole may come sooner, and is then named in pyproject.toml.
-        if file.get("upload-time", "") > youngest and package["name"] not in wait.get("exclude-newer-package", {})
+    packages = tomllib.loads((ROOT / "uv.lock").read_text())["package"]
+    # One that closes a hole may come sooner, and is then named in pyproject.toml.
+    fixes = wait.get("exclude-newer-package", {})
+    assert young([package for package in packages if package["name"] not in fixes], youngest) == {}
+
+    index = {"registry": "https://pypi.org/simple"}
+    before, after = {"upload-time": "2026-12-01T00:00:00Z"}, {"upload-time": "2026-12-03T00:00:00Z"}
+    examples = [
+        {"name": "waited", "source": index, "sdist": before, "wheels": [before, before]},
+        {"name": "came-later", "source": index, "sdist": before, "wheels": [before, after]},
+        {"name": "has-no-date", "source": index, "wheels": [before, {"url": "https://files.example/a.whl"}]},
+        {"name": "ours", "source": {"virtual": "."}},
+    ]
+    assert young(examples, "2026-12-02T00:00:00+00:00") == {
+        "came-later": "2026-12-03T00:00:00Z",
+        "has-no-date": "no date",
     }
-    assert young == {}
 
 
 def test_the_programs_of_the_checks_wait_a_week_too():
