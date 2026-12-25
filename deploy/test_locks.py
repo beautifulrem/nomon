@@ -236,6 +236,37 @@ def test_cargo_waits_a_week(index, cargo, tmp_path):
     assert list(ages.young(ages.crates(lock, f"{index[0]}/index"))) == ["waits 2.0.0"]
 
 
+def test_mise_refuses_another_file(index, tmp_path):
+    """One program of the checks, under our settings. mise.lock names the place and the hash of each file."""
+    address, pages, _ = index
+    settings, tools = (ROOT / "mise.toml").read_text().split("[tools]\n")
+    (wish,) = re.findall(r"^shfmt = .*\n", tools, re.MULTILINE)  # a single small file
+    (tmp_path / "mise.toml").write_text(f"{settings}[tools]\n{wish}")
+    ours = (ROOT / "mise.lock").read_text()
+    (entry,) = re.findall(r"^\[\[tools\.shfmt\]\]\n(?:(?!\[\[).*\n)*", ours, re.MULTILINE)
+    content = b"#!/bin/sh\n"  # stands for the program: mise stores it and does not run it
+
+    def here(found: re.Match) -> str:
+        pages[f"/{found[1]}"] = ("application/octet-stream", content)
+        return f'url = "{address}/{found[1]}"'
+
+    # mise takes a file from the place in the lock file only if it has the name that the release gives it.
+    entry = re.sub(r"^url_api = .*\n", "", entry, flags=re.MULTILINE)
+    entry = re.sub(r'^url = ".*/(.+)"$', here, entry, flags=re.MULTILINE)
+    folders = {f"MISE_{kind}_DIR": str(tmp_path / kind.lower()) for kind in ("DATA", "CACHE", "STATE", "CONFIG")}
+
+    def install(file: bytes) -> subprocess.CompletedProcess:
+        digest = hashlib.sha256(file).hexdigest()
+        locked = re.sub(r'(?<=^checksum = "sha256:)\w+', digest, entry, flags=re.MULTILINE)
+        (tmp_path / "mise.lock").write_text(ours[: ours.index("[[")] + locked)
+        return run(tmp_path, "mise", "install", **folders, MISE_TRUSTED_CONFIG_PATHS=str(tmp_path))
+
+    refused = install(b"another file")
+    assert refused.returncode != 0
+    assert "Checksum mismatch" in refused.stderr
+    assert install(content).returncode == 0  # so nothing but the hash stood in the way
+
+
 def test_a_version_without_a_date_counts_as_young():
     """A registry may leave the date out. Then nothing shows that the version has waited."""
     assert ages.young({"waits 1.0.0": None}) == {"waits 1.0.0": "the registry gives no date"}

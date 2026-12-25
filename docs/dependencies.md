@@ -82,7 +82,7 @@ zstd 1.6.0, which the runner links to measure a module, is offered under BSD-3-C
 
 ## Updates
 
-A new version waits 7 days, because a stolen account at a package index is mostly noticed within days. Each tool has the wait in its own settings. `deploy/test_locks.py` tries it out with an index of its own: uv, cargo and npm pass over a version that is an hour too young and take it with the command of the last column, and each of the three stops an install when a file does not have the hash of the lock file. The cases for npm read `website/.npmrc`, so they run only where the home page is. Dependabot opens one pull request a month for the actions and for the Python packages, and at once for a known hole.
+A new version waits 7 days, because a stolen account at a package index is mostly noticed within days. Each tool has the wait in its own settings. `deploy/test_locks.py` tries it out with an index of its own: uv, cargo and npm pass over a version that is an hour too young and take it with the command of the last column, and each of the three stops an install when a file does not have the hash of the lock file. mise does the same for a program of the checks: it compares the file with the hash in `mise.lock`. The cases for npm read `website/.npmrc`, so they run only where the home page is. Dependabot opens one pull request a month for the actions and for the Python packages, and at once for a known hole.
 
 | Pin | Where the wait is set | Update by hand | When a fix cannot wait 7 days |
 |---|---|---|---|
