@@ -71,6 +71,9 @@ def test_every_program_is_one_version_and_the_tools_have_a_hash():
     rust = tomllib.loads((ROOT / "rust-toolchain.toml").read_text())["toolchain"]["channel"]
     pins = tools | {"python": (ROOT / ".python-version").read_text().strip(), "rust": rust}
     assert {name: pin for name, pin in pins.items() if not re.fullmatch(r"\d+\.\d+\.\d+", pin)} == {}
+    # An installer that does not read .python-version has only this line to stop it on an older Python.
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
+    assert project["requires-python"] == f">={pins['python']}"
 
     locked = tomllib.loads((ROOT / "mise.lock").read_text())["tools"]
     hashes = {

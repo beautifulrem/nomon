@@ -2,7 +2,7 @@
 name = "nomon"
 version = "0.0.1"
 description = "A Bittensor subnet that pays for smaller, exact updates"
-requires-python = ">=3.14"
+requires-python = ">=3.14.11"
 license = "Apache-2.0"
 dependencies = [
     "bittensor==11.3.14",

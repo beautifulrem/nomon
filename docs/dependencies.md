@@ -19,7 +19,7 @@ A new one needs a job that a few lines of our own cannot do, a licence that `dep
 
 | Name | Licence | Added | Why |
 |---|---|---|---|
-| python | PSF-2.0 | 2026-12-23, beautifulrem | the rules, the engine and the checks are written in it. 3.14.11 or later: before that, `http.client` accepts a malformed length of a reply (CVE-2026-103995), and `nomon/fetch.py` reads replies from hosts that strangers choose |
+| python | PSF-2.0 | 2026-12-23, beautifulrem | the rules, the engine and the checks are written in it. 3.14.11 or later: before that, `http.client` accepts a malformed length of a reply (CVE-2026-103995), and `nomon/fetch.py` reads replies from hosts that strangers choose. `requires-python` in `pyproject.toml` names the same version, so an installer that does not read `.python-version` refuses an older Python too |
 | rust | MIT or Apache-2.0 | 2026-12-24, beautifulrem | compiles the runner and our own codecs. One version for all, because the hash of a module depends on the compiler |
 
 ## mise.toml
@@ -90,7 +90,7 @@ A new version waits 7 days, because a stolen account at a package index is mostl
 | `Cargo.lock` | `global-min-publish-age` in `.cargo/config.toml` | `cargo update` | `CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow cargo update --package <name> --precise <version>` |
 | `package-lock.json` | `min-release-age` in `website/.npmrc` | `npm update` | `npm install --min-release-age=0 <name>@<version>` |
 | `mise.toml` and `mise.lock` | `minimum_release_age` in `mise.toml` | `mise outdated --bump` lists what is new. Write the version into `mise.toml`, then run `mise lock --platform linux-x64,linux-arm64,macos-arm64` | `MISE_MINIMUM_RELEASE_AGE=0s mise outdated --bump`, then the same |
-| `.python-version` | nowhere; python.org has the date of each release | write the full version, such as `3.14.11`. uv fetches that build and compares it with the hash that uv itself carries, so `uv python list` has to know the version | the same |
+| `.python-version` | nowhere; python.org has the date of each release | write the full version, such as `3.14.11`, here and after `>=` in `requires-python` of `pyproject.toml`, then run `uv lock`. uv fetches that build and compares it with the hash that uv itself carries, so `uv python list` has to know the version | the same |
 | `rust-toolchain.toml` | nowhere; blog.rust-lang.org has the date of each release | write the full version, and build the recorded modules again in the same commit. rustup compares what it fetches with the hashes in the list of that release; the repository holds no hash for it | the same |
 | actions in `.github/workflows` | `cooldown` in `.github/dependabot.yml` | the full commit hash of a release, with its version as a comment | the same |
 | mise in `.github/workflows` | nowhere; its releases are dated on GitHub | its version, the same as on our machines, and for each machine the hash of the program: the lines for `mise-v…-linux-x64`, `-linux-arm64` and `-macos-arm64` in `SHASUMS256.txt` of that release | the same |
