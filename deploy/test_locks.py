@@ -236,6 +236,11 @@ def test_cargo_waits_a_week(index, cargo, tmp_path):
     assert list(ages.young(ages.crates(lock, f"{index[0]}/index"))) == ["waits 2.0.0"]
 
 
+def test_a_version_without_a_date_counts_as_young():
+    """A registry may leave the date out. Then nothing shows that the version has waited."""
+    assert ages.young({"waits 1.0.0": None}) == {"waits 1.0.0": "the registry gives no date"}
+
+
 def test_cargo_refuses_another_file(index, cargo):
     assert cargo("*", "generate-lockfile").returncode == 0
     kind, locked = index[1]["/crates/waits/1.0.0/download"]
