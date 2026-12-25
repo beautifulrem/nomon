@@ -8,6 +8,17 @@ dependencies = [
     "bittensor==11.3.14",
 ]
 
+[project.scripts]
+nomon = "nomon.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.17,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = ["nomon", "spec"]
+module-root = ""
+
 [dependency-groups]
 dev = ["pytest", "ruff", "ty"]
 

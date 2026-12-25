@@ -18,6 +18,8 @@ What people who mine, validate, stake or check have to know, newest first, in th
 - What these rules answer to fixed inputs, for a second implementation: `vectors/`.
 - Clock, limits and sources in `rules.toml`.
 - One command for every check, `deploy/check.sh`. CI runs it for each change.
+- `nomon submit <folder> <address> --network testnet --wallet <name>`: checks a bundle as a validator would, seals the claim for it until the tasks of its first rounds are known, and puts it on chain with the hotkey. It ends with 0, with 1 and a reason code when it is refused, or with 2 when it could not start. Until there is a release it runs from a checkout of this repository, as `uv run nomon submit`.
+- Cutoff 0 on testnet is block 8,734,300: `first_cutoff` in `networks.toml`. Every later cutoff follows 7,200 blocks after the one before.
 
 ### Changed
 

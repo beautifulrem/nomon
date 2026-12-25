@@ -28,3 +28,9 @@ name = "gsap"
 ecosystem = "npm"
 license.ignore = true
 reason = "Not open source, but free on any website: https://gsap.com/standard-license"
+
+[[PackageOverrides]]
+name = "nomon"
+ecosystem = "PyPI"
+ignore = true
+reason = "This repository. Its lock file names it since it is a package, and it is not what PyPI may have under this name"

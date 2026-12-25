@@ -10,9 +10,10 @@ import re
 import subprocess
 import tomllib
 from collections import defaultdict
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from pathlib import Path
 
+from deploy.ages import young
 from spec.params import names
 from tests.test_links import ROOT, SKIP
 
@@ -43,6 +44,7 @@ def chosen(page: Path) -> set[str]:
         return {name.split("/")[-1] for name in data["tools"]}
     if page.name == "pyproject.toml":
         lists = [data["project"].get("dependencies", []), *data["dependency-groups"].values()]
+        lists.append(data.get("build-system", {}).get("requires", []))
         return {re.split(r"[^\w.-]", wish)[0] for wishes in lists for wish in wishes}
     tables = [data, data.get("workspace", {}), *data.get("target", {}).values()]
     found = [wishes for table in tables for kind, wishes in table.items() if kind.lower().endswith("dependencies")]
@@ -135,41 +137,44 @@ def test_every_image_is_pinned_by_the_hash_of_its_content():
     assert loose_images("docs/formats.md", "docker run debian:13") == []  # a page installs nothing
 
 
-def young(packages: list[dict], youngest: str) -> dict[str, str]:
-    """{package of uv.lock: when a file of it was uploaded}, for the files of an index that came after `youngest`.
+def uploaded(packages: list[dict]) -> dict[str, str | None]:
+    """{"name version": when its last file was uploaded} for what uv.lock takes from an index.
 
-    A file without a date counts as well: nothing shows that it has waited. deploy/ages.py does the same.
+    None if one of its files has no date: nothing shows that it has waited.
     """
-    return {
-        package["name"]: file.get("upload-time", "no date")
-        for package in packages
-        if "registry" in package["source"]
-        for file in [*([package["sdist"]] if "sdist" in package else []), *package.get("wheels", [])]
-        if "upload-time" not in file or file["upload-time"] > youngest
-    }
+    found = {}
+    for package in packages:
+        if "registry" in package["source"]:
+            files = [*([package["sdist"]] if "sdist" in package else []), *package.get("wheels", [])]
+            times = [file.get("upload-time") for file in files]
+            last = max(times, key=datetime.fromisoformat) if all(times) else None
+            found[f"{package['name']} {package['version']}"] = last
+    return found
 
 
 def test_no_python_package_in_the_lock_file_is_younger_than_a_week():
-    """uv waits when it chooses a version. This also sees a version that came into the lock file another way."""
+    """uv waits when it chooses a version. This also sees a version that came into the lock file another way.
+
+    The rule itself is the one of deploy/ages.py, which reads the lock files that have no dates.
+    """
     wait = tomllib.loads((ROOT / "pyproject.toml").read_text())["tool"]["uv"]
     assert wait["exclude-newer"] == "7 days"
-    youngest = (datetime.now(UTC) - timedelta(days=7)).isoformat()
     packages = tomllib.loads((ROOT / "uv.lock").read_text())["package"]
     # One that closes a hole may come sooner, and is then named in pyproject.toml.
     fixes = wait.get("exclude-newer-package", {})
-    assert young([package for package in packages if package["name"] not in fixes], youngest) == {}
+    assert young(uploaded([package for package in packages if package["name"] not in fixes]), datetime.now(UTC)) == {}
 
     index = {"registry": "https://pypi.org/simple"}
     before, after = {"upload-time": "2026-12-01T00:00:00Z"}, {"upload-time": "2026-12-03T00:00:00Z"}
     examples = [
-        {"name": "waited", "source": index, "sdist": before, "wheels": [before, before]},
-        {"name": "came-later", "source": index, "sdist": before, "wheels": [before, after]},
-        {"name": "has-no-date", "source": index, "wheels": [before, {"url": "https://files.example/a.whl"}]},
+        {"name": "waited", "version": "1", "source": index, "sdist": before, "wheels": [before, before]},
+        {"name": "came-later", "version": "2", "source": index, "sdist": before, "wheels": [before, after]},
+        {"name": "has-no-date", "version": "3", "source": index, "wheels": [before, {"url": "a.whl"}]},
         {"name": "ours", "source": {"virtual": "."}},
     ]
-    assert young(examples, "2026-12-02T00:00:00+00:00") == {
-        "came-later": "2026-12-03T00:00:00Z",
-        "has-no-date": "no date",
+    assert young(uploaded(examples), datetime(2026, 12, 9, tzinfo=UTC)) == {
+        "came-later 2": "a week old on 2026-12-10 00:00 UTC",
+        "has-no-date 3": "the registry gives no date",
     }
 
 

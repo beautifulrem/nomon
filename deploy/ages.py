@@ -60,9 +60,12 @@ def packages(lock: Path, registry: str = "https://registry.npmjs.org") -> dict[s
     return found
 
 
-def young(times: dict[str, str | None]) -> dict[str, str]:
-    """{"name version": when it is a week old} for what is not. A version without a date counts as young."""
-    now, late = datetime.now(UTC), {}
+def young(times: dict[str, str | None], now: datetime) -> dict[str, str]:
+    """{"name version": when it is a week old} for what is not at the moment `now`.
+
+    A version without a date counts as young. tests/test_dependencies.py judges uv.lock by the same rule.
+    """
+    late = {}
     for name, came_out in sorted(times.items()):
         old = datetime.fromisoformat(came_out) + WAIT if came_out else None
         if old is None or old > now:
@@ -75,7 +78,7 @@ def main() -> None:
     refused = False
     for name in filter(None, subprocess.run(listing, check=True, capture_output=True, text=True).stdout.split("\0")):
         times = crates(ROOT / name) if name.endswith("Cargo.lock") else packages(ROOT / name)
-        late = young(times)
+        late = young(times, datetime.now(UTC))
         print(f"{name}: {len(times)} versions, {len(late)} of them not a week old")
         for version, when in late.items():
             print(f"  {version}: {when}")

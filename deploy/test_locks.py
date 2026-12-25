@@ -175,11 +175,11 @@ def test_npm_waits_a_week(index, npm, tmp_path):
     assert chosen() == "1.0.0"
     assert npm("install", "waits@2.0.0").returncode != 0
     assert chosen() == "1.0.0"
-    assert ages.young(ages.packages(lock, index[0])) == {}
+    assert ages.young(ages.packages(lock, index[0]), datetime.now(UTC)) == {}
     # What docs/dependencies.md says for a fix that cannot wait. The lock file does not show it, deploy/ages.py does.
     assert npm("install", "--min-release-age=0", "waits@2.0.0").returncode == 0
     assert chosen() == "2.0.0"
-    assert list(ages.young(ages.packages(lock, index[0]))) == ["waits 2.0.0"]
+    assert list(ages.young(ages.packages(lock, index[0]), datetime.now(UTC))) == ["waits 2.0.0"]
 
 
 def test_npm_refuses_another_file(index, npm):
@@ -227,13 +227,13 @@ def test_cargo_waits_a_week(index, cargo, tmp_path):
     assert cargo("*", "generate-lockfile").returncode == 0
     assert 'name = "waits"\nversion = "1.0.0"' in lock.read_text()
     assert cargo("=2.0.0", "generate-lockfile").returncode != 0
-    assert ages.young(ages.crates(lock, f"{index[0]}/index")) == {}
+    assert ages.young(ages.crates(lock, f"{index[0]}/index"), datetime.now(UTC)) == {}
 
     # What docs/dependencies.md says for a fix that cannot wait. The lock file does not show it, deploy/ages.py does.
     allow = {"CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE": "allow"}
     assert cargo("*", "update", "--package", "waits", "--precise", "2.0.0", **allow).returncode == 0
     assert 'name = "waits"\nversion = "2.0.0"' in lock.read_text()
-    assert list(ages.young(ages.crates(lock, f"{index[0]}/index"))) == ["waits 2.0.0"]
+    assert list(ages.young(ages.crates(lock, f"{index[0]}/index"), datetime.now(UTC))) == ["waits 2.0.0"]
 
 
 def test_mise_refuses_another_file(index, tmp_path):
@@ -269,7 +269,7 @@ def test_mise_refuses_another_file(index, tmp_path):
 
 def test_a_version_without_a_date_counts_as_young():
     """A registry may leave the date out. Then nothing shows that the version has waited."""
-    assert ages.young({"waits 1.0.0": None}) == {"waits 1.0.0": "the registry gives no date"}
+    assert ages.young({"waits 1.0.0": None}, datetime.now(UTC)) == {"waits 1.0.0": "the registry gives no date"}
 
 
 def test_cargo_refuses_another_file(index, cargo):

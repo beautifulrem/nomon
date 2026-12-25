@@ -12,6 +12,7 @@ A new one needs a job that a few lines of our own cannot do, a licence that `dep
 | pytest | MIT | 2026-12-23, beautifulrem | runs the tests |
 | ruff | MIT | 2026-12-23, beautifulrem | finds common mistakes and keeps one format |
 | ty | MIT | 2026-12-24, beautifulrem | checks types; from the makers of uv and ruff, so no further publisher to trust |
+| uv_build | MIT or Apache-2.0 | 2026-12-25, beautifulrem | builds the package, so that `nomon` is a command; it comes with uv and brings nothing along |
 
 ## Python and Rust
 

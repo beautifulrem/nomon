@@ -155,7 +155,7 @@ One line of each main file, with `…` for a full value:
 
 A receipt (SCO-06) is one line of `results.json` together with the task and the round it names. `nomon verify` needs these files, the bundles and the original files, and nothing from our servers. Files of other people are not in the folder (`decisions.md`, D12).
 
-**Signature.** The publisher signs only the 32 bytes of the hash of `round.json`, with the validator's hotkey. It shows who published, not that the content is right. For that, recompute.
+**Signature.** The publisher signs only the 32 bytes of the hash of `round.json`, with the validator's hotkey. It makes this hash itself from the file and never signs 32 bytes that another program hands to it, because the chain accepts such a signature under any long call of the hotkey. The signature shows who published, not that the content is right. For that, recompute.
 
 ## 6. Preference of a staker
 
@@ -218,7 +218,7 @@ If `code` is not `ok`, then `output`, `fuel` and `compressed` are `null`. For `c
 
 ## 9. Networks file
 
-`networks.toml` holds, per network: genesis hash, NetUID, owner address, block time, block of cutoff 0, endpoints, coldkeys with a role (`owner`, `staker`), our miners' hotkeys in the order in which they start, each with a kind (`improvement`, `hostile`, `reference`), address of the round files, and per validator its hotkey and the static address of its results. The first listed validator makes the lists. Page S4 is generated from it, and `nomon` refuses a chain with another genesis hash.
+`networks.toml` holds, per network: genesis hash (`genesis`), NetUID (`netuid`), owner address (`owner`), block time (`block_seconds`), block of cutoff 0 (`first_cutoff`), endpoints (`endpoints`), coldkeys with a role (`owner`, `staker`), our miners' hotkeys in the order in which they start, each with a kind (`improvement`, `hostile`, `reference`), address of the round files, and per validator its hotkey and the static address of its results. The first listed validator makes the lists. Page S4 is generated from it, and `nomon` refuses a chain with another genesis hash.
 
 ## 10. Patch for a whole model
 

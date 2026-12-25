@@ -5,6 +5,7 @@ import pytest
 from spec.codes import Refused
 from spec.entries import (
     cutoff_block,
+    drand_round_at,
     drand_time,
     enter,
     is_entry,
@@ -34,12 +35,6 @@ def refused(code, call, *args, **more):
     assert e.value.code == code
 
 
-def first_drand_round_at(moment):
-    """The first drand round that is published at a moment or after it."""
-    n = (moment - drand_time(1)) // 3
-    return next(i for i in range(n, n + 3) if drand_time(i) >= moment)
-
-
 def raw(text):
     return ["raw", text.encode().hex(), None]
 
@@ -65,6 +60,7 @@ def test_seasons():
 def test_time_of_a_drand_round():
     assert drand_time(1) == 1_692_803_367
     assert drand_time(35_102_111) == 1_692_803_367 + 3 * 35_102_110
+    assert [drand_round_at(drand_time(7) + seconds) for seconds in (-1, 0, 1, 3, 4)] == [7, 7, 8, 8, 9]
 
 
 # --- Commitment ---
@@ -75,7 +71,7 @@ def judged(fields, registered=True, entered=False):
 
 
 def sealed(moment):
-    return [["sealed", "00", first_drand_round_at(moment)]]
+    return [["sealed", "00", drand_round_at(moment)]]
 
 
 def test_a_seal_that_keeps_until_the_tasks_are_known_is_an_entry():
@@ -119,7 +115,7 @@ def test_the_texts_of_a_validator_are_not_an_entry():
 
 
 def opened(content, opens=CUTOFF_TIME, hotkey=HOTKEY):
-    return open_claim(content, first_drand_round_at(opens), CUTOFF_TIME, hotkey)
+    return open_claim(content, drand_round_at(opens), CUTOFF_TIME, hotkey)
 
 
 def test_a_claim_opens():

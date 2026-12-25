@@ -34,6 +34,11 @@ def drand_time(drand_round: int) -> int:
     return DRAND_START + DRAND_SECONDS * (drand_round - 1)
 
 
+def drand_round_at(moment: int) -> int:
+    """The first drand round that is published at a moment or after it."""
+    return -(-(moment - DRAND_START) // DRAND_SECONDS) + 1
+
+
 # --- Commitment and claim ---
 
 
