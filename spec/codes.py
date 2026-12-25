@@ -1,6 +1,7 @@
 """The closed list of reason codes: why something was refused, passed over, repeated or ended.
 
-The first letter says where it happened: Commitment, Fetch, Bundle, eXecution, Task, Record, Weights, Infrastructure.
+The first letter says where it happened: Commitment, Fetch, Bundle, eXecution, Task, Record, Weights, Preference,
+Infrastructure.
 A retired code is never used again. docs/formats.md, section 11, shows the same table; a test compares them.
 """
 
@@ -32,7 +33,7 @@ CODES = {
     "B_MANIFEST": ("wrong key, type or value", "miner"),
     "B_SIZE": ("a module is over its limit", "miner"),
     "B_MODULE": ("not valid Wasm, or a feature, import or count that is not allowed", "miner"),
-    "B_COMPILE": ("does not compile within the limit, three times", "miner"),
+    "B_COMPILE": ("asks more work of the compiler than is allowed, or the compiler refuses it", "miner"),
     "B_LICENCE": ("licence missing or not on the list", "miner"),
     "B_KNOWN": ("same modules as an earlier entry of another hotkey", "miner"),
     "X_FUEL": ("out of fuel", "miner"),
@@ -67,6 +68,16 @@ CODES = {
     "W_KEY": ("our version key is lower than the chain's", "nobody; no weights are sent"),
     "W_CHECK": ("the vector failed a check", "nobody; the last good vector stays"),
     "W_UNCONFIRMED": ("chain does not show what was sent", "nobody; sent again"),
+    "P_FORMAT": ("not in the exact form of a preference", "staker; the older preference stays"),
+    "P_DOMAIN": ("names a domain that the rules do not have", "staker; the older preference stays"),
+    "P_SHARES": ("the shares are more than 1,000,000 ppm together", "staker; the older preference stays"),
+    "P_FOREIGN": ("made for another network or subnet", "staker; the older preference stays"),
+    "P_SEASON": ("expires in a later season than the one in which it came", "staker; the older preference stays"),
+    "P_EXPIRED": ("came after its last block", "staker; the older preference stays"),
+    "P_REPLAY": ("its nonce is not above the last one of this coldkey", "staker; the older preference stays"),
+    "P_SIGNATURE": ("not signed by the coldkey that it came with", "staker; the older preference stays"),
+    "P_HOTKEY": ("came from a hotkey that holds no stake of its own", "staker; the older preference stays"),
+    "P_LOG": ("an entry of the log was changed, removed or moved", "who keeps the log; nothing is computed from it"),
     "I_TIMEOUT": ("wall clock", "run again; miner if it repeats"),
     "I_STACK": ("native stack overflow", "run again; miner if it repeats"),
     "I_HOST": ("crash, disk, memory of the host", "run again; miner if it repeats"),

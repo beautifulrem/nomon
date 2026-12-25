@@ -6,7 +6,11 @@
 
 Most of an update repeats what you already have. Miners submit a program that turns the old version and a small patch into the new version. Validators test it on updates that were published after the program was committed. The result must match byte for byte. One number decides: the bytes it takes to deliver an update, against the best program so far. Only a proven improvement is paid.
 
-> **Status, 2026-12-24: registered on testnet as subnet 772; no round has run and no weights have been set yet.** This repository holds the rules as tested code, and the parts of the engine that are finished. The rest is being built and follows here part by part.
+<!-- begin status -->
+> **Testnet, subnet 772, read at block 8,739,356 on 2026-12-25 at 16:35 UTC.** Registered at block 8,730,599. Emission has not started. No weights are on chain. No round has run. Registered keys: 4. With a validator permit: 2.
+<!-- end status -->
+
+This repository holds the rules as tested code, and the parts of the engine that are finished. The rest is being built and follows here part by part. For judges: [what you can check](docs/judges.md), and [what is not done or not proven](docs/open.md).
 
 ## Try the rules
 
@@ -20,8 +24,8 @@ uv run pytest
 
 | Path | What it is |
 |---|---|
-| [`rules.toml`](rules.toml) | Every constant, with its unit, its status (measured, simulated or only proposed) and where it comes from |
-| [`networks.toml`](networks.toml) | Where the subnet lives: chain, number and owner. So far only on testnet |
+| [`rules.toml`](rules.toml) | Constants of the rules, each with its unit, its status (measured, simulated or only proposed) and where it comes from |
+| [`networks.toml`](networks.toml) | Where the subnet lives: chain, number, owner, and the keys of our own validator and miners |
 | [`spec/records.py`](spec/records.py) | Has a new program really beaten the best one? A betting test that limits how often chance wins |
 | [`spec/rewards.py`](spec/rewards.py) | What a proven gain earns, and how that halves every 30 days |
 | [`spec/steering.py`](spec/steering.py) | How stakers move a limited part of the budget between domains |
@@ -55,7 +59,7 @@ We chose the domains by measuring 173 pairs of real versions from 13 kinds of da
 
 ## Not published yet
 
-The experiments behind these numbers, the design documents, the runner for the programs of miners and the home page are not public yet. Until they are, the measurements above are our word. Files here name some of them: folders under `research/`, `runner/` and `website/`, the pages `docs/engine.md`, `docs/decisions.md` and `docs/launch.md`, and codes such as X11, RQ-05 or TSK-10, which stand for experiments, open questions and requirements.
+The experiments behind these numbers, the design documents, the runner for the programs of miners, the home page, the tests on a chain of our own and the setup of the second validator's machine are not public yet. Until they are, the measurements above are our word. Files here name some of them: folders under `research/`, `runner/`, `website/`, `tests/localnet/` and `deploy/validator2/`, the pages `docs/engine.md`, `docs/decisions.md` and `docs/launch.md`, and codes such as X11, RQ-05 or TSK-10, which stand for experiments, open questions and requirements.
 
 ## Earlier work and award
 
@@ -64,12 +68,12 @@ This project began as **Diffgolf**. Its prototype won **third prize at the Shenz
 | Part | In the awarded prototype | New since 2026-12-23 |
 |---|---|---|
 | Idea: commit code first, test it on later updates, byte-exact, smallest wins | yes | unchanged |
-| Stake steering | the formula, the 70/30 split and the limits of 20 and 5 points | rewritten; support now counts as a share of the subnet's stake, with the half-way point compared with holders on 139 live subnets |
+| Stake steering | the formula, the 70/30 split and the limits of 20 and 5 points | rewritten; support now counts as a share of the subnet's stake, with the half-way point compared with holders on 139 subnets |
 | Domains and base weights | four domains, weights assumed | three domains, derived from 173 measured pairs from 13 kinds of data |
 | Record rule | a fixed threshold in two batches | replaced by a betting test with a bounded rate of false records |
 | Rewards | another formula | replaced by a credit that halves every 30 days |
 | Tasks and file formats | a manifest for miners; a block hash was read, but the tasks were always the same demo files | tasks are drawn by a block hash; every exchanged file is fixed to the byte, with test vectors |
-| Chain | 60 transactions on a local chain; the public testnet was only read | subnet 772 on testnet; no round has run yet |
+| Chain | 60 transactions on a local chain; the public testnet was only read | a subnet of its own; the status above says where it lives and what it holds |
 | Engine for daily rounds | none; an interactive web demo | not finished yet |
 | Codecs: three delta engines for executables, and ordered differences for AI weights, a published method (ULPack) | yes, older than the prototype or shown in it | not claimed as new; they are the unpaid start line |
 

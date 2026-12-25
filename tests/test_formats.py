@@ -208,7 +208,7 @@ def test_every_file_of_a_round_has_the_keys_of_the_documentation():
         else:
             have = set(form[0] if isinstance(form, list) else form) - {"v"}
         assert have == keys, name
-    assert set(documented) == set(FILES) - {"manifest", "job", "result", "fuel"}
+    assert set(documented) == set(FILES) - {"manifest", "signed", "job", "result", "fuel"}
 
 
 RESULT = {
@@ -333,7 +333,7 @@ def test_a_season_has_three_snapshots_and_a_round_two_plans():
 
 
 def test_codes_are_those_of_the_documentation():
-    rows = re.findall(r"^\| `([CFBXTRWI]_[A-Z_]+)` \| (.*?) \| (.*?) \|$", DOC, re.MULTILINE)
+    rows = re.findall(r"^\| `([CFBXTRWPI]_[A-Z_]+)` \| (.*?) \| (.*?) \|$", DOC, re.MULTILINE)
     assert {code: (meaning, who) for code, meaning, who in rows} == CODES
 
 
@@ -343,32 +343,54 @@ PREFERENCE = (
 
 
 def test_preference():
-    assert formats.read_preference(PREFERENCE) == {
-        "network": HASH,
-        "netuid": 7,
-        "nonce": 3,
-        "until": 8_800_000,
-        "domains": {"native": 200_000, "android": 0, "weights": 800_000},
-    }
+    fields = {"network": HASH, "netuid": 7, "nonce": 3, "until": 8_800_000}
+    fields["domains"] = {"native": 200_000, "android": 0, "weights": 800_000}
+    assert formats.read_preference(PREFERENCE) == fields
+    assert formats.write_preference(**fields) == PREFERENCE
 
 
 @pytest.mark.parametrize(
-    "text",
+    ("code", "text"),
     [
-        PREFERENCE + "\n",
-        PREFERENCE.replace("\n", "\r\n"),
-        PREFERENCE.replace("preference 1", "preference 2"),
-        PREFERENCE.replace("native 200000", "native 200001"),
-        PREFERENCE.replace("android 0", "android -1"),
-        PREFERENCE.replace("android 0\n", ""),
-        PREFERENCE.replace("nonce 3", "nonce 03"),
-        PREFERENCE.replace("weights", "firmware"),
-        "",
+        ("P_FORMAT", PREFERENCE + "\n"),
+        ("P_FORMAT", " " + PREFERENCE),
+        ("P_FORMAT", PREFERENCE.replace("\n", "\r\n")),
+        ("P_FORMAT", PREFERENCE.replace("preference 1", "preference 2")),
+        ("P_FORMAT", PREFERENCE.replace("android 0", "android -1")),
+        ("P_FORMAT", PREFERENCE.replace("android 0", "android 0.5")),
+        ("P_FORMAT", PREFERENCE.replace("android 0", "Android 0")),
+        ("P_FORMAT", PREFERENCE.replace("android 0\n", "")),
+        ("P_FORMAT", PREFERENCE + "\nnative 0"),
+        ("P_FORMAT", PREFERENCE.replace("native 200000\nandroid 0", "android 0\nnative 200000")),
+        ("P_FORMAT", PREFERENCE.replace("nonce 3", "nonce 03")),
+        ("P_FORMAT", PREFERENCE.replace("nonce 3", "nonce 9007199254740992")),
+        ("P_FORMAT", PREFERENCE.replace("nonce 3", "nonce 9007199254740992").replace("weights", "firmware")),
+        ("P_FORMAT", PREFERENCE.replace(HASH, "0x" + HASH)),
+        ("P_FORMAT", ""),
+        ("P_DOMAIN", PREFERENCE.replace("weights", "firmware")),
+        ("P_DOMAIN", PREFERENCE + "\nfirmware 0"),
+        ("P_SHARES", PREFERENCE.replace("native 200000", "native 200001")),
     ],
 )
-def test_a_wrong_preference_is_refused(text):
-    with pytest.raises(ValueError, match="preference|too large"):
-        formats.read_preference(text)
+def test_a_wrong_preference_is_refused(code, text):
+    refused(code, formats.read_preference, text)
+
+
+def test_a_signed_preference_is_one_file():
+    signed = {"coldkey": HOTKEY, "signature": "ab" * 64, "text": PREFERENCE, "v": 1}
+    assert load("signed", dump("signed", signed), 4_096) == signed
+    refused("P_FORMAT", load, "signed", dump("signed", signed)[:-1], 4_096)
+    refused("P_FORMAT", load, "signed", formats.encode(signed | {"signature": None}), 4_096)
+
+
+def test_only_a_remark_has_no_signature_in_the_log():
+    """The chain has checked who sent a remark. Everything else is only as good as the signature beside it."""
+    row = {"block": 5, "coldkey": HOTKEY, "previous": None, "sequence": 0, "text": PREFERENCE, "v": 1}
+    assert dump("preferences", [row | {"origin": "log", "signature": "ab" * 64}])
+    assert dump("preferences", [row | {"origin": "remark", "signature": None}])
+    for origin, signature in (("log", None), ("remark", "ab" * 64)):
+        with pytest.raises(ValueError, match="preferences"):
+            dump("preferences", [row | {"origin": origin, "signature": signature}])
 
 
 def test_a_tree_has_one_form():

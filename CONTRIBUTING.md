@@ -23,6 +23,8 @@ deploy/check.sh ruff types       # only some of it
 - **One purpose**, and a test that fails without it.
 - **Constants of the rules in `rules.toml` only.** `spec/` knows integers and exact fractions, nothing that rounds. `tests/test_spec_source.py` refuses the rest.
 - **New answers of the rules explained.** `uv run vectors/make.py` writes `vectors/` again. Say why each line changed.
+- **A claim with its proof.** A number or a claim in the README or in the [judging guide](docs/judges.md) needs its entry in `claims.toml`. Nobody types a NetUID, a state or a count into a page: `uv run deploy/pages.py` writes them.
+- **A page that somebody has read.** When you change the words of a page that is published, a test fails and prints a line for `claims.toml`. Read your change for a claim without an entry and for a state of the chain typed by hand, then copy the line.
 - **A line in [docs/dependencies.md](docs/dependencies.md)** for a new package or program.
 - **A line in [CHANGELOG.md](CHANGELOG.md)** if miners, validators, stakers or checkers have to know.
 - **Commits** in the form of [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), such as `fix(spec): refuse an empty path`. The text below says what was wrong and why this repairs it.

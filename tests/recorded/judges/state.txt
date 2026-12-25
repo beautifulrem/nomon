@@ -1,0 +1,17 @@
+$ uv run --locked deploy/state.py testnet
+ok    block          file 8739356                      chain 8739356
+ok    hash           file 0xcc0666c177c1ae37801a66681b5379da852cbbf0c2e3d79fa49c737d4c3687f7 chain 0xcc0666c177c1ae37801a66681b5379da852cbbf0c2e3d79fa49c737d4c3687f7
+ok    time           file 2026-12-25 16:35:00+00:00    chain 2026-12-25 16:35:00+00:00
+ok    registered     file 8730599                      chain 8730599
+ok    emission       file 0                            chain 0
+ok    uids           file 4                            chain 4
+ok    validators     file 2                            chain 2
+ok    miners         file 2                            chain 2
+ok    coldkeys       file ['5DFwbqZ2Z8dXSCHVDdXoAF5z3WV52khR4KBqPGfzcLSVxpN9', '5Co6gNHbE5ESb6NfcDMUnFjNNQJE7bvrzfvK25QVvJsL2BKd', '5Fn4CMsjsKqDfU7KXA1Y9c9HecrHAP9VG1GvxcUBNCJ3HDMr', '5Fn4CMsjsKqDfU7KXA1Y9c9HecrHAP9VG1GvxcUBNCJ3HDMr'] chain ['5DFwbqZ2Z8dXSCHVDdXoAF5z3WV52khR4KBqPGfzcLSVxpN9', '5Co6gNHbE5ESb6NfcDMUnFjNNQJE7bvrzfvK25QVvJsL2BKd', '5Fn4CMsjsKqDfU7KXA1Y9c9HecrHAP9VG1GvxcUBNCJ3HDMr', '5Fn4CMsjsKqDfU7KXA1Y9c9HecrHAP9VG1GvxcUBNCJ3HDMr']
+ok    split          file [45875, 19660]               chain [45875, 19660]
+ok    weights        file [0, 0]                       chain [0, 0]
+ok    weights_block  file 0                            chain 0
+ok    weights_time   file 0                            chain 0
+ok    rounds         file 0                            round files 0
+ok    records        file 0                            round files 0
+head  block 8739359 at 2026-12-25 16:35:36+00:00: no drift

@@ -4,10 +4,12 @@ docs/engine.md, sections 5 and 9. An answer that is stale, incomplete, contradic
 nobody is charged, and the caller waits.
 """
 
+import hashlib
 import re
 import time
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
+from functools import partial
 from typing import Any
 
 import bittensor as bt
@@ -22,6 +24,8 @@ STALE_SECONDS = 600  # a finalized head older than this is no view of the presen
 SIGNED_BLOCKS = 16  # a signature that is not on chain by then is void
 drand: Any = bittensor_core  # compiled, so type checkers see nothing in it
 SUBTENSOR, COMMITMENTS = "SubtensorModule", "Commitments"
+KEYS = 1_000  # how many keys or accounts one request asks for. A node gives no more keys than that
+NOBODY = "5C4hrfjw9DjXZTzV3MwzrrAr9P1MJhSrvWGWqi1eSuyUpnhM"  # 32 zero bytes: the owner of what is no hotkey
 
 
 @dataclass(frozen=True)
@@ -40,9 +44,19 @@ class Prepared:
     last: int  # the last block that can hold it. After that the signature is void
 
 
+class Pages(bt.RpcSubstrate):
+    """The SDK's own connection, but with maps in large pages. Two maps that we read hold the stake of all subnets, over
+    40,000 rows each; in the SDK's pages of 100 that takes ten times as long."""
+
+    async def connect(self) -> None:
+        await super().connect()
+        raw: Any = self.raw
+        raw.query_map = partial(raw.query_map, page_size=KEYS)
+
+
 def connect(url: str) -> bt.Subtensor:
     """One endpoint alone. The SDK must not go to another one without telling us."""
-    return bt.Subtensor(network=url, fallback_endpoints=[], archive_endpoints=[])
+    return bt.Subtensor(network=url, substrate=Pages(url, fallback_endpoints=[], archive_endpoints=[]))
 
 
 class Chain:
@@ -120,6 +134,25 @@ class Chain:
         first, netuid = self.network["first_cutoff"], self.network["netuid"]
         rows = self.agreed(lambda link: _commitments(link, netuid, _held(link, cutoff) - 1))
         return [row for row in rows if round_of(row["block"], first, p) == round_of(cutoff.number - 1, first, p)]
+
+    def stakes(self, at: Block) -> dict[str, int]:
+        """{coldkey: alpha of our subnet that it holds at the end of a block, over all hotkeys}. docs/formats.md,
+        section 6, says what counts. The chain has no list of the stakers of a subnet, so this takes minutes."""
+        return self.agreed(lambda link: _stakes(link, self.network["netuid"], _held(link, at)))
+
+    def amounts(self, at: Block, coldkeys: list[str]) -> dict[str, int]:
+        """The same for some coldkeys only, in a second. Who holds nothing is left out."""
+        return self.agreed(lambda link: _amounts(link, self.network["netuid"], _held(link, at), coldkeys))
+
+    def owners(self, at: Block, accounts: list[str]) -> dict[str, str]:
+        """{hotkey: the coldkey that owns it} of those accounts that are a hotkey."""
+        item, params = (SUBTENSOR, "Owner"), [[account] for account in accounts]
+        found = self.agreed(lambda link: link.query_batch(item, params, block=_held(link, at)) if params else [])
+        return {hotkey: coldkey for hotkey, coldkey in zip(accounts, found, strict=True) if coldkey != NOBODY}
+
+    def remarks(self, at: Block) -> list[tuple[str, str]]:
+        """(sender, text) of every remark with an event in a block, in their order."""
+        return self.agreed(lambda link: _remarks(link, _held(link, at)))
 
     def commit(self, wallet: bt.Wallet, fields: list[list], before: int) -> int:
         """Put a commitment on chain, signed by the hotkey, and return its block once that is final.
@@ -335,3 +368,69 @@ def _commitments(link, netuid: int, block: int) -> list[dict]:
         {"hotkey": hotkey, "block": row["block"], "fields": [_field(field) for field in row["info"]["fields"]]}
         for hotkey, row in sorted(rows.items())
     ]
+
+
+def _stakes(link, netuid: int, block: int) -> dict[str, int]:
+    alpha = link.query_map((SUBTENSOR, "TotalHotkeyAlpha"), [], block=block)
+    hotkeys = [hotkey for (hotkey, subnet), _ in alpha if subnet == netuid]
+    positions = [
+        coldkey
+        for hotkey in hotkeys
+        for (coldkey, subnet), _ in link.query_map((SUBTENSOR, "AlphaV2"), [hotkey], block=block)
+        if subnet == netuid
+    ]
+    stakes = _amounts(link, netuid, block, sorted(set(positions)))
+    # The chain rounds each position down, so its own sum is a little larger, by less than one for each row.
+    lost = link.query((SUBTENSOR, "TotalAlphaStaked"), [netuid], block=block) - sum(stakes.values())
+    if not 0 <= lost <= len(positions) + len(hotkeys):
+        raise Refused("I_CHAIN", f"{lost} of the alpha is with nobody")
+    return stakes
+
+
+def _amounts(link, netuid: int, block: int, coldkeys: list[str]) -> dict[str, int]:
+    """A position is a share in the pool of its hotkey. What the shares are worth is worked out by the chain itself."""
+    method, amounts = ("StakeInfoRuntimeApi", "get_stake_availability_for_coldkeys"), {}
+    for start in range(0, len(coldkeys), KEYS):
+        found = link.runtime(method, [coldkeys[start : start + KEYS], [netuid]], block=block)
+        amounts |= {
+            who: total
+            for who, subnets in found.items()
+            if netuid in subnets and (total := subnets[netuid]["total"]) > 0
+        }
+    return amounts
+
+
+def _remarks(link, block: int) -> list[tuple[str, str]]:
+    """The event names the account that a remark is from, also behind a proxy or a multisig, but holds only the hash of
+    the text. The text stands somewhere in the extrinsic. Where it does not, or is no text, there is nothing to read."""
+    events = [
+        event
+        for event in link.query(("System", "Events"), block=block)
+        if (event["module_id"], event["event_id"]) == ("System", "Remarked") and event["extrinsic_idx"] is not None
+    ]
+    if not events:
+        return []
+    info = link.block_info(block)
+    if info is None or any(not 0 <= event["extrinsic_idx"] < len(info.extrinsics) for event in events):
+        raise Refused("I_CHAIN", f"block {block} has no body for its remarks")
+    found = []
+    for event in events:
+        sender, hash = event["attributes"]["sender"], event["attributes"]["hash"]
+        for content in set(_arguments(info.extrinsics[event["extrinsic_idx"]], "remark")):
+            if "0x" + hashlib.blake2b(content, digest_size=32).hexdigest() == hash and content.isascii():
+                found.append((sender, content.decode()))
+    return found
+
+
+def _arguments(call, name: str) -> Iterator[bytes]:
+    """The bytes that calls inside calls have under a name. The chain takes calls 256 deep, which is too deep for a
+    function that calls itself."""
+    left = [call]
+    while left:
+        part = left.pop()
+        if isinstance(part, dict) and part.get("name") == name and isinstance(part.get("value"), str):
+            yield _bytes(part["value"])
+        elif isinstance(part, dict):
+            left.extend(part.values())
+        elif isinstance(part, list | tuple):
+            left.extend(part)

@@ -235,6 +235,7 @@ FILES: dict[str, Any] = {
             "v": "one",
         }
     ],
+    "signed": {"coldkey": "account", "signature": "signature", "text": "signed text", "v": "one"},
     "preferences": [
         {
             "block": "int",
@@ -242,7 +243,7 @@ FILES: dict[str, Any] = {
             "origin": "origin",
             "previous": "hash?",
             "sequence": "int",
-            "signature": "signature",
+            "signature": "signature?",
             "text": "signed text",
             "v": "one",
         }
@@ -326,6 +327,10 @@ ORDER = {
 }
 
 
+# Files that come from a miner or a staker, and why a wrong one is refused.
+HANDED_IN = {"manifest": "B_MANIFEST", "signed": "P_FORMAT"}
+
+
 def fits(kind: str, value) -> bool:
     """Whether a value is of a type that has a name."""
     if kind.endswith("?"):
@@ -383,6 +388,10 @@ def _check_meaning(name: str, value) -> None:
         for row in value:
             if {row[key] is None for key in RESULT_NUMBERS} != {row["code"] != "ok"}:
                 raise ValueError("results: a failed job has no numbers, every other one has all")
+    elif name == "preferences":
+        for row in value:
+            if (row["signature"] is None) != (row["origin"] == "remark"):
+                raise ValueError("preferences: what the chain has signed has no signature here, all else has one")
 
 
 def _check_file(name: str, value) -> None:
@@ -434,13 +443,13 @@ def dump(name: str, value) -> bytes:
 
 
 def load(name: str, data: bytes, limit: int):
-    """Read the file `name`.json. Only a manifest comes from a miner, so only its errors have a reason code."""
+    """Read the file `name`.json. What others hand in is refused for a listed reason, our own files are just wrong."""
     try:
         value = decode(data, limit)
         _check_file(name, value)
     except ValueError as e:
-        if name == "manifest":
-            raise Refused("B_MANIFEST", str(e)) from e
+        if name in HANDED_IN:
+            raise Refused(HANDED_IN[name], str(e)) from e
         raise
     return value
 
@@ -518,21 +527,37 @@ PREFERENCE = re.compile(
         [
             "nomon preference 1",
             f"network (?P<network>{HASH})",
-            *(f"{name} (?P<{name}>{INT})" for name in ("netuid", "nonce", "until", *DOMAINS)),
+            *(f"{name} (?P<{name}>{INT})" for name in ("netuid", "nonce", "until")),
         ]
     )
+    + f"(?P<shares>(?:\n[a-z]+ (?:{INT}))*)"
 )
 
 
 def read_preference(text: str) -> dict:
     match = PREFERENCE.fullmatch(text)
     if match is None:
-        raise ValueError("not a preference")
-    numbers = {name: int(value) for name, value in match.groupdict().items() if name != "network"}
-    shares = {name: numbers.pop(name) for name in DOMAINS}
-    if sum(shares.values()) > PPM or max(numbers.values()) > MAX_INTEGER:
-        raise ValueError("a number is too large")
-    return {"network": match["network"], **numbers, "domains": shares}
+        raise Refused("P_FORMAT", "not the text of a preference")
+    numbers = {name: int(match[name]) for name in ("netuid", "nonce", "until")}
+    if max(numbers.values()) > MAX_INTEGER:
+        raise Refused("P_FORMAT", "a number is too large")
+    shares = [line.split() for line in match["shares"].splitlines() if line]
+    names = [name for name, _ in shares]
+    if unknown := set(names) - set(DOMAINS):
+        raise Refused("P_DOMAIN", ", ".join(sorted(unknown)))
+    if names != DOMAINS:
+        raise Refused("P_FORMAT", f"the domains have to be {', '.join(DOMAINS)}, each once and in this order")
+    domains = {name: int(ppm) for name, ppm in shares}
+    if sum(domains.values()) > PPM:
+        raise Refused("P_SHARES", f"{sum(domains.values())} ppm")
+    return {"network": match["network"], **numbers, "domains": domains}
+
+
+def write_preference(network: str, netuid: int, nonce: int, until: int, domains: dict[str, int]) -> str:
+    head = {"network": network, "netuid": netuid, "nonce": nonce, "until": until}
+    text = "\n".join(["nomon preference 1", *(f"{name} {value}" for name, value in (head | domains).items())])
+    read_preference(text)
+    return text
 
 
 # --- Tree of files ---------------------------------------------------------------------------------------------------

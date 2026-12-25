@@ -24,5 +24,8 @@ def test_every_code_that_these_rules_give_has_a_vector():
         "T_TERMS",
         "T_SIZE",
         "T_FORMAT",
+        "P_FORMAT",
+        "P_DOMAIN",
+        "P_SHARES",
     ]
     assert [code for code in codes if f'"{code}"' not in text] == []

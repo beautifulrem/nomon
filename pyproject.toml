@@ -29,9 +29,17 @@ exclude-newer = "7 days" # a new release waits a week, unless it closes a hole (
 line-length = 120
 extend-exclude = ["research/domain-study", "website"] # one-off study and drawing scripts
 
+[tool.ruff.lint]
+# DTZ: no clock without a time zone, so that a day passes at the same moment on every machine and in CI.
+# PT013: pytest under one name only: tests/test_claims.py finds the marked tests by it.
+extend-select = ["DTZ", "PT013"]
+
 [tool.ty.src]
 exclude = ["research", "website"] # their scripts need packages that nothing else uses
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+markers = ["network: downloads public packages. Chosen with `-m network`"]
+# The plain run needs no network, and no chain in Docker either (`deploy/check.sh localnet`).
+addopts = ["-m", "not network", "--ignore=tests/localnet"]

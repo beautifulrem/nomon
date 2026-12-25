@@ -8,3 +8,19 @@ first_cutoff = 8_734_300 # block of cutoff 0, about 23:44 UTC on 2026-12-24. An 
 endpoints = ["wss://test.finney.opentensor.ai:443", "wss://test.chain.opentensor.ai:443"]
 block_seconds = 12
 owner = "5DFwbqZ2Z8dXSCHVDdXoAF5z3WV52khR4KBqPGfzcLSVxpN9"
+# `owner`: the stake of this coldkey steers nothing. `staker`: a test staker of ours, labelled as such.
+coldkeys = [
+    { address = "5DFwbqZ2Z8dXSCHVDdXoAF5z3WV52khR4KBqPGfzcLSVxpN9", role = "owner" }, # owns the subnet
+    { address = "5Co6gNHbE5ESb6NfcDMUnFjNNQJE7bvrzfvK25QVvJsL2BKd", role = "owner" }, # validator 1
+    { address = "5Fn4CMsjsKqDfU7KXA1Y9c9HecrHAP9VG1GvxcUBNCJ3HDMr", role = "owner" }, # our miners
+]
+# The first validator makes the lists. `results`, the address of a validator's results, and `rounds`, the address of
+# the round files, are not known yet and therefore left out: nothing can be read from an address that is not there.
+validators = [
+    { hotkey = "5GpkdRLsRv1EB9MsfJGaRaDDFyHypC3YUNjtmBW7fZsNaAAS" },
+]
+# Our own miners, in the order in which their entries start.
+miners = [
+    { hotkey = "5FEcjV2ajPK2aeBy6xmQAWqViMX3sD7xixqS46yP8c7L8pHZ", kind = "reference" },
+    { hotkey = "5CmAmK1Hjq3YtsoW1JkXndhRc8LXAuzPy4k3wGS2ngwad9Qx", kind = "reference" },
+]

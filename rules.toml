@@ -238,17 +238,59 @@ unit = "bytes, old plus new tree"
 status = "proposed"
 note = "At most one task above it per round, all domains together. X9"
 
+[param.max_package_overhead_bytes]
+value = 134_217_728
+unit = "bytes of one package that are not content: headers, directories, padding, zeros at the end"
+status = "proposed"
+note = "128 MiB. A tar header, a member of a .deb and a compressed stream each count 512 bytes, so a package has at most 262,144 of them"
+
+[param.max_window_log]
+value = 27
+unit = "power of two, in bytes, of the largest window or dictionary that compressed data may ask for"
+status = "proposed"
+note = "128 MiB, where the zstd decoder itself stops unless told otherwise. xz -9 asks for 64 MiB"
+
+[param.max_tar_extension_bytes]
+value = 1_048_576
+unit = "bytes of one extension header of a tar: a long name of GNU tar or a pax header"
+status = "proposed"
+note = "A path has at most 1,024 bytes. The rest is room for the other records of pax, which are not read"
+
 [param.guest_memory_bytes]
 value = 1_073_741_824
 unit = "bytes"
-status = "proposed"
-note = "Two jobs fit into the server. X11"
+status = "measured"
+note = "Two jobs fit into the server. X11: our engine for native software needs 473 MiB at most on the pairs of the study (research/wasm-cost/native)"
+
+[param.fuel_pack_fixed]
+value = 792_000_000_000
+unit = "fuel for one job that packs, whatever its size"
+status = "measured"
+note = "X11: the smallest that gives each of 78 study pairs 1.5 times its need; set by one pair, 304 billion without it. From the engine for native software alone (research/wasm-cost/native)"
+
+[param.fuel_pack_per_mib]
+value = 1_820_000_000
+unit = "fuel for each MiB of old plus new tree, rounded up, beside the fixed part"
+status = "measured"
+note = "X11: 1.5 times all fuel divided by all MiB, 78 pairs (research/wasm-cost/native)"
+
+[param.fuel_unpack_fixed]
+value = 19_200_000_000
+unit = "fuel for one job that unpacks, whatever its size"
+status = "measured"
+note = "X11, as fuel_pack_fixed; 15.6 billion without the pair that sets it"
+
+[param.fuel_unpack_per_mib]
+value = 136_000_000
+unit = "fuel for each MiB of old plus new tree, rounded up, beside the fixed part"
+status = "measured"
+note = "X11, as fuel_pack_per_mib. The start line for AI weights unpacks with more per MiB and must pass too before a round counts"
 
 [param.max_packer_bytes]
 value = 16_777_216
 unit = "bytes"
-status = "proposed"
-note = "X11: twice our largest module, never less than this"
+status = "measured"
+note = "X11: twice our largest module, never less than this. The largest has 954,186 bytes, so this floor decides (research/wasm-cost/native)"
 
 [param.max_functions]
 value = 20_000
@@ -257,8 +299,8 @@ status = "proposed"
 note = "X11"
 
 [param.max_locals]
-value = 10_000
-unit = "locals in one function"
+value = 1_000
+unit = "locals in one function, parameters included"
 status = "proposed"
 note = "X11"
 
@@ -268,11 +310,47 @@ unit = "entries of the one table that is allowed"
 status = "proposed"
 note = "X11"
 
-[param.max_globals]
+[param.max_items]
 value = 1_000
-unit = "globals in one module"
+unit = "entries in each other section of a module"
 status = "proposed"
 note = "X11"
+
+[param.max_function_weight]
+value = 400_000
+unit = "bytes + width * steps + dear operators + values that calls move, of one function (docs/engine.md, section 3)"
+status = "proposed"
+note = "X11"
+
+[param.max_module_weight]
+value = 10_000_000
+unit = "sum over all functions"
+status = "proposed"
+note = "X11"
+
+[param.weight_beside]
+value = 32
+unit = "values of a function beside its locals and its operand stack"
+status = "proposed"
+note = "research/runner"
+
+[param.weight_entry]
+value = 8
+unit = "steps of a function before its first operator; weight of a value that a call hands over or gets back"
+status = "proposed"
+note = "research/runner"
+
+[param.weight_library]
+value = 4
+unit = "steps of an operator that the runtime serves: call_indirect, ref.func, and every operator on tables, memory size and whole ranges of memory"
+status = "proposed"
+note = "research/runner"
+
+[param.weight_dear]
+value = 24
+unit = "weight of an operator that becomes many instructions of the processor, beside its bytes"
+status = "proposed"
+note = "research/runner"
 
 [param.max_stack_bytes]
 value = 1_048_576
@@ -281,10 +359,10 @@ status = "proposed"
 note = "X6"
 
 [param.max_compile_seconds]
-value = 120
-unit = "seconds; refused after three tries"
+value = 240
+unit = "seconds; I_TIMEOUT after that"
 status = "proposed"
-note = "X11"
+note = "research/runner: four times the slowest compilation of a module within the weights"
 
 [param.max_manifest_bytes]
 value = 65_536
@@ -294,7 +372,7 @@ note = "Also the limit for LICENSE. The longest common licence, GPL-3.0, has 35,
 
 [param.max_redirects]
 value = 3
-unit = "redirects of one download"
+unit = "redirects of one download, or of one question to a source"
 status = "proposed"
 note = "GitHub and Hugging Face need one or two"
 
@@ -322,6 +400,54 @@ unit = "bytes"
 status = "proposed"
 note = "128 entries with 96 tasks give about 6 MB of results"
 
+[param.max_record_item_seconds]
+value = 172_800
+unit = "seconds since a source named an item"
+status = "proposed"
+note = "An item that still fails then is given up, and the run names it: a page that is broken for good must not be asked for ever. Two days, so that a source that is down for a day loses nothing, and because the cache of PyPI may show the page of a project for a day as it was before a change"
+
+[param.max_record_failures]
+value = 10
+unit = "items of one source that fail one after the other"
+status = "proposed"
+note = "Then the source itself is broken, and the run of its recorder ends as failed. An item that failed in an earlier run does not count while the source answers for another"
+
+[param.max_record_wait_seconds]
+value = 86_400
+unit = "seconds"
+status = "proposed"
+note = "The longest pause that a source can ask of a recorder, whatever its reply says"
+
+[param.max_record_bytes]
+value = 20_000_000_000
+unit = "bytes on disk for the records of all sources together"
+status = "proposed"
+note = "A third of the disk of our server. The records of the first six hours took 56 MB"
+
+[param.record_warn_ppm]
+value = 800_000
+unit = "ppm of the disk, and of max_record_bytes"
+status = "proposed"
+note = "From here on every run of a recorder says that the disk is filling"
+
+[param.record_stop_ppm]
+value = 900_000
+unit = "ppm of the disk, and of max_record_bytes"
+status = "proposed"
+note = "From here on no recorder starts a run"
+
+[param.record_quiet_warn_seconds]
+value = 21_600
+unit = "seconds since the last good run of a recorder"
+status = "proposed"
+note = "From here on the hourly check warns. The slowest source is asked every two hours"
+
+[param.record_quiet_alarm_seconds]
+value = 86_400
+unit = "seconds since the last good run of a recorder"
+status = "proposed"
+note = "From here on the check fails and somebody is woken: a day that nobody recorded cannot be fetched again"
+
 # Lists of names that the rules use.
 
 [list.subnets]
@@ -335,6 +461,17 @@ note = "Where an address names the project itself, so that one tool in Debian, P
 [list.licences]
 value = ["0BSD", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "MIT", "MPL-2.0", "Zlib"]
 note = "SPDX names that a submission may carry. All allow anybody to mirror, use and ship the winner, also inside closed products. RQ-17"
+
+[list.weights_licences]
+value = ["apache-2.0", "mit", "bsd-3-clause", "cc0-1.0", "cc-by-4.0"]
+note = "What the page of a model at Hugging Face may declare, on both sides of a task, in the spelling of the pages. The open list of research/domain-study"
+
+# What a listed subnet fixes for the tasks that its miners supply. `since` is the age of the one project that it is.
+
+[subnet.sn127]
+since = 1_750_790_000
+parents = { d3-lite = ["Qwen/Qwen3.5-0.8B", "2fc06364715b967f1860aea9cf38778875588b17"], d3-mini = ["Qwen/Qwen3.5-4B", "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a"], d3-flash = ["Qwen/Qwen3.5-9B", "c202236235762e1c871ad0ccb60c8ee5ba337b9a"], d3 = ["Qwen/Qwen3.8-27B", "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0"] }
+note = "`since`: NetworkRegisteredAt of subnet 127, block 5,848,837 of 2025-06-24. `parents`: for each pool of the subnet the repository and revision that every model of the pool is compared with"
 
 # Base weights and sources. A source that is not listed supplies nothing. The weights: research/domain-study. A change needs an improvement proposal, except for the fixed rule for a domain that runs dry (INC-11).
 

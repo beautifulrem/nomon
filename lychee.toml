@@ -1,0 +1,17 @@
+# How `deploy/check.sh links` opens the addresses that the pages and claims.toml name.
+
+scheme = ["https", "http"]
+max_concurrency = 8
+timeout = 20
+max_retries = 2
+no_progress = true
+# Also an address in code: the README gives the address to clone from in a block of code.
+# An address that is only an example is written under example.org, which lychee does not open.
+include_verbatim = true
+
+# An address that must stay although it is dead goes here, with a comment above it: the day until which it may stay,
+# and the reason. tests/test_links.py fails after that day.
+exclude = [
+    # until 2026-12-26: the public repository gets these files, which the pages of the site link to, with its next push
+    '^https://github\.com/beautifulrem/nomon/blob/main/(claims\.toml|state\.toml|tests/recorded/judges/|tests/test_claims\.py)',
+]

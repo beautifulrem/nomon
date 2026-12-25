@@ -1,0 +1,532 @@
+# Every claim that README, the judging guide and the home page make, each with what proves it (DOC-08).
+# `deploy/check.sh claims` runs every command, `deploy/check.sh links` opens every address, and tests/test_claims.py
+# reads the form of this file. deploy/pages.py writes the judging guide and the list of what is not proven from it.
+#
+# claim      the claim in one or two sentences, as the judging guide prints it
+# criterion  the criterion of the contest that it serves; without one it stays out of that table
+# quotes     where a page says it, word for word. A number on a page that no quote covers fails the test
+# One proof:
+#   command  run from the root of the repository; exit code 0 proves the claim, 75 means that it could not be checked
+#   url      a page that anybody can open. `deploy/check.sh links` opens it
+#   receipt  a recorded file in this repository
+#   not_yet  nothing proves it so far. The day by which it is due; the test fails when that day has passed
+# link       where to read more: a file or an address. A receipt and a page are their own link
+# gap        what the proof does not show, or what is missing
+# absent     files that will make a claim true and do not exist yet. The test fails when one appears: then the claim
+#            gets its proof, or names what is still missing. Only a file that nothing else brings: a file that several
+#            commands share would stop the test for a claim that is as open as before
+# fails      tests that are marked as an expected failure, or skipped, until the claim is true. The test fails when a
+#            test is marked so and no claim names it, and when a named test is not marked any more
+# package    the work package that closes it. The plan is not public yet
+# see        what somebody sees who runs the proof. A claim with this key is a step of "check it yourself" in the guide
+# recorded   for a step with a command: the file that keeps what the command printed for us.
+#            `uv run deploy/claims.py --record` writes it
+#
+# No sentence here says what the chain holds: the NetUID, whether the subnet is registered, has emission or weights, or
+# how many rounds, records, miners and validators there are. deploy/pages.py writes that from state.toml.
+
+# The criteria of the contest for its first track, with their points, as its page listed them on 2026-12-24.
+[criteria]
+address = "https://www.hackquest.io/hackathons/2026-Bittensor-Global-Hackathon"
+mechanism = { name = "Incentive mechanism design", points = 30 }
+execution = { name = "Technical execution", points = 25 }
+market = { name = "Market relevance and commercial potential", points = 15 }
+bittensor = { name = "Suitability for Bittensor", points = 10 }
+scale = { name = "Scalability and economic sustainability", points = 10 }
+go-to-market = { name = "Go-to-market strategy", points = 10 }
+
+# Every published page, each with the digest of its own words when somebody last read it: for a claim that this file
+# does not have, and for a state of the chain that somebody typed. A number that no claim covers fails by itself, and so
+# does a state in the words that tests/test_pages.py knows. Anything else is found only by reading. That test fails when
+# a page is new, is gone or has other words, and prints the lines. Read the change before you copy them.
+# "claims.toml" stands for the sentences of this file. The public repository lacks the pages of the site and keeps
+# their lines.
+[read]
+".github/pull_request_template.md" = "4666c3cbb0a8a02c"
+"CHANGELOG.md" = "95129db7ccd5c715"
+"CONTRIBUTING.md" = "8e137847c2dc39f3"
+"README.md" = "e11568427d83e582"
+"SECURITY.md" = "13474977d852b600"
+"claims.toml" = "955e577aa6ea5e71"
+"docs/dependencies.md" = "0014b37c3c36f6ad"
+"docs/formats.md" = "8864f6377b461839"
+"docs/judges.md" = "0dd200151819e160"
+"docs/open.md" = "6d054847a1da3650"
+"website/README.md" = "25c4533956a8f516"
+"website/src/index.html" = "123dab72c2ab4c5c"
+"website/src/page.html" = "337dd580fa82aa22"
+
+# Incentive mechanism design
+
+[[claim]]
+id = "record-rule"
+criterion = "mechanism"
+claim = "A new program takes the record only after a betting test. The test limits how often chance alone wins."
+quotes = { "README.md" = ["A betting test that limits how often chance wins", "replaced by a betting test with a bounded rate of false records"] }
+command = "uv run --locked pytest -q tests/test_spec.py::test_wealth_is_a_fair_game tests/test_spec.py::test_real_gain_is_proven_and_copy_is_not"
+link = "spec/records.py"
+gap = "The tests use made-up series of savings. How often a false record happens on real rounds is not measured."
+
+[[claim]]
+id = "rewards"
+criterion = "mechanism"
+claim = "Only a proven gain earns credit, and the credit halves every 30 rounds. What nobody has earned stays vacant."
+quotes = { "README.md" = ["Only a proven improvement is paid", "What a proven gain earns, and how that halves every 30 days", "replaced by a credit that halves every 30 days"] }
+command = '''uv run --locked python -c "from spec.params import load; from spec.rewards import Gain, shares; p = load('testnet'); new, old = (shares([Gain('a', 40_000, age)], p)[0]['a'] for age in (0, 30)); assert abs(new - 2 * old) <= 2 and shares([], p) == ({}, 1_000_000)"'''
+link = "spec/rewards.py"
+gap = "The gain in this command is made up. It shows the rule, not that anything was paid. The payment rules are decided on 2026-12-28, so this code may still change."
+
+[[claim]]
+id = "seal"
+criterion = "mechanism"
+claim = "A program stays sealed for its first three rounds, and the earlier commitment goes first."
+quotes = { "README.md" = ["A program stays sealed for its first three rounds, and the earlier commitment goes first"] }
+command = "uv run --locked pytest -q tests/test_entries.py"
+link = "spec/entries.py"
+gap = "These tests show the rules for a seal, not a seal on chain. Whether the time lock holds there is being measured until 2026-12-27."
+
+[[claim]]
+id = "steering"
+criterion = "mechanism"
+claim = "Stakers move at most 30% of the budget between domains. One domain gains at most 20 points, and at most 5 in a season. Splitting a wallet changes nothing."
+quotes = { "README.md" = ["Stakers can steer 30% of the budget between domains", "the formula, the 70/30 split and the limits of 20 and 5 points"] }
+command = "uv run --locked pytest -q tests/test_spec.py::test_caps_hold_for_random_histories tests/test_spec.py::test_splitting_a_wallet_changes_nothing"
+link = "spec/steering.py"
+gap = "The split between the two mechanisms is on chain, as state.toml shows. No staker has stated a preference, so nothing has been steered."
+
+[[claim]]
+id = "simulations"
+criterion = "mechanism"
+claim = "Anybody can repeat the simulations behind the record rule and the seal."
+quotes = { "README.md" = ["In our simulations the seal alone is not enough in every case"] }
+not_yet = 2027-01-13
+gap = "The simulations are done, but their scripts are not public. Until then their results are our word."
+package = "WP-29"
+
+[[claim]]
+id = "burn"
+criterion = "mechanism"
+claim = "What nobody has earned is burned, and we do not get it either."
+quotes = { "README.md" = ["the plan is to burn that share"] }
+not_yet = 2026-12-28
+gap = "The rule is not decided. Four payment rules are being compared."
+package = "WP-09"
+
+[[claim]]
+id = "cheaters"
+criterion = "mechanism"
+claim = "Cheaters enter every season and earn nothing: a copy, a flipped bit, too much output, a claim that opens too early."
+not_yet = 2027-01-10
+see = "A copy and a flipped bit are refused, each with the code of its reason, and earn nothing."
+gap = "No hostile miner has entered. A wrong byte, a copy and an early claim are refused in tests of the rules only."
+package = "WP-23"
+
+[[claim]]
+id = "attacks"
+criterion = "mechanism"
+claim = "Each attack that we list has a program and a result, and a table shows who would be paid with each defence switched off."
+not_yet = 2027-01-12
+gap = "No such program has run."
+package = "WP-53"
+
+[[claim]]
+id = "record"
+criterion = "mechanism"
+claim = "One record was proven, paid and recomputed."
+not_yet = 2027-01-11
+see = "The payment for one record, found on chain at its block."
+gap = "No program has challenged the start line, and nothing has been paid."
+package = "WP-26"
+
+[[claim]]
+id = "false-records"
+criterion = "mechanism"
+claim = "The rate of false records is measured on 30 real rounds for each domain."
+not_yet = 2027-02-03
+gap = "This needs 30 rounds, so it cannot be had before the submission."
+package = "WP-70"
+
+[[claim]]
+id = "steered"
+criterion = "mechanism"
+claim = "Stake has moved the mix of tasks twice, traced from the stake to the weights on chain."
+not_yet = 2027-01-11
+gap = "No preference has been stated."
+package = "WP-27"
+
+# Technical execution
+
+[[claim]]
+id = "state"
+criterion = "execution"
+claim = "What this page says about the subnet on chain was read from the chain, and one command reads it again: registration, emission, permits, split and weights."
+command = "uv run --locked deploy/state.py testnet"
+link = "state.toml"
+see = "One line for each entry of state.toml, checked at the finalized block of the reading and beginning with ok, followed by a head line that checks the latest finalized block for drift. An endpoint is asked up to three times, and each try without an answer is a line that begins with no answer from. If none answers, it prints not checked and ends with exit code 75. The library may add errors of its own about such an endpoint."
+recorded = "tests/recorded/judges/state.txt"
+contains = ["ok    block", "ok    registered", "round files", "no drift"]
+gap = "It shows what is on chain and nothing about work done: a permit and a split come before any work. Rounds and records are not read from the chain: the command counts the round files in this repository and says so in those two lines."
+
+[[claim]]
+id = "rules"
+criterion = "execution"
+claim = "The rules exist as code with tests. They use integers and exact fractions only, and they answer fixed inputs as the published vectors say."
+quotes = { "README.md" = ["This repository holds the rules as tested code", "The rules use integers and exact fractions only, so every machine gets the same answer", "What these rules answer to fixed inputs, for a second implementation"], "docs/judges.md" = ["The rules, the formats of the files and their tests exist"] }
+command = "uv run --locked pytest -q tests/test_spec.py tests/test_spec_source.py tests/test_tasks.py tests/test_vectors.py"
+link = "vectors"
+see = "A last line that counts the tests that passed and names none that failed. It counts a test that is expected to fail as xfailed, and the list of what is not done names each of those."
+recorded = "tests/recorded/judges/rules.txt"
+contains = ["passed, 1 xfailed"]
+gap = "No validator imports these rules yet. Nobody outside has written a second implementation."
+
+[[claim]]
+id = "constants"
+criterion = "execution"
+claim = "Every constant of the rules stands in rules.toml, with its unit, its status and where it comes from."
+quotes = { "README.md" = ["Constants of the rules, each with its unit, its status (measured, simulated or only proposed) and where it comes from"] }
+not_yet = 2026-12-28
+gap = "The bets of the record rule still stand in spec/records.py, until an experiment has chosen them. The test that asks for them in rules.toml is marked as an expected failure."
+fails = ["tests/test_spec_source.py::test_the_bets_stand_in_rules_toml"]
+package = "WP-09"
+
+[[claim]]
+id = "formats"
+criterion = "execution"
+claim = "Every file that miners, stakers, validators and checkers exchange is fixed to the byte."
+quotes = { "README.md" = ["The exact bytes that miners, stakers, validators and outside checkers exchange", "every exchanged file is fixed to the byte, with test vectors"] }
+command = "uv run --locked pytest -q tests/test_formats.py"
+link = "docs/formats.md"
+gap = "The tests write and read these files themselves. They do not show that a validator has read a bundle that a miner sent."
+
+[[claim]]
+id = "fetch"
+criterion = "execution"
+claim = "A file of a miner is fetched only over HTTPS and from no private address, within limits for size and time, and it appears on the disk only when its hash is right."
+quotes = { "README.md" = ["only HTTPS, no private address, limits for size and time, and a file appears only when its hash is right"] }
+command = "uv run --locked pytest -q tests/test_fetch.py"
+link = "nomon/fetch.py"
+gap = "No test leaves this machine: every connection ends at a server of the test, which sends what the test tells it. The tests do not show a download from the host of a stranger."
+
+[[claim]]
+id = "settings"
+criterion = "execution"
+claim = "The settings that only the owner of the subnet can change stand in one file, and one command compares them with the chain and names each difference."
+quotes = { "README.md" = ["The settings that only the owner of the subnet can change, compared with the chain"] }
+command = "uv run --locked pytest -q tests/test_settings.py"
+link = "deploy/settings.py"
+gap = "The tests show which differences the command finds and which transactions would remove them. They do not read the chain. The command itself does and prints both sides, but it has no answer of its own for an endpoint that is down, so it is not among the proofs."
+
+[[claim]]
+id = "checks"
+criterion = "execution"
+claim = "One command runs every check: tests, types, lint, secrets, links, known holes and licences of dependencies."
+quotes = { "README.md" = ["Every check in one command: tests, types, lint, secrets, known holes and licences of dependencies"] }
+receipt = "deploy/check.sh"
+contains = ["CHECKS=(files rust pytest ruff format types make shell toml workflows website secrets dependencies claims links scripts", "gitleaks", "osv-scanner", "lychee"]
+gap = "The file shows which checks exist. Only a run shows that they pass."
+
+[[claim]]
+id = "not-checked"
+criterion = "execution"
+claim = "A check that could not be made says \"not checked\" and ends with exit code 75. It never counts as passed."
+quotes = { "docs/judges.md" = ["A step that cannot be made says \"not checked\" and never passes"] }
+command = "uv run --locked pytest -q tests/test_state.py::test_no_endpoint_means_not_checked tests/test_claims.py::test_a_proof_holds_is_broken_or_was_not_checked"
+link = "deploy/check.sh"
+gap = "These two tests take the network away by pretending. That deploy/check.sh passes the 75 on is tested in deploy/test_check.py, which needs mise and some minutes."
+
+[[claim]]
+id = "ci"
+criterion = "execution"
+claim = "CI runs the check command on Linux for x86-64 and arm64 and on macOS, and compares the vectors of all three."
+quotes = { "README.md" = ["CI works out all vectors again on x86-64 and arm64 and compares them"] }
+url = "https://github.com/beautifulrem/nomon/actions/workflows/ci.yml"
+contains = ["ci.yml", "beautifulrem/nomon"]
+gap = "The page lists each run and whether it passed. A run makes the checks that the public files hold. Whether the proofs of these claims and the opening of the addresses are among them is a claim of its own in this table."
+
+[[claim]]
+id = "ci-proofs"
+criterion = "execution"
+claim = "CI in public runs the proof of every claim on this page and opens every address."
+not_yet = 2026-12-26
+gap = "The public files do not hold these two checks before their next push. No run in public has made them."
+package = "WP-06"
+
+[[claim]]
+id = "engine"
+criterion = "execution"
+claim = "One real update goes through the whole path: fetched, run in the sandbox, checked, scored, and put on chain as a weight."
+quotes = { "README.md" = ["The rest is being built and follows here part by part"], "docs/judges.md" = ["The engine that runs them is being built"] }
+not_yet = 2026-12-30
+see = "The weight that one update earned, read back from the chain at its block, is the one that its receipt gives."
+gap = "The engine is being built. No update has gone the whole way from a fetched file to a weight."
+package = "WP-11"
+
+[[claim]]
+id = "sandbox"
+criterion = "execution"
+claim = "A miner's program runs in a jail, and a probe that tries everything forbidden is refused at every start."
+not_yet = 2027-01-03
+gap = "No program of a miner has run on a validator."
+package = "WP-13"
+
+[[claim]]
+id = "verify"
+criterion = "execution"
+claim = "Anybody checks a result in five minutes with one command, without a wallet and without our servers. It says match, mismatch or not checked."
+not_yet = 2027-01-03
+see = "For one result of a round, the command says match, mismatch or not checked."
+gap = "The command does not exist, and there is no result to check."
+package = "WP-18"
+
+[[claim]]
+id = "rounds"
+criterion = "execution"
+claim = "A round runs every day on testnet, without a gap."
+not_yet = 2027-01-04
+gap = "The engine that runs a round is not finished."
+absent = ["rounds/testnet"]
+package = "WP-22"
+
+[[claim]]
+id = "outside-check"
+criterion = "execution"
+claim = "Somebody outside the team recomputed a round and got the same bytes."
+not_yet = 2027-01-13
+gap = "There is nothing to recompute, and nobody has been asked."
+package = "WP-30"
+
+# Market relevance and commercial potential
+
+[[claim]]
+id = "mender"
+criterion = "market"
+claim = "Mender advertises robust delta updates on its Professional plan at $291 a month for up to 250 devices, and not on its Basic plan at $34 a month for up to 50 devices."
+url = "https://mender.io/pricing/plans"
+contains = ["Basic", "34", "50", "Professional", "291", "250", "Robust delta updates"]
+gap = "The page shows an advertised price tier that bundles scheduled deployments and retries as well, not a purchase receipt or a buyer for a smaller delta."
+
+[[claim]]
+id = "payer"
+criterion = "market"
+claim = "One organisation outside the team pays for a commissioned track or a supported release of a winning codec."
+not_yet = 2027-02-03
+gap = "We have asked no buyer, and nobody has paid or agreed to pay for a smaller delta."
+package = "WP-80"
+
+[[claim]]
+id = "study"
+criterion = "market"
+claim = "On 173 pairs of real versions our best method left patches 27% to 43% smaller than the best general tool for native software, 32% for Android apps, 28% for fine-tuned models and 15% for training checkpoints. For firmware, source code and JavaScript packages it gained nothing."
+not_yet = 2027-01-12
+gap = "The study is done, but its scripts and results are not public. Until then these numbers are our word. They show size only, not memory or time."
+package = "WP-45"
+
+[claim.quotes]
+"README.md" = [
+    "We chose the domains by measuring 173 pairs of real versions from 13 kinds of data. The best method we have left patches that were 27% to 43% smaller than those of the best general tool (zstd, xdelta3, bsdiff, HDiffPatch) for native software, 32% for Android apps, 28% for fine-tuned models and 15% for training checkpoints.",
+    "three domains, derived from 173 measured pairs from 13 kinds of data",
+]
+
+[[claim]]
+id = "benchmark"
+criterion = "market"
+claim = "A stranger's two files give a table with size, memory and time, first for the public releases of three update tools."
+not_yet = 2027-01-06
+gap = "The command does not exist."
+package = "WP-36"
+
+# Suitability for Bittensor
+
+[[claim]]
+id = "tasks"
+criterion = "bittensor"
+claim = "The work does not end with a first winner: tasks are updates that were published after the program was committed, drawn by the hash of a block that nobody knew before."
+quotes = { "README.md" = ["Validators test it on updates that were published after the program was committed", "Which updates become tasks: drawn by the hash of a block that nobody knew before", "tasks are drawn by a block hash"] }
+command = "uv run --locked pytest -q tests/test_tasks.py"
+link = "spec/tasks.py"
+gap = "These are the rules of the selection. No source is read yet, and no task has been drawn on the subnet."
+
+[[claim]]
+id = "outside-miner"
+criterion = "bittensor"
+claim = "A miner from outside the team was scored."
+quotes = { "docs/judges.md" = ["We have invited nobody"] }
+not_yet = 2027-01-08
+gap = "Nobody has been invited, and nothing has been scored. The guide counts the keys whose coldkey is not listed as ours."
+package = "WP-89"
+
+[[claim]]
+id = "cost"
+criterion = "bittensor"
+claim = "Checking a result costs far less than finding it: one validator and one miner are calculated in dollars from measured cost."
+quotes = { "README.md" = ["checking one is exact and far cheaper than finding it"] }
+not_yet = 2027-01-12
+gap = "Nothing has been measured on a validator."
+package = "WP-37"
+
+# Scalability and economic sustainability
+
+[[claim]]
+id = "domains"
+criterion = "scale"
+claim = "The rules know three domains with base weights and listed sources: native software 35%, Android apps 40%, AI weights 25%."
+quotes = { "README.md" = ["| Native software | 35% | Debian, PyPI, GitHub releases |", "| Android apps | 40% | F-Droid |", "| AI weights | 25% | Fine-tuned models and training checkpoints |"] }
+command = '''uv run --locked python -c "from spec.params import domains; assert domains() == {'native': 350_000, 'android': 400_000, 'weights': 250_000}"'''
+link = "rules.toml"
+gap = "Only the rules know the domains. No source is read, and Android apps have no start line."
+
+[[claim]]
+id = "size"
+criterion = "scale"
+claim = "A round with 128 entries in each domain runs on our machines."
+not_yet = 2027-01-10
+gap = "Not measured, because the engine is not finished."
+package = "WP-54"
+
+[[claim]]
+id = "offer"
+criterion = "scale"
+claim = "An offer for a first paying user stands on one page, with price, content and who does what."
+not_yet = 2027-01-15
+gap = "Nobody pays. The only income that the rules know is emission."
+package = "WP-80"
+
+# Go-to-market strategy
+
+[[claim]]
+id = "first-users"
+criterion = "go-to-market"
+claim = "The codec is tried every day on the models that another subnet really moves, and each restored file is compared with the hash on that subnet's chain."
+not_yet = 2027-01-08
+gap = "Nothing runs daily, and no subnet has agreed to anything."
+absent = ["nomon/daily.py"]
+package = "WP-38"
+
+[[claim]]
+id = "whitepaper"
+criterion = "go-to-market"
+claim = "An English whitepaper states the rules, the proof behind the record rule and the measured numbers."
+not_yet = 2027-01-17
+gap = "Not written."
+package = "WP-31"
+
+[[claim]]
+id = "site"
+criterion = "go-to-market"
+claim = "A documentation site says how to mine, validate, steer and check, and its commands are tested."
+not_yet = 2027-01-17
+gap = "Only the home page, this guide and the list of what is not proven exist, and they are not hosted."
+package = "WP-46"
+
+[[claim]]
+id = "pitch"
+criterion = "go-to-market"
+claim = "A short page and a deck name the first customer, the price and the way to mainnet."
+not_yet = 2027-01-17
+gap = "Not written. No customer has been asked."
+package = "WP-32"
+
+# Earlier work, which the contest wants disclosed
+
+[[claim]]
+id = "prototype"
+claim = "The prototype, Diffgolf, won third prize at the Shenzhen Proof of Intelligence AI Ideathon on 2026-12-13. It had the idea, the steering formula, a manifest for miners and 60 transactions on a local chain."
+quotes = { "README.md" = ["on 2026-12-13", "four domains, weights assumed", "60 transactions on a local chain"], "docs/judges.md" = ["on 2026-12-13"] }
+url = "https://github.com/beautifulrem/diffgolf-shenzhen"
+contains = ["beautifulrem/diffgolf-shenzhen"]
+gap = "The address shows the prototype, not the prize. We found no public page of the organisers that names the winners."
+
+[[claim]]
+id = "new-work"
+claim = "Work on this repository started on 2026-12-23, and no code was copied from the prototype."
+quotes = { "README.md" = ["Work on this repository started on 2026-12-23, and the project was renamed Nomon on 2026-12-24", "New since 2026-12-23"], "docs/judges.md" = ["started on 2026-12-23"] }
+url = "https://github.com/beautifulrem/nomon/commits/main"
+contains = ["commits", "beautifulrem/nomon"]
+gap = "The public history begins on 2026-12-24, a day later than our own. Whether code was copied can be checked file by file against the prototype."
+
+[[claim]]
+id = "licence"
+claim = "Everything here is under the Apache License 2.0."
+receipt = "LICENSE"
+contains = ["Apache License", "Version 2.0, January 2004"]
+gap = "It covers this repository. Each entry of a miner names its own licence."
+
+[[claim]]
+id = "half-support"
+claim = "The backing that earns a domain half of its cap was set by looking at the holders of 139 subnets."
+quotes = { "README.md" = ["compared with holders on 139 subnets"] }
+not_yet = 2027-01-13
+gap = "The comparison is done, but its script and data are not public."
+package = "WP-29"
+
+[[claim]]
+id = "ours"
+claim = "Every key of ours is listed by address and role, and every round names each recipient as outside, team or burned."
+quotes = { "docs/judges.md" = ["The list of our keys by address and role is not complete yet"] }
+not_yet = 2027-01-04
+gap = "The guide counts the keys whose coldkey is listed as ours. It does not name each key with its role, and nothing has been paid whose recipient could be named."
+package = "WP-22"
+
+[[claim]]
+id = "list"
+claim = "Tests compare the list of what is not done with the code. A day that has passed, a file that has appeared, a test that is not marked to fail any more and a published page whose words have changed each fail."
+command = "uv run --locked pytest -q tests/test_claims.py tests/test_pages.py tests/test_links.py"
+link = "tests/test_claims.py"
+gap = "The tests pass when the list agrees with the code of today. They cannot show that a reader found every claim on a page, and a claim that waits for something outside this repository is compared with nothing before its day."
+
+# The home page, which is not public yet
+
+[[claim]]
+id = "bars"
+claim = "From SmolLM2-135M to its Instruct version, 269.1 MB, zstd alone needs 210.4 MB, the BitX method 153.1 MB and ordered differences 140.7 MB."
+quotes = { "website/src/index.html" = ["all with zstd level 3", "269.1 MB", "210.4 MB", "78% of the file", "153.1 MB", "57% of the file", "140.7 MB", "52% of the file"] }
+not_yet = 2027-01-13
+gap = "Measured before the contest, in a repository that is not public. The run is repeated here before the submission."
+package = "WP-29"
+
+[[claim]]
+id = "reliefs"
+claim = "The three reliefs of the home page are computed from real files: ripgrep 15.0.0 to 15.1.0, AntennaPod 3.12.3 to 3.13.0, and a slice of SmolLM2-135M against its Instruct version."
+quotes = { "website/src/index.html" = ["ripgrep 15.0.0 → 15.1.0<br>12% of its bytes are new", "AntennaPod 3.12.3 → 3.13.0<br>32% of its bytes are new", "23% of its bits flipped"] }
+not_yet = 2027-01-17
+gap = "The home page and the script that computes the reliefs are not public. The numbers describe the change, not the size of a patch."
+package = "WP-46"
+
+[[claim]]
+id = "entry"
+claim = "Nomon is an entry in the first track of the 2026 Bittensor Global Hackathon."
+quotes = { "website/src/index.html" = ["the 2026 Bittensor global hackathon"], "docs/judges.md" = ["2026 Bittensor Global Hackathon"] }
+not_yet = 2027-01-18
+gap = "The project has no page on the contest's site yet. Only the owner can send the forms."
+package = "WP-33"
+
+# The main numbers in three states: what we said beforehand, what was measured again in public, and what somebody
+# outside recomputed. `claimed` stands word for word in the claim that it names. A day means "not yet".
+
+[[number]]
+what = "Native software: how much smaller a patch is than that of the best general tool"
+claim = "study"
+claimed = "27% to 43%"
+measured = 2027-01-12
+recomputed = 2027-01-13
+
+[[number]]
+what = "Android apps: the same"
+claim = "study"
+claimed = "32%"
+measured = 2027-01-12
+recomputed = 2027-01-13
+
+[[number]]
+what = "Fine-tuned models: the same"
+claim = "study"
+claimed = "28%"
+measured = 2027-01-12
+recomputed = 2027-01-13
+
+[[number]]
+what = "Training checkpoints: the same"
+claim = "study"
+claimed = "15%"
+measured = 2027-01-12
+recomputed = 2027-01-13

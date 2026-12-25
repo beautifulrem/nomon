@@ -47,6 +47,7 @@ FACTS = {
     "rewards.credit": ([2, 60], "a series for savings up to one half; what comes after 59 terms is below 2**-60"),
     "rewards.live": ([1_000_000_000], "unit: parts per billion"),
     "rewards.shares": ([1_000_000_000], "unit: parts per billion"),
+    "steering.snapshot_blocks": ([2, 3], "format: stake is read at three blocks"),
     "tasks.DAY": ([86_400], "unit: seconds in a day"),
     "tasks.sample_offset": ([4, 16], "a piece starts between two numbers of 4 bytes; a hash is written in base 16"),
 }

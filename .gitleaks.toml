@@ -12,6 +12,8 @@ regex = '''\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b
 description = "Private, local and example addresses"
 regexes = [
     '''^(?:0|10|127|169\.254|172\.(?:1[6-9]|2\d|3[01])|192\.168|192\.0\.2|198\.51\.100|203\.0\.113|255)\.''',
+    '''^100\.64\.0\.0$''', # the name of a private range; an address in it can be a machine of ours
+    '''^198\.18\.0\.0$''', # the name of the range that proxy tools hand out; an address in it is on somebody's computer
     '''(?i)^2001:db8:''',
 ]
 

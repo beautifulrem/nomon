@@ -9,6 +9,9 @@ commit_reveal_weights_enabled = true
 commit_reveal_period = 1
 weights_version = 1 # version 0.0.1; raised only when older releases have to stop
 
+[commitments]
+burn = false # on channel 0 of mechanism 0. Turned on, it refuses the free commitment that an entry is
+
 [mechanisms]
 split = [45_875, 19_660] # 70% base weights, 30% steered by stake
 

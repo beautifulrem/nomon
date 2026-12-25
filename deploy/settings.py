@@ -8,6 +8,7 @@ was signed (GOV-02).
 """
 
 import argparse
+import os
 import sys
 import time
 import tomllib
@@ -33,6 +34,8 @@ def on_chain(sub: bt.Subtensor, netuid: int) -> dict:
                 **sub.read("subnet_hyperparameters", netuid=netuid),
                 "max_allowed_uids": sub.query((pallet, "MaxAllowedUids"), [netuid]),
             },
+            # Nothing is stored for a burn that was never switched on.
+            "commitments": {"burn": bool((sub.read("commit_burn", netuid=netuid) or {}).get("enabled"))},
             "mechanisms": {"split": sub.read("mechanism_emission_split", netuid=netuid)},
             "identity": sub.query((pallet, "SubnetIdentitiesV3"), [netuid]) or {},
         }
@@ -50,6 +53,8 @@ def calls(netuid: int, wanted: dict, names: list[str], mechanisms: int) -> list:
         for name in names
         if name.startswith("hyperparameters.")
     ]
+    if "commitments.burn" in names:
+        out.append(bt.SetCommitBurn(netuid=netuid, name="enabled", value=wanted["commitments.burn"]))
     if "mechanisms.split" in names:
         split = wanted["mechanisms.split"]
         if mechanisms != len(split):
@@ -75,12 +80,17 @@ def send(sub: bt.Subtensor, call, wallet: bt.Wallet) -> bool:
     return False
 
 
+def wallet_path() -> str:
+    """Where btcli looks for the wallets as well: in the folder that BT_WALLET_PATH names, or else in the SDK's."""
+    return os.environ.get("BT_WALLET_PATH") or str(Path.home() / ".bittensor" / "wallets")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("network")
     parser.add_argument("--apply", action="store_true", help="sign and send the differences")
     parser.add_argument("--wallet", default="diffgolf_owner")
-    parser.add_argument("--wallet-path", default=str(Path.home() / ".bittensor" / "wallets"))
+    parser.add_argument("--wallet-path", default=wallet_path())
     args = parser.parse_args()
 
     network = tomllib.loads((ROOT / "networks.toml").read_text())[args.network]

@@ -1,13 +1,15 @@
 import random
+import re
 import tomllib
 from fractions import Fraction
+from itertools import pairwise
 
 import pytest
 
-from spec.params import PPM, RULES, domains, load
+from spec.params import PPM, RULES, domains, load, names, subnet
 from spec.records import Evidence, capped_saving, threshold
 from spec.rewards import Gain, credit, shares
-from spec.steering import mechanism_vectors, steer, support
+from spec.steering import mechanism_vectors, season_at, season_start, snapshot_blocks, steer, support
 
 P = load("testnet")
 BASE = domains()
@@ -27,23 +29,88 @@ def test_no_preferences_means_base_weights():
     assert all(abs(one[d] - BASE[d]) <= 2 for d in D)
 
 
-def test_caps_hold_for_random_histories():
-    rng = random.Random(1)
-    claims = dict.fromkeys(D, 0)
-    for _ in range(3000):
-        stakes = {f"w{i}": rng.randrange(10**12) for i in range(5)}
-        prefs = {w: {d: rng.randrange(PPM) for d in D} for w in stakes if rng.random() < 0.7}
-        new = steer(support(stakes, prefs, D), claims, P)
-        assert sum(new.values()) <= P["steer_pool_ppm"]
-        assert all(0 <= v <= P["domain_cap_ppm"] for v in new.values())
-        assert all(abs(new[d] - claims[d]) <= P["season_step_ppm"] for d in D)
-        claims = new
+def wish(rng) -> dict[str, int]:
+    """Any preference that can be signed, and more often than by chance one that asks for all or for nothing."""
+    cuts = sorted(rng.choice((0, PPM, rng.randrange(PPM + 1))) for _ in D)
+    return {d: high - low for d, low, high in zip(D, [0, *cuts], cuts, strict=False)}
+
+
+def amount(rng) -> int:
+    """Stake from nothing up to the whole supply, small and large ones equally often."""
+    return rng.randrange(10 ** rng.randrange(1, 17))
+
+
+def test_caps_hold_for_random_histories(capsys):
+    """STR-02. A history has 1 to 12 seasons; in each one a wallet may get another stake, and one changes its mind.
+
+    With half_support as the rules have it, no backing gets a domain to its cap. So half of the histories have a smaller
+    one, and the count at the end shows that every limit was reached and not only respected.
+    """
+    histories, seasons, rng = 100_000, 0, random.Random(20)
+    pool, cap, most = P["steer_pool_ppm"], P["domain_cap_ppm"], P["season_step_ppm"]
+    reached = dict.fromkeys(("pool", "cap", "step up", "step down"), 0)
+    for number in range(histories):
+        p = P if number % 2 else P | {"half_support_ppm": rng.randrange(1, 100)}
+        wallets = "abcd"[: rng.randrange(1, 5)]
+        stakes: dict[str, int] = {w: amount(rng) for w in wallets}
+        prefs: dict[str, dict[str, int]] = {}
+        claims = dict.fromkeys(D, 0)
+        for _ in range(rng.randrange(1, 13)):
+            if rng.random() < 0.5:
+                stakes[rng.choice(wallets)] = amount(rng)
+            prefs[rng.choice(wallets)] = wish(rng)
+            new = steer(support(stakes, prefs, D), claims, p)
+            steps = [new[d] - claims[d] for d in D]
+            assert sum(new.values()) <= pool, (number, claims, new)
+            assert min(new.values()) >= 0 and max(new.values()) <= cap, (number, claims, new)
+            assert max(steps) <= most and min(steps) >= -most, (number, claims, new)
+            reached["pool"] += sum(new.values()) == pool
+            reached["cap"] += max(new.values()) >= cap - 20  # what all stake together gets if 99 ppm give half
+            reached["step up"] += max(steps) == most
+            reached["step down"] += min(steps) == -most
+            claims, seasons = new, seasons + 1
+    with capsys.disabled():
+        print(f"\nSTR-02: {histories} random histories with {seasons} seasons; limits reached: {reached}")
+    assert min(reached.values()) >= 1_000
 
 
 def test_splitting_a_wallet_changes_nothing():
-    whole = run({"w": {D[0]: PPM}}, {"w": 900, "x": 9100})
-    split = run({f"w{i}": {D[0]: PPM} for i in range(9)}, {**{f"w{i}": 100 for i in range(9)}, "x": 9100})
-    assert whole == split
+    """STR-03. Each wallet is cut into up to six parts of any size, also of nothing, that all want the same."""
+    rng = random.Random(21)
+    for _ in range(10_000):
+        wallets = {
+            f"w{n}": (amount(rng), wish(rng) if rng.random() < 0.8 else None) for n in range(rng.randrange(1, 5))
+        }
+        parts = {}
+        for name, (stake, want) in wallets.items():
+            cuts = sorted(rng.randrange(stake + 1) for _ in range(rng.randrange(6)))
+            for n, (low, high) in enumerate(pairwise([0, *cuts, stake])):
+                parts[f"{name}.{n}"] = (high - low, want)
+        before = steer(support({"w": 1}, {"w": wish(rng)}, D), dict.fromkeys(D, 0), P)
+        whole, split = (
+            support({w: s for w, (s, _) in of.items()}, {w: want for w, (_, want) in of.items() if want}, D)
+            for of in (wallets, parts)
+        )
+        assert whole == split
+        assert steer(whole, before, P) == steer(split, before, P)
+
+
+@pytest.mark.parametrize(("network", "apart"), [("mainnet", 72_000), ("testnet", 7_200), ("localnet", 720)])
+def test_stake_is_read_at_three_blocks_before_a_season(network, apart):
+    p, first = load(network), 1_000_000
+    for season in range(4):
+        start = season_start(season, first, p)
+        assert snapshot_blocks(season, first, p) == [start - 1 - 2 * apart, start - 1 - apart, start - 1]
+        assert (season_at(start - 1, first, p), season_at(start, first, p)) == (season - 1, season)
+    assert season_start(0, first, p) == first
+    # All three lie in the season before, so what is staked in its first block has its full weight in the next one.
+    assert season_at(snapshot_blocks(1, first, p)[0], first, p) == 0
+
+
+def test_claims_above_the_pool_are_cut_in_proportion():
+    """Six and four tenths of all stake claim 171,428 and 160,000 ppm, and the pool has 300,000."""
+    claims = run({"a": {D[0]: PPM}, "b": {D[1]: PPM}}, {"a": 6, "b": 4}, seasons=20)
+    assert claims == {D[0]: 155_172, D[1]: 144_827, D[2]: 0}
 
 
 def test_half_support_gives_half_the_cap():
@@ -106,3 +173,12 @@ def test_every_parameter_says_where_it_comes_from():
     for name, entry in tomllib.loads(RULES.read_text())["param"].items():
         assert entry["status"] in {"measured", "simulated", "proposed", "testnet"}, name
         assert entry["unit"] and entry["note"], name
+
+
+def test_every_listed_subnet_fixes_an_age_and_the_parents_of_its_pools():
+    for name in names("subnets"):
+        fixed = subnet(name)
+        assert type(fixed["since"]) is int and fixed["note"], name
+        assert fixed["parents"], name
+        for repository, revision in fixed["parents"].values():
+            assert "/" in repository and re.fullmatch(r"[0-9a-f]{40}", revision), name

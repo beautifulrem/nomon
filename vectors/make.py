@@ -15,7 +15,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
-from spec import entries, formats, tasks
+from spec import entries, formats, steering, tasks
 from spec.codes import Refused
 from spec.params import load, sources
 
@@ -62,6 +62,8 @@ FUNCTIONS = {
     "read_text": lambda i: list(formats.read_text(i["text"])),
     "manifest": manifest,
     "read_preference": lambda i: formats.read_preference(i["text"]),
+    "season_at": lambda i: steering.season_at(i["block"], i["first"], P),
+    "snapshot_blocks": lambda i: steering.snapshot_blocks(i["season"], i["first"], P),
     "tree": lambda i: formats.tree({path: bytes.fromhex(content) for path, content in i["files"]}).hex(),
     "project": lambda i: tasks.project(i["source"], i["name"], i["addresses"]),
     "eligible": lambda i: tasks.eligible(i["candidate"], i["cutoff_time"], P),
@@ -240,11 +242,13 @@ PREFERENCES = [
     PREFERENCE.replace("native 200000", "native 200001"),
     PREFERENCE.replace("nonce 3", "nonce 9007199254740991"),
     PREFERENCE.replace("nonce 3", "nonce 9007199254740992"),
+    PREFERENCE.replace("nonce 3", "nonce 9007199254740992").replace("weights", "firmware"),
     PREFERENCE.replace("nonce 3", "nonce 03"),
     PREFERENCE.replace("android 0", "android -1"),
     PREFERENCE.replace("android 0\n", ""),
     PREFERENCE.replace("native 200000\nandroid 0", "android 0\nnative 200000"),
     PREFERENCE.replace("weights", "firmware"),
+    PREFERENCE + "\nnative 0",
     PREFERENCE.replace("preference 1", "preference 2"),
     PREFERENCE.replace(HASH, "0x" + HASH),
     PREFERENCE + "\n",
@@ -464,6 +468,8 @@ CASES = {
     "read_text": [{"text": text} for text in TEXTS],
     "manifest": [{"text": text} for text in MANIFESTS],
     "read_preference": [{"text": text} for text in PREFERENCES],
+    "season_at": [{"block": block, "first": 8_734_300} for block in (8_734_299, 8_734_300, 8_755_899, 8_755_900)],
+    "snapshot_blocks": [{"season": season, "first": 8_734_300} for season in range(3)],
     "tree": [{"files": files} for files in TREES],
     "project": [{"source": s, "name": n, "addresses": a} for s, n, a in PROJECTS],
     "eligible": [{"candidate": row, "cutoff_time": CUTOFF} for row in ELIGIBLE],

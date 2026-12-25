@@ -15,14 +15,17 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import bittensor as bt
+from bittensor.keyfiles import KeyfileError
 
 from spec.codes import Refused
 from spec.entries import cutoff_block, drand_round_at, drand_time, enter, is_entry, round_of, season
-from spec.formats import write_text
+from spec.formats import dump, read_preference, write_text
 from spec.params import load
+from spec.steering import season_at
 
 from .chain import SIGNED_BLOCKS, Chain, seal
 from .fetch import local
+from .preferences import Log, write
 
 NETWORKS = Path(__file__).resolve().parent.parent / "networks.toml"
 
@@ -66,6 +69,45 @@ def submit(chain: Chain, p: dict[str, int], folder: Path, address: str, wallet: 
     return round_
 
 
+def prefer(chain: Chain, p: dict[str, int], shares: dict[str, int], out: Path | None, wallet: bt.Wallet) -> None:
+    """Show the preference that a staker would sign now. With `out`, sign it with the coldkey and write the signed file
+    there. Nothing is sent, and the checks are those of the validators."""
+    if out is not None and out.exists():
+        raise FileExistsError(f"{out} exists already")
+    coldkey, head = wallet.coldkeypub.ss58_address, chain.head()
+    text = write(chain.network, p, head.number, shares)
+    until = read_preference(text)["until"]
+    when = _utc(head.time + (until - head.number) * chain.network["block_seconds"])
+    print(f"{text}\n")
+    print(f"Coldkey {coldkey}. It has to be in the log by block {until}, about {when}.")
+    print(f"It then counts from season {season_at(until, chain.network['first_cutoff'], p) + 1} on, until a newer one.")
+    if out is None:
+        print("Nothing was signed. To sign, add --out and the name of a new file.")
+        return
+    signature = wallet.coldkey.sign(text.encode()).hex()
+    signed = {"coldkey": coldkey, "signature": signature, "text": text, "v": 1}
+    now = chain.head()
+    at = head if head.number >= now.number else now
+    Log(chain.network, p).take(chain, at, signed)
+    with out.open("xb") as file:
+        file.write(dump("signed", signed))
+    print(f"Signed: {out}. Nothing was sent.")
+
+
+def _share(word: str) -> tuple[str, int]:
+    domain, ppm = word.split("=")
+    return domain, int(ppm)
+
+
+def _shares(pairs: list[tuple[str, int]]) -> dict[str, int]:
+    shares: dict[str, int] = {}
+    for domain, ppm in pairs:
+        if domain in shares:
+            raise Refused("P_FORMAT", f"{domain} was named twice")
+        shares[domain] = ppm
+    return shares
+
+
 def _utc(moment: int) -> str:
     return datetime.fromtimestamp(moment, UTC).strftime("%Y-%m-%d %H:%M UTC")
 
@@ -82,16 +124,28 @@ def main() -> int:
     one.add_argument("--wallet", required=True, help="name of the wallet; only its hotkey signs")
     one.add_argument("--wallet-hotkey", default="default")
     one.add_argument("--wallet-path", default="~/.bittensor/wallets")
+
+    two = commands.add_parser("prefer", help="state which domains your stake should back; signs a file, sends nothing")
+    two.add_argument("shares", type=_share, nargs="+", metavar="domain=ppm", help="native=600000; all others get 0")
+    two.add_argument("--network", required=True, choices=networks, help="a network of networks.toml")
+    two.add_argument("--wallet", required=True, help="name of the wallet whose coldkey holds the stake")
+    two.add_argument("--wallet-path", default="~/.bittensor/wallets")
+    two.add_argument("--out", type=Path, help="new file for the signed preference; without it nothing is signed")
     args = parser.parse_args()
 
-    wallet = bt.Wallet(name=args.wallet, hotkey=args.wallet_hotkey, path=args.wallet_path)
     try:
-        submit(Chain(networks[args.network]), load(args.network), args.folder, args.address, wallet)
+        chain, p = Chain(networks[args.network]), load(args.network)
+        if args.command == "prefer":
+            prefer(chain, p, _shares(args.shares), args.out, bt.Wallet(name=args.wallet, path=args.wallet_path))
+        else:
+            wallet = bt.Wallet(name=args.wallet, hotkey=args.wallet_hotkey, path=args.wallet_path)
+            submit(chain, p, args.folder, args.address, wallet)
     except (Refused, bt.BittensorError) as error:
         # What the SDK could not do and the chain reader did not name is still the chain that could not be asked.
         print(error if isinstance(error, Refused) else Refused("I_CHAIN", str(error)), file=sys.stderr)
         return 1
-    except OSError as error:  # the chain reader turns those of an endpoint into I_CHAIN. These are files of our own
+    # The chain reader turns an OSError of an endpoint into I_CHAIN. These are files of our own.
+    except (OSError, KeyfileError) as error:
         print(error, file=sys.stderr)
         return 2
     return 0

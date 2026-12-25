@@ -1,15 +1,19 @@
+import getpass
 import hashlib
 import re
 from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from bittensor.sp_core import Keypair
 
 from nomon import cli
-from nomon.chain import Chain, open_seal
+from nomon.chain import NOBODY, Chain, open_seal
+from nomon.preferences import Log
 from spec.codes import CODES, Refused
 from spec.entries import drand_time, open_claim
 from spec.formats import digest, dump
+from spec.formats import load as load_file
 from spec.params import load, names
 from tests.test_chain import ALICE, GENESIS, NOW, ROUND, Link
 
@@ -197,3 +201,117 @@ def test_the_command_ends_with_2_when_it_cannot_start(command, folder, link, cap
         command(str(folder))
     assert (e.value.code, link.sent) == (2, [])
     assert not [line for line in capsys.readouterr().err.splitlines() if line.split(":")[0] in CODES]
+
+
+# --- A preference ---
+
+
+@pytest.fixture
+def staker(chain, link, tmp_path, monkeypatch):
+    """`nomon prefer` as a staker types it, with real wallet files that hold development keys."""
+    link.query_batch = lambda item, params, block: [HOTKEY_OF.get(account, NOBODY) for (account,) in params]
+    link.runtime = lambda method, params, block: {}  # nobody has stake
+    monkeypatch.setattr(cli, "Chain", lambda network: chain)
+    monkeypatch.setattr(cli, "load", lambda network: P)
+    for name, public in (("bob", "//Bob"), ("mixed", "//Eve")):
+        wallet = cli.bt.Wallet(name=name, path=str(tmp_path))
+        wallet.coldkey_file.set_keypair(Keypair.create_from_uri("//Bob"), encrypt=False)
+        wallet.coldkeypub_file.set_keypair(Keypair.create_from_uri(public), encrypt=False)
+
+    def run(*words, wallet="bob"):
+        where = ("--network", "testnet", "--wallet", wallet, "--wallet-path", str(tmp_path))
+        monkeypatch.setattr(cli.sys, "argv", ["nomon", "prefer", *words, *where])
+        return cli.main()
+
+    return run
+
+
+COLDKEY = Keypair.create_from_uri("//Bob").ss58_address
+HOTKEY_OF: dict[str, str] = {}
+# The head is block 1,000, in season 0 of a local chain, which goes from block 640 to block 2,799.
+TEXT = (
+    f"nomon preference 1\nnetwork {GENESIS[2:]}\nnetuid 7\nnonce 1000\nuntil 2799\nnative 600000\nandroid 0\nweights 1"
+)
+
+
+def test_a_preference_is_shown_before_anything_is_signed(staker, tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(cli.bt.Wallet, "coldkey", property(lambda _: pytest.fail("the coldkey was opened")))
+    before = sorted(tmp_path.rglob("*"))
+    assert staker("native=600000", "weights=1") == 0
+    said = capsys.readouterr()
+    assert said.out.startswith(TEXT + "\n\n") and COLDKEY in said.out and "from season 1 on" in said.out
+    assert ("Nothing was signed" in said.out, said.err, sorted(tmp_path.rglob("*"))) == (True, "", before)
+
+
+def test_a_signed_preference_is_what_a_validator_takes(staker, chain, link, tmp_path, capsys):
+    assert staker("native=600000", "weights=1", "--out", str(tmp_path / "signed.json")) == 0
+    assert "Nothing was sent" in capsys.readouterr().out
+    signed = load_file("signed", (tmp_path / "signed.json").read_bytes(), P["max_preference_bytes"])
+    assert (signed["text"], signed["coldkey"], link.sent) == (TEXT, COLDKEY, [])
+    assert Log(chain.network, P).take(chain, chain.head(), signed)["block"] == 1_000
+
+
+@pytest.mark.parametrize(
+    ("words", "wallet", "code"),
+    [
+        (["native=600000", "weights=400001"], "bob", "P_SHARES"),
+        (["firmware=1"], "bob", "P_DOMAIN"),
+        (["native=-1"], "bob", "P_FORMAT"),
+        (["native=1"], "mixed", "P_SIGNATURE"),  # its public file names another key than the one that signs
+        (["native=1", "hotkey"], "bob", "P_HOTKEY"),
+    ],
+)
+def test_a_preference_that_would_be_refused_is_not_written(staker, tmp_path, capsys, monkeypatch, words, wallet, code):
+    if words[-1] == "hotkey":
+        words.pop()
+        monkeypatch.setitem(HOTKEY_OF, COLDKEY, ALICE)
+    assert staker(*words, "--out", str(tmp_path / "signed.json"), wallet=wallet) == 1
+    assert capsys.readouterr().err.split(":")[0].strip() == code
+    assert not (tmp_path / "signed.json").exists()
+
+
+def test_a_preference_needs_a_named_wallet_and_a_new_file(staker, tmp_path, capsys, monkeypatch):
+    out = tmp_path / "signed.json"
+    out.write_text("an older one")
+    assert staker("native=1", "--out", str(out)) == 2  # never written over
+    assert staker("native=1", wallet="nobody") == 2
+    bob = cli.bt.Wallet(name="bob", path=str(tmp_path)).coldkey_file
+    bob.set_keypair(Keypair.create_from_uri("//Bob"), encrypt=True, overwrite=True, password="right")
+    monkeypatch.setattr(getpass, "getpass", lambda *_: "wrong")
+    assert staker("native=1", "--out", str(tmp_path / "new.json")) == 2
+    assert "password" in capsys.readouterr().err
+    monkeypatch.setattr(cli.sys, "argv", ["nomon", "prefer", "native=1", "--network", "testnet"])
+    for call in (cli.main, lambda: staker("native"), lambda: staker()):
+        with pytest.raises(SystemExit) as e:
+            call()
+        assert e.value.code == 2
+    assert (out.read_text(), (tmp_path / "new.json").exists()) == ("an older one", False)
+
+
+def test_prefer_rejects_existing_output_before_unlocking_coldkey(staker, tmp_path, monkeypatch):
+    out = tmp_path / "signed.json"
+    out.write_text("existing")
+    monkeypatch.setattr(cli.bt.Wallet, "coldkey", property(lambda _: pytest.fail("the coldkey was opened")))
+    assert staker("native=1", "--out", str(out)) == 2
+    assert out.read_text() == "existing"
+
+
+def test_prefer_rejects_duplicate_domains(staker, tmp_path, capsys):
+    out = tmp_path / "signed.json"
+    assert staker("native=600000", "native=500000", "--out", str(out)) == 1
+    assert capsys.readouterr().err.split(":")[0].strip() == "P_FORMAT"
+    assert not out.exists()
+
+
+def test_prefer_rechecks_head_after_signing(staker, link, tmp_path, capsys, monkeypatch):
+    out = tmp_path / "signed.json"
+    real_coldkey = cli.bt.Wallet.coldkey
+
+    def slow_unlock(wallet):
+        link.finalized_block = 2_800  # past until=2799 while the user typed the password
+        return real_coldkey.fget(wallet)  # type: ignore[union-attr]
+
+    monkeypatch.setattr(cli.bt.Wallet, "coldkey", property(slow_unlock))
+    assert staker("native=1", "--out", str(out)) == 1
+    assert capsys.readouterr().err.split(":")[0].strip() == "P_EXPIRED"
+    assert not out.exists()

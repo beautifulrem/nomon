@@ -1,0 +1,29 @@
+# What the chain said about the subnet at one finalized block. `uv run deploy/state.py <network> --write` writes this
+# file, and nobody types here. README, the judging guide, the home page and the text for the contest form take the
+# state and the counts from it; the NetUID stands in networks.toml. `deploy/check.sh claims` asks the chain again.
+#
+# block, hash, time       the finalized block of the reading, its hash and its timestamp on chain
+# registered, emission    the block of the registration and of the first emission; 0 means not yet
+# validators, miners      UIDs with a validator permit, and the others
+# coldkeys                the coldkey of each UID, in the order of the UIDs
+# split                   what each mechanism gets of the emission, in parts of 65,535
+# weights                 validators whose weights are on chain, for each mechanism
+# weights_block, _time    the block and chain timestamp of the newest weights; 0 means none
+# rounds, records         from the round files in this repository (docs/formats.md, section 5), not from the chain
+
+[testnet]
+block = 8_739_356
+hash = "0xcc0666c177c1ae37801a66681b5379da852cbbf0c2e3d79fa49c737d4c3687f7"
+time = 2026-12-25T16:35:00Z
+registered = 8_730_599
+emission = 0
+uids = 4
+validators = 2
+miners = 2
+coldkeys = ["5DFwbqZ2Z8dXSCHVDdXoAF5z3WV52khR4KBqPGfzcLSVxpN9", "5Co6gNHbE5ESb6NfcDMUnFjNNQJE7bvrzfvK25QVvJsL2BKd", "5Fn4CMsjsKqDfU7KXA1Y9c9HecrHAP9VG1GvxcUBNCJ3HDMr", "5Fn4CMsjsKqDfU7KXA1Y9c9HecrHAP9VG1GvxcUBNCJ3HDMr"]
+split = [45_875, 19_660]
+weights = [0, 0]
+weights_block = 0
+weights_time = 0
+rounds = 0
+records = 0

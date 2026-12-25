@@ -1,6 +1,7 @@
 # Every check of deploy/check.sh on each kind of machine that Nomon runs on. The rule for the branch `main` asks for
 # `gate` only (.github/rulesets/main.json). Nothing here can write, has a secret or uses a cache, so a pull request
-# leaves nothing behind.
+# leaves nothing behind. The check `make` builds the Wasm modules of our codecs and compares them with the hashes in
+# the repository, so a module whose bytes depend on the machine that built it does not pass.
 name: ci
 
 on:

@@ -7,7 +7,24 @@ base weights, so with no preferences both mechanisms are identical.
 
 from fractions import Fraction
 
+from .entries import cutoff_block
 from .params import PPM
+
+
+def season_start(season: int, first: int, p: dict[str, int]) -> int:
+    """The first block of a season, which is the cutoff of its first round."""
+    return cutoff_block(season * p["season_rounds"], first, p)
+
+
+def season_at(block: int, first: int, p: dict[str, int]) -> int:
+    """The season that a block lies in. A preference in this block counts from the next one on."""
+    return (block - first) // (season_start(1, first, p) - first)
+
+
+def snapshot_blocks(season: int, first: int, p: dict[str, int]) -> list[int]:
+    """The blocks at whose end the stake is read that steers a season. The last one is the last before it begins."""
+    end, apart = season_start(season, first, p) - 1, p["season_rounds"] // 3 * p["round_blocks"]
+    return [end - 2 * apart, end - apart, end]
 
 
 def support(stakes: dict[str, int], preferences: dict[str, dict[str, int]], domains: list[str]) -> dict[str, Fraction]:

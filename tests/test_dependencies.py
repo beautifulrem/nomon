@@ -1,7 +1,7 @@
 """docs/dependencies.md has a line for everything that we chose to depend on, and none for what is gone (SEC-04).
 
-Every program is one exact version, the tools of the checks with a hash, an image would need the hash of its content, no
-Python package in the lock file is younger than a week, and the licences fit the rule for codecs (SEC-09).
+Every program is one exact version, the tools of the checks with a hash, a container image has the hash of its content,
+no Python package in the lock file is younger than a week, and the licences fit the rule for codecs (SEC-09).
 deploy/test_locks.py shows that the tools keep to the lock files.
 """
 
@@ -29,6 +29,8 @@ IMAGES = {  # {kind of file: how a line of it asks for a container image; the gr
     r"\.container$": r"(?i)^\s*Image\s*=\s*(\S+)",
     # A command has options before the name, so its place is all of the command, up to the next one of the line.
     r"\.(sh|service|ya?ml)$|(^|/)Makefile$": r"\b(?:docker|podman)\s+(?:run|pull|create)\b([^;&|]*)",
+    # Nothing but the registry in front tells the name of an image from any other text. One with a hash is not matched.
+    r"\.py$": r"""["']((?:docker|ghcr|quay)\.io/[^"'@\s]+)["']""",
 }
 
 
@@ -107,7 +109,7 @@ def loose_images(name: str, text: str) -> list[str]:
 
 
 def test_every_image_is_pinned_by_the_hash_of_its_content():
-    """A tag can be moved to another image. Nothing here asks for an image yet; the examples show what is refused."""
+    """A tag can be moved to another image. The one image that we use is in tests/localnet/localnet.py."""
     listing = ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"]  # as deploy/check.sh lists them
     files = subprocess.run(listing, cwd=ROOT, check=True, capture_output=True, text=True).stdout.split("\0")
     files = [name for name in files if any(re.search(kind, name) for kind in IMAGES) and (ROOT / name).exists()]
@@ -134,6 +136,10 @@ def test_every_image_is_pinned_by_the_hash_of_its_content():
         assert loose_images(name, line) == [line]
     assert loose_images("deploy/install.sh", f"docker run --rm -v data:/data {pinned} make") == []
     assert loose_images("deploy/nomon.container", f"Image=docker.io/library/{pinned}") == []
+    registry = "docker.io"  # apart from the name, because this file is read as well
+    for line in f'IMAGE = "{registry}/library/debian:13"', f"docker('run', '{registry}/library/debian')":
+        assert loose_images("tests/chain.py", line) == [line]
+    assert loose_images("tests/chain.py", f'IMAGE = "{registry}/library/{pinned}"') == []
     assert loose_images("docs/formats.md", "docker run debian:13") == []  # a page installs nothing
 
 
@@ -190,7 +196,7 @@ def test_our_licence_and_those_of_the_first_codecs_are_on_the_list():
     assert "Apache-2.0" in allowed
     assert (ROOT / "LICENSE").read_text().split()[:4] == ["Apache", "License", "Version", "2.0,"]
 
-    linked = listed()["codecs"]
+    linked = listed().get("codecs", {}) | listed().get("native codec (planned)", {})
     assert set(linked) >= {"xz", "brotli"}
     # "and" joins the parts, which all have to fit; "or" means that we may choose.
     unfit = {

@@ -6,13 +6,17 @@
 #
 # The programs come in the versions of mise.toml, uv.lock and rust-toolchain.toml. A check whose part is not in the
 # repository yet is listed as absent, and `files` refuses a kind of file that no check knows.
-# Exit code: 0 all passed, 1 at least one refused, 2 wrong use.
+# Exit code: 0 all passed, 1 at least one refused, 2 wrong use, 75 none refused but at least one could not be checked.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2
 
-CHECKS=(files pytest ruff format types rust make shell toml workflows website secrets dependencies scripts)
+# `rust` builds the runner, which tests of `pytest` start.
+CHECKS=(files rust pytest ruff format types make shell toml workflows website secrets dependencies claims links scripts machine localnet)
 LICENCES="MIT,Apache-2.0,BSD-2-Clause,BSD-3-Clause,ISC,PSF-2.0,MPL-2.0"
 ABSENT=77 # what a check returns when there is nothing for it to read
+# What a check returns when it could not be made, for want of a network. That is no pass.
+UNCHECKED=75
+WASM=wasm32-unknown-unknown
 
 # Files of the repository that match, also new ones that Git does not track yet. Each name ends in a zero byte.
 list() {
@@ -37,15 +41,16 @@ check_files() {
 		# Each of these has a check below.
 		*.py | *.rs | *.c | *.cpp | *.h | *Makefile | *.sh | *.toml | *.lock | .github/*.yml | website/*) ;;
 		# Text and data.
-		*.md | *.json | *.jsonl | *.csv | *.txt | *.wat | *.sha256 | *.conf | *.service | *.timer) ;;
-		tests/recorded/* | *LICENSE | *NOTICES | *.gitignore | .git* | .python-version) ;;
+		*.md | *.json | *.jsonl | *.csv | *.txt | *.wat | *.sha256 | *.conf | *.service | *.slice | *.timer) ;;
+		*LICENSE | *NOTICES | *.gitignore | .git* | .python-version) ;;
 		*) echo "$file: no check knows this kind of file. Add one to $0" && unknown=1 ;;
 		esac
 	done < <(list)
 	return $unknown
 }
 
-check_pytest() { uv run --locked pytest -q; }
+# -rs prints why a test was skipped, and run() reads "not checked: " there. f and E keep the failures in the summary.
+check_pytest() { uv run --locked pytest -q -rfEs; }
 check_ruff() { uv run --locked ruff check; }
 check_format() { uv run --locked ruff format --check; }
 check_types() { uv run --locked ty check; }
@@ -63,10 +68,15 @@ check_workspace() {
 	echo "== $PWD"
 	cargo fmt --all --check &&
 		cargo clippy --workspace --all-targets --locked -- -D warnings &&
+		check_modules &&
 		cargo nextest run --workspace --locked &&
 		check_doctests &&
 		cargo deny --locked check &&
 		cargo machete
+}
+
+check_modules() { # code that exists only inside a module, where deny.toml says that the workspace is built for Wasm
+	! grep -q "$WASM" deny.toml || cargo clippy --workspace --locked --target "$WASM" -- -D warnings
 }
 
 check_doctests() { # cargo stops with an error where no library exists
@@ -116,33 +126,82 @@ check_dependencies() { # known holes and licences of all packages in the lock fi
 	return $code
 }
 
-check_scripts() { on 'deploy/test_*.py' uv run --locked pytest -q; }
+check_claims() { # the proof of every claim in claims.toml; the first of them asks the chain
+	[ -e claims.toml ] || return $ABSENT
+	uv run --locked deploy/claims.py
+}
+
+online() { # asks three times: one answer that fails must not turn a whole check into "not checked"
+	for _ in 1 2 3; do
+		curl --silent --head --max-time 20 --output /dev/null https://github.com && return
+	done
+	return 1
+}
+
+check_links() { # opens every address in the pages and in claims.toml. research/ keeps the addresses of its day
+	local page try
+	online || { echo "not checked: https://github.com does not answer" && return $UNCHECKED; }
+	# lychee asks an address again after a timeout or a 429, not after a 5xx, and GitHub answers 503 now and then.
+	# So an address is dead when three runs say so. One that is gone, a 404, fails all three.
+	for try in 1 2 3; do
+		[ $try -eq 1 ] || { echo "asked again: run $((try - 1)) of 3 met the errors above" && sleep 20; }
+		{
+			list '*.md' 'website/src/*.html' claims.toml ':!research'
+			# What the check `website` built: there a link to a file is an address of the public repository.
+			for page in website/dist/*.html; do
+				if [ -e "$page" ]; then printf '%s\0' "$page"; fi
+			done
+		} | xargs -0 lychee && return
+	done
+	return 1
+}
+
+check_scripts() { on 'deploy/test_*.py' uv run --locked pytest -q -rfEs; }
+
+# Tests that look into machine B, the virtual machine on the owner's computer (deploy/validator2/setup.sh), while it runs.
+check_machine() {
+	[ -e deploy/validator2/test_machine.py ] || return $ABSENT
+	colima status --profile nomon >/dev/null 2>&1 || return $ABSENT
+	uv run --locked pytest -q deploy/validator2
+}
+
+# Tests on a chain of our own, which runs in Docker. Where no Docker answers, pytest itself returns "absent"
+# (tests/localnet/conftest.py).
+check_localnet() {
+	[ -e tests/localnet/conftest.py ] || return $ABSENT
+	uv run --locked pytest -q tests/localnet
+}
 
 run() {
 	local name=$1 start=$SECONDS code verdict=ok
 	echo "== $name"
 	"check_$name" >"$log" 2>&1
 	code=$?
+	# A test that could not check something skips and says so.
+	if [ $code -eq 0 ] && grep -q 'not checked: ' "$log"; then code=$UNCHECKED; fi
 	case $code in
-	0) ;;
+	0) if grep -q '^asked again: ' "$log"; then cat "$log"; fi ;; # no retry is silent: requirement TST-14
 	"$ABSENT") verdict=absent ;;
+	"$UNCHECKED") verdict="not checked" && unchecked="$unchecked $name" && cat "$log" ;;
 	*) verdict=REFUSED && refused="$refused $name" && cat "$log" ;;
 	esac
-	summary+=$(printf '%-13s %-8s %4d %5d s' "$name" $verdict $code $((SECONDS - start)))$'\n'
+	summary+=$(printf '%-13s %-11s %4d %5d s' "$name" "$verdict" $code $((SECONDS - start)))$'\n'
 }
 
 if [ -z "${NOMON_PINNED:-}" ]; then
 	command -v mise >/dev/null || { echo "mise is missing. It brings all other tools: https://mise.jdx.dev" && exit 2; }
 	NOMON_PINNED=1 exec mise exec -- deploy/check.sh "$@"
 fi
+export NOMON_PINNED=1
 [ $# -gt 0 ] || set -- "${CHECKS[@]}"
 for name in "$@"; do
 	case " ${CHECKS[*]} " in *" $name "*) ;; *) echo "No check is called $name. There are: ${CHECKS[*]}" && exit 2 ;; esac
 done
 
-log=$(mktemp) refused="" summary=""
+log=$(mktemp) refused="" unchecked="" summary=""
 trap 'rm -f "$log"' EXIT
 for name in "$@"; do run "$name"; done
-printf '\n%-13s %-8s %4s %7s\n%s\n' check result code time "$summary"
+printf '\n%-13s %-11s %4s %7s\n%s\n' check result code time "$summary"
 if [ -n "$refused" ]; then echo "Refused by:$refused" && exit 1; fi
+if [ -n "$unchecked" ]; then echo "Not checked:$unchecked. Nothing was refused." && exit $UNCHECKED; fi
 echo "All checks passed."

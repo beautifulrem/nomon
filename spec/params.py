@@ -27,5 +27,10 @@ def sources(path: Path = RULES) -> dict[str, list[str]]:
 
 
 def names(which: str, path: Path = RULES) -> list[str]:
-    """Return one of the lists of names: subnets, code_hosts or licences."""
+    """Return one of the lists of names: subnets, code_hosts, licences or weights_licences."""
     return tomllib.loads(path.read_text())["list"][which]["value"]
+
+
+def subnet(name: str, path: Path = RULES) -> dict:
+    """Return what a listed subnet fixes: `since`, the age of its project, and `parents`, {pool: [repository, revision]}."""
+    return tomllib.loads(path.read_text())["subnet"][name]

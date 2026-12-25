@@ -606,7 +606,9 @@ def test_a_panic_of_the_compiled_part_is_a_seal_that_does_not_open(monkeypatch):
 
 def test_only_one_endpoint_is_used_at_a_time(monkeypatch):
     """The SDK would otherwise change to an endpoint of its own choice in the middle of a read."""
-    seen = {}
+    seen: dict[str, Any] = {}
     monkeypatch.setattr(chain.bt, "Subtensor", lambda **given: seen.update(given))
     chain.connect("wss://example.org")
-    assert seen == {"network": "wss://example.org", "fallback_endpoints": [], "archive_endpoints": []}
+    pages = seen.pop("substrate")
+    assert (seen, pages.endpoint) == ({"network": "wss://example.org"}, "wss://example.org")
+    assert (pages.fallback_endpoints, pages.archive_endpoints) == ([], [])

@@ -1,6 +1,6 @@
 # Security
 
-Nomon is registered on testnet, but no round has run on any network yet. Reports are welcome anyway, above all about the rules in `spec/`.
+The status at the top of the [README](README.md) says what Nomon holds on chain today. Reports are welcome at every stage, above all about the rules in `spec/`.
 
 **In scope:** the rules, the sandbox and everything that reads files from outside, the handling of keys, and the site. **Supported:** the latest commit on `main`; from the first release on, the versions listed in the release notes.
 

@@ -1,0 +1,4 @@
+$ uv run --locked pytest -q tests/test_spec.py tests/test_spec_source.py tests/test_tasks.py tests/test_vectors.py
+............x........................................................... [ 82%]
+...............                                                          [100%]
+86 passed, 1 xfailed in 0.84s
