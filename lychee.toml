@@ -11,7 +11,4 @@ include_verbatim = true
 
 # An address that must stay although it is dead goes here, with a comment above it: the day until which it may stay,
 # and the reason. tests/test_links.py fails after that day.
-exclude = [
-    # until 2026-12-26: the public repository gets these files, which the pages of the site link to, with its next push
-    '^https://github\.com/beautifulrem/nomon/blob/main/(claims\.toml|state\.toml|tests/recorded/judges/|tests/test_claims\.py)',
-]
+exclude = []

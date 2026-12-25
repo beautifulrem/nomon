@@ -7,7 +7,7 @@ This is the one list. `deploy/pages.py` writes its tables from [`claims.toml`](.
 <!-- end status -->
 
 <!-- begin counts -->
-19 of 49 claims have a proof that is run or opened. 30 say "not yet".
+20 of 49 claims have a proof that is run or opened. 29 say "not yet".
 <!-- end counts -->
 
 ## Not done
@@ -17,7 +17,6 @@ Sorted by the day by which each is due. The last column names the work package t
 <!-- begin open -->
 | Due | Claim | What is missing | Made in | Package |
 |---|---|---|---|---|
-| 2026-12-26 | CI in public runs the proof of every claim on this page and opens every address. | The public files do not hold these two checks before their next push. No run in public has made them. | judging guide | WP-06 |
 | 2026-12-28 | What nobody has earned is burned, and we do not get it either. | The rule is not decided. Four payment rules are being compared. | README, judging guide | WP-09 |
 | 2026-12-28 | Every constant of the rules stands in rules.toml, with its unit, its status and where it comes from. | The bets of the record rule still stand in spec/records.py, until an experiment has chosen them. The test that asks for them in rules.toml is marked as an expected failure. | README, judging guide | WP-09 |
 | 2026-12-30 | One real update goes through the whole path: fetched, run in the sandbox, checked, scored, and put on chain as a weight. | The engine is being built. No update has gone the whole way from a fetched file to a weight. | README, judging guide | WP-11 |
@@ -66,6 +65,7 @@ Sorted by the day by which each is due. The last column names the work package t
 | One command runs every check: tests, types, lint, secrets, links, known holes and licences of dependencies. | the file in [deploy/check.sh](../deploy/check.sh) | The file shows which checks exist. Only a run shows that they pass. |
 | A check that could not be made says "not checked" and ends with exit code 75. It never counts as passed. | `uv run --locked pytest -q tests/test_state.py::test_no_endpoint_means_not_checked tests/test_claims.py::test_a_proof_holds_is_broken_or_was_not_checked` in [deploy/check.sh](../deploy/check.sh) | These two tests take the network away by pretending. That deploy/check.sh passes the 75 on is tested in deploy/test_check.py, which needs mise and some minutes. |
 | CI runs the check command on Linux for x86-64 and arm64 and on macOS, and compares the vectors of all three. | the page in [github.com/beautifulrem/nomon/actions/workflows/ci.yml](https://github.com/beautifulrem/nomon/actions/workflows/ci.yml) | The page lists each run and whether it passed. A run makes the checks that the public files hold. Whether the proofs of these claims and the opening of the addresses are among them is a claim of its own in this table. |
+| CI in public runs the proof of every claim on this page and opens every address. | the page in [github.com/beautifulrem/nomon/actions/runs/51861827062](https://github.com/beautifulrem/nomon/actions/runs/51861827062) | The page shows the run of 2026-12-26 on Linux for x86-64 and arm64 and on macOS; later runs stand under ci.yml. |
 | Mender advertises robust delta updates on its Professional plan at $291 a month for up to 250 devices, and not on its Basic plan at $34 a month for up to 50 devices. | the page in [mender.io/pricing/plans](https://mender.io/pricing/plans) | The page shows an advertised price tier that bundles scheduled deployments and retries as well, not a purchase receipt or a buyer for a smaller delta. |
 | The work does not end with a first winner: tasks are updates that were published after the program was committed, drawn by the hash of a block that nobody knew before. | `uv run --locked pytest -q tests/test_tasks.py` in [spec/tasks.py](../spec/tasks.py) | These are the rules of the selection. No source is read yet, and no task has been drawn on the subnet. |
 | The rules know three domains with base weights and listed sources: native software 35%, Android apps 40%, AI weights 25%. | `uv run --locked python -c "from spec.params import domains; assert domains() == {'native': 350_000, 'android': 400_000, 'weights': 250_000}"` in [rules.toml](../rules.toml) | Only the rules know the domains. No source is read, and Android apps have no start line. |

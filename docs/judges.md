@@ -9,7 +9,7 @@ Nomon is a Bittensor subnet that pays for smaller updates, and only when they ar
 A program reads this status from the chain and writes it here. The rules, the formats of the files and their tests exist. The engine that runs them is being built.
 
 <!-- begin counts -->
-19 of 49 claims have a proof that is run or opened. 30 say "not yet".
+20 of 49 claims have a proof that is run or opened. 29 say "not yet".
 <!-- end counts -->
 
 [One list](open.md) has all of them.
@@ -57,7 +57,7 @@ Each row is one claim. A row without evidence says "not yet" and the day by whic
 | Technical execution, 25 | One command runs every check: tests, types, lint, secrets, links, known holes and licences of dependencies. | the file | [deploy/check.sh](../deploy/check.sh) | The file shows which checks exist. Only a run shows that they pass. |
 | Technical execution, 25 | A check that could not be made says "not checked" and ends with exit code 75. It never counts as passed. | `uv run --locked pytest -q tests/test_state.py::test_no_endpoint_means_not_checked tests/test_claims.py::test_a_proof_holds_is_broken_or_was_not_checked` | [deploy/check.sh](../deploy/check.sh) | These two tests take the network away by pretending. That deploy/check.sh passes the 75 on is tested in deploy/test_check.py, which needs mise and some minutes. |
 | Technical execution, 25 | CI runs the check command on Linux for x86-64 and arm64 and on macOS, and compares the vectors of all three. | the page | [github.com/beautifulrem/nomon/actions/workflows/ci.yml](https://github.com/beautifulrem/nomon/actions/workflows/ci.yml) | The page lists each run and whether it passed. A run makes the checks that the public files hold. Whether the proofs of these claims and the opening of the addresses are among them is a claim of its own in this table. |
-| Technical execution, 25 | CI in public runs the proof of every claim on this page and opens every address. | not yet, 2026-12-26 | not yet, 2026-12-26 | The public files do not hold these two checks before their next push. No run in public has made them. |
+| Technical execution, 25 | CI in public runs the proof of every claim on this page and opens every address. | the page | [github.com/beautifulrem/nomon/actions/runs/51861827062](https://github.com/beautifulrem/nomon/actions/runs/51861827062) | The page shows the run of 2026-12-26 on Linux for x86-64 and arm64 and on macOS; later runs stand under ci.yml. |
 | Technical execution, 25 | Every constant of the rules stands in rules.toml, with its unit, its status and where it comes from. | not yet, 2026-12-28 | not yet, 2026-12-28 | The bets of the record rule still stand in spec/records.py, until an experiment has chosen them. The test that asks for them in rules.toml is marked as an expected failure. |
 | Technical execution, 25 | One real update goes through the whole path: fetched, run in the sandbox, checked, scored, and put on chain as a weight. | not yet, 2026-12-30 | not yet, 2026-12-30 | The engine is being built. No update has gone the whole way from a fetched file to a weight. |
 | Technical execution, 25 | A miner's program runs in a jail, and a probe that tries everything forbidden is refused at every start. | not yet, 2027-01-03 | not yet, 2027-01-03 | No program of a miner has run on a validator. |
