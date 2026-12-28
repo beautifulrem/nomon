@@ -64,7 +64,7 @@ main { position: relative; z-index: 1; touch-action: pan-y pinch-zoom; }
 .turning, .turning * { cursor: grabbing; }
 section { position: relative; height: 260vh; }
 #dawn { height: 190vh; }
-#night { height: 200vh; }
+html:not(.still) #night { height: auto; min-height: 200vh; }
 .copy {
   position: sticky; top: 0; height: 100svh; padding: clamp(96px, 15vh, 170px) var(--edge) calc(var(--edge) * .8);
   display: flex; flex-direction: column; gap: 1.1em; align-items: flex-start;
@@ -82,8 +82,9 @@ cite, .note { font-style: normal; font-size: .82em; opacity: .72; }
 #growth .copy, #noon .copy { justify-content: flex-end; }
 #noon .copy { align-items: center; text-align: center; justify-content: flex-start; }
 #updates h2 { max-width: 12em; }
-#night .copy { justify-content: flex-end; }
-#night h2 { max-width: 8em; }
+#night .copy { height: auto; min-height: 100svh; justify-content: flex-end; }
+#night h2 { max-width: 8em; font-size: clamp(42px, min(6.1vw, 10.5svh), 112px); }
+#night .copy > p { max-width: clamp(25em, 40vw, 36em); }
 
 .walls, .plates { position: absolute; inset: 0; pointer-events: none; list-style: none; }
 .walls li, .plates li { position: fixed; top: 0; left: 0; opacity: 0; will-change: transform; line-height: 1.3; transition: opacity .2s; }
@@ -95,6 +96,7 @@ cite, .note { font-style: normal; font-size: .82em; opacity: .72; }
 
 /* No script or no WebGL: a still morning, and every word still there. main.js takes the class away. */
 .still canvas { display: none; }
+.still header { position: absolute; }
 .still body { background: linear-gradient(#b9a9b8, #ecebe9 40%, #e2e6ee 75%, #8ea3dc) fixed; --fg: var(--ink); }
 .still section { height: auto !important; min-height: 80svh; }
 .still .copy { position: static; height: auto; }
@@ -113,7 +115,7 @@ cite, .note { font-style: normal; font-size: .82em; opacity: .72; }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   body { font-size: 12.5px; }
-  h1, h2 { font-size: 32px; }
+  h1, h2, #night h2 { font-size: 32px; }
   .copy { padding-top: 62px; gap: .6em; }
   .dial { width: 70px; }
   .dial svg { margin-bottom: -1.2em; }

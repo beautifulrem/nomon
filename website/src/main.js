@@ -21,6 +21,14 @@ if (stone) {
 
 function run() {
   const lenis = new Lenis({ autoRaf: false, anchors: true, ...(calm && { lerp: 1 }) });
+  // On short screens the last panel scrolls off the top. Take the header with it.
+  const header = $("header"), night = $("#night .copy");
+  function placeHeader() {
+    header.style.translate = `0 ${Math.min(0, night.getBoundingClientRect().top)}px`;
+  }
+  addEventListener("scroll", placeHeader);
+  addEventListener("resize", placeHeader);
+  placeHeader();
   lenis.on("scroll", ScrollTrigger.update);
   gsap.ticker.add((time) => lenis.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
