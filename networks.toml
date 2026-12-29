@@ -7,20 +7,34 @@ netuid = 772
 first_cutoff = 8_734_300 # block of cutoff 0, about 23:44 UTC on 2026-12-24. An entry is sealed for it, so it does not move
 endpoints = ["wss://test.finney.opentensor.ai:443", "wss://test.chain.opentensor.ai:443"]
 block_seconds = 12
+weights_version = 1 # a validator with a lower one cannot set weights; the owner sets it (deploy/settings/testnet.toml)
+last_season = 6 # this release judges and pays until round 20 is over, then it stops (docs/versions.md)
 owner = "5DFwbqZ2Z8dXSCHVDdXoAF5z3WV52khR4KBqPGfzcLSVxpN9"
 # `owner`: the stake of this coldkey steers nothing. `staker`: a test staker of ours, labelled as such.
 coldkeys = [
     { address = "5DFwbqZ2Z8dXSCHVDdXoAF5z3WV52khR4KBqPGfzcLSVxpN9", role = "owner" }, # owns the subnet
     { address = "5Co6gNHbE5ESb6NfcDMUnFjNNQJE7bvrzfvK25QVvJsL2BKd", role = "owner" }, # validator 1
     { address = "5Fn4CMsjsKqDfU7KXA1Y9c9HecrHAP9VG1GvxcUBNCJ3HDMr", role = "owner" }, # our miners
+    { address = "5F6pW9nXXaByVxf4XjSbHgWadoW1ppbQaLPQgzYyN68JqGBB", role = "owner" }, # our hostile miners
+    { address = "5HbAAsCqWmnZmPVD975T2xMzymkz4HuSnN9TpmE4ze1YQECD", role = "owner" }, # our improvements
 ]
-# The first validator makes the lists. `results`, the address of a validator's results, and `rounds`, the address of
-# the round files, are not known yet and therefore left out: nothing can be read from an address that is not there.
+# The first validator makes the lists. `results` (a validator's results), `rounds` (round files) and `mirror` (public
+# bundle mirror) are not known yet and therefore left out: nothing can be read from an address that is not there.
 validators = [
-    { hotkey = "5GpkdRLsRv1EB9MsfJGaRaDDFyHypC3YUNjtmBW7fZsNaAAS" },
+    # No engine ran in round 0, and what stands on chain for round 1 is the trial of research/thin-line.
+    { hotkey = "5GpkdRLsRv1EB9MsfJGaRaDDFyHypC3YUNjtmBW7fZsNaAAS", from_round = 2 },
 ]
 # Our own miners, in the order in which their entries start.
 miners = [
+    { hotkey = "5Ccz5XNwSiWWCaBUi3ZoQ22WdFdz5sqZM5uXRdYRUFoucqD4", kind = "improvement" },
+    { hotkey = "5FjRN4wBMXnXgSzPYMhGseXaF8VGZnWEHGb9UdxMhAriSxbK", kind = "improvement" },
+    { hotkey = "5HWUbj8kuC79wVtxTMzNPb1pkqaXoMN9R3BN3J3869a9hRU2", kind = "hostile", attack = "copy" },
+    { hotkey = "5H6UqKurVzFQfChEYU4b4cMHC1ErjnPd8cntyGPekskFyLpn", kind = "hostile", attack = "bit" },
+    { hotkey = "5EfE3vV6tFmifw8N6eUEmGzcvMcmyP4yfPWFLCaguDBrAuwg", kind = "hostile", attack = "output" },
+    { hotkey = "5CBB1bueFZqDwXfArDcTg9Cx3TmyM7wxqP8uxNLBWTo9KFH3", kind = "hostile", attack = "early" },
     { hotkey = "5FEcjV2ajPK2aeBy6xmQAWqViMX3sD7xixqS46yP8c7L8pHZ", kind = "reference" },
     { hotkey = "5CmAmK1Hjq3YtsoW1JkXndhRc8LXAuzPy4k3wGS2ngwad9Qx", kind = "reference" },
+    { hotkey = "5EyoBKdwD3KZsdAc4a99c5v4DShyLd8Va4qajJHhKUY9kTt3", kind = "reference" },
+    { hotkey = "5DcidkCASFwRYBevAvc5w9XLxQVqB9fb5ybGUBqDiA3XqfLi", kind = "reference" },
+    { hotkey = "5FeEtj2XSQMJSjXnn3JWTaRzZJ77m3Nb8iLdHRhQRhaR3fhF", kind = "reference" },
 ]

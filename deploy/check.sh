@@ -11,7 +11,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2
 
 # `rust` builds the runner, which tests of `pytest` start.
-CHECKS=(files rust pytest ruff format types make shell toml workflows website secrets dependencies claims links scripts machine localnet)
+CHECKS=(files rust pytest ruff format types make zig shell containers toml workflows website commands english secrets dependencies claims links scripts alerts machine localnet)
 LICENCES="MIT,Apache-2.0,BSD-2-Clause,BSD-3-Clause,ISC,PSF-2.0,MPL-2.0"
 ABSENT=77 # what a check returns when there is nothing for it to read
 # What a check returns when it could not be made, for want of a network. That is no pass.
@@ -39,9 +39,11 @@ check_files() {
 	while IFS= read -r -d '' file; do
 		case $file in
 		# Each of these has a check below.
-		*.py | *.rs | *.c | *.cpp | *.h | *Makefile | *.sh | *.toml | *.lock | .github/*.yml | website/*) ;;
+		*.py | *.rs | *.c | *.cpp | *.h | *.zig | *Makefile | *Containerfile | *.sh | *.toml | *.lock | checker/*.go | checker/go.mod | .github/*.yml | deploy/monitoring/compose.yaml | website/*) ;;
 		# Text and data.
-		*.md | *.json | *.jsonl | *.csv | *.txt | *.wat | *.sha256 | *.conf | *.service | *.slice | *.timer) ;;
+		*.md | *.json | *.jsonl | *.csv | *.txt | *.wat | *.deb | *.srt | *.vtt | *.tex | *.typ | *.pdf | *.pptx | *.sha256 | *.conf | *.service | *.slice | *.timer | tests/rounds/*.sig | research/thin-line/*.sig) ;;
+		codecs/hostile/*.wasm) ;; # runner/tests/suite/hostile.rs compares each with its text
+		bundles/*/*.wasm) ;;      # tests/test_fetch.py reads each bundle as a validator does
 		*LICENSE | *NOTICES | *.gitignore | .git* | .python-version) ;;
 		*) echo "$file: no check knows this kind of file. Add one to $0" && unknown=1 ;;
 		esac
@@ -61,6 +63,9 @@ check_rust() {
 	while IFS= read -r manifest; do
 		(cd "$(dirname "$manifest")" && check_workspace) || refused=1
 	done < <(sort -u <<<"$workspaces")
+	# The quickstart checks the release binaries. nextest builds the test profile.
+	cargo build --release --locked --manifest-path runner/Cargo.toml || refused=1
+	cargo build --release --locked --manifest-path codecs/Cargo.toml -p weights --target "$WASM" || refused=1
 	return $refused
 }
 
@@ -90,10 +95,17 @@ check_make() { # C and C++: the Makefile beside them builds, tests and compares 
 	while IFS= read -r -d '' file; do
 		[ $refused -ne $ABSENT ] || refused=0
 		make -C "$(dirname "$file")" || refused=1
-	done < <(list '*Makefile')
+	done < <(list '*/Makefile') # not codecs/hostile/entry.Makefile, which two of them include
 	return $refused
 }
 
+check_zig() { # check_make compiles these files
+	[ -n "$(list '*.zig' | tr '\0' '\n')" ] || return $ABSENT
+	[ -x kits/deps/zig/zig ] || kits/fetch.sh zig kits/deps/zig || return 1
+	on '*.zig' kits/deps/zig/zig fmt --check
+}
+
+check_containers() { on '*Containerfile' hadolint; }
 check_shell() { on '*.sh' shellcheck && on '*.sh' shfmt -d; }
 check_toml() { on '*.toml' taplo fmt --check --diff && on '*.toml' taplo check; }
 
@@ -102,9 +114,26 @@ check_workflows() {
 	actionlint && zizmor --no-progress .github
 }
 
+# The alert rules of the monitoring kit, each with a value on both sides of its limit. tests/test_metrics.py holds the kit
+# to the metrics that we write, and tests/test_dependencies.py the images to their hashes.
+check_alerts() {
+	[ -d deploy/monitoring ] || return $ABSENT
+	promtool check config --lint=all --lint-fatal deploy/monitoring/prometheus.json && promtool test rules deploy/monitoring/alerts-test.json
+}
+
 check_website() {
 	[ -e website/package.json ] || return $ABSENT
-	(cd website && npm ci --no-audit --no-fund && npm run build)
+	# Once with the recorded rounds, so that the pages of rounds are looked at as well, and once as it is published.
+	(cd website && npm ci --no-audit --no-fund && NOMON_ROUNDS=tests/rounds npm run build && npm run check &&
+		npm run build && npm run check) &&
+		test -s website/dist/try.html &&
+		uv run --locked pytest -q -rfEs tests/test_site.py tests/test_browser.py tests/test_rounds.py tests/test_first_texts.py::test_p4_try_page_wasm_and_flip_rejection
+}
+
+check_commands() { uv run --locked deploy/commands.py; } # those that the pages show. It needs the runner of `rust`
+
+check_english() {
+	uv run --locked pytest -q tests/test_english.py
 }
 
 check_secrets() { # in every commit up to this one, in what is staged and in other changes to tracked files
@@ -139,26 +168,27 @@ online() { # asks three times: one answer that fails must not turn a whole check
 }
 
 check_links() { # opens every address in the pages and in claims.toml. research/ keeps the addresses of its day
-	local page try
+	local try here
 	online || { echo "not checked: https://github.com does not answer" && return $UNCHECKED; }
 	# lychee asks an address again after a timeout or a 429, not after a 5xx, and GitHub answers 503 now and then.
 	# So an address is dead when three runs say so. One that is gone, a 404, fails all three.
+	# A file on the branch `main` of the public repository is looked for here: it is public only after the push.
+	# The pages in website/src link to files that only the build makes, so website/dist is asked for those.
+	here="https?://github\.com/beautifulrem/nomon/(?:blob|tree)/main/([^#]*).* file://$PWD/\$1"
 	for try in 1 2 3; do
 		[ $try -eq 1 ] || { echo "asked again: run $((try - 1)) of 3 met the errors above" && sleep 20; }
 		{
 			list '*.md' 'website/src/*.html' claims.toml ':!research'
 			# What the check `website` built: there a link to a file is an address of the public repository.
-			for page in website/dist/*.html; do
-				if [ -e "$page" ]; then printf '%s\0' "$page"; fi
-			done
-		} | xargs -0 lychee && return
+			[ ! -d website/dist ] || find website/dist -name '*.html' -print0
+		} | xargs -0 lychee --remap "$here" --exclude '^file://.*/website/src/' && return
 	done
 	return 1
 }
 
 check_scripts() { on 'deploy/test_*.py' uv run --locked pytest -q -rfEs; }
 
-# Tests that look into machine B, the virtual machine on the owner's computer (deploy/validator2/setup.sh), while it runs.
+# Tests that look into the virtual machine of our second validator (deploy/validator2/setup.sh), while it runs.
 check_machine() {
 	[ -e deploy/validator2/test_machine.py ] || return $ABSENT
 	colima status --profile nomon >/dev/null 2>&1 || return $ABSENT
@@ -169,7 +199,7 @@ check_machine() {
 # (tests/localnet/conftest.py).
 check_localnet() {
 	[ -e tests/localnet/conftest.py ] || return $ABSENT
-	uv run --locked pytest -q tests/localnet
+	uv run --locked pytest -q -s tests/localnet # -s: a run without pulses ends at once, and pytest would drop its output
 }
 
 run() {

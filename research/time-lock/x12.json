@@ -1,0 +1,95 @@
+{
+ "clauses": {
+  "none_fails": true,
+  "none_readable_before_its_time": true,
+  "reserve_covers_the_largest_slip_one_day_ahead": true
+ },
+ "largest_slip_seconds": 1704.0,
+ "reserve_seconds": 7200,
+ "seals": [
+  {
+   "seal": "72h",
+   "opened_right": true,
+   "opened_by": "chain",
+   "reader_seconds_late": 23.3,
+   "chain_opened_in_block": null,
+   "chain_seconds_late": null,
+   "guess_seconds_late": 0.0,
+   "opened_before_the_moment": [],
+   "last_block_without_signature": 8752312,
+   "first_block_with_signature": 8752313,
+   "signature_seconds_after_the_moment": 12.0,
+   "opens_from_the_old_state": true
+  },
+  {
+   "seal": "1h",
+   "opened_right": true,
+   "opened_by": "chain",
+   "reader_seconds_late": 9102.8,
+   "chain_opened_in_block": 8731015,
+   "chain_seconds_late": 24.0,
+   "guess_seconds_late": 0.0,
+   "opened_before_the_moment": [],
+   "last_block_without_signature": 8731013,
+   "first_block_with_signature": 8731014,
+   "signature_seconds_after_the_moment": 12.0,
+   "opens_from_the_old_state": true
+  },
+  {
+   "seal": "2h",
+   "opened_right": true,
+   "opened_by": "drand",
+   "reader_seconds_late": 16.2,
+   "chain_opened_in_block": 8732371,
+   "chain_seconds_late": 24.0,
+   "guess_seconds_late": 0.0,
+   "opened_before_the_moment": [],
+   "last_block_without_signature": 8732369,
+   "first_block_with_signature": 8732370,
+   "signature_seconds_after_the_moment": 12.0,
+   "opens_from_the_old_state": true
+  },
+  {
+   "seal": "4h",
+   "opened_right": true,
+   "opened_by": "drand",
+   "reader_seconds_late": 14.7,
+   "chain_opened_in_block": 8733572,
+   "chain_seconds_late": 33.0,
+   "guess_seconds_late": -0.0,
+   "opened_before_the_moment": [],
+   "last_block_without_signature": 8733570,
+   "first_block_with_signature": 8733571,
+   "signature_seconds_after_the_moment": 21.0,
+   "opens_from_the_old_state": true
+  },
+  {
+   "seal": "8h",
+   "opened_right": true,
+   "opened_by": "drand",
+   "reader_seconds_late": 13.1,
+   "chain_opened_in_block": 8735972,
+   "chain_seconds_late": 24.0,
+   "guess_seconds_late": 0.0,
+   "opened_before_the_moment": [],
+   "last_block_without_signature": 8735970,
+   "first_block_with_signature": 8735971,
+   "signature_seconds_after_the_moment": 12.0,
+   "opens_from_the_old_state": true
+  },
+  {
+   "seal": "16h",
+   "opened_right": true,
+   "opened_by": "drand",
+   "reader_seconds_late": 0.3,
+   "chain_opened_in_block": 8740774,
+   "chain_seconds_late": 33.0,
+   "guess_seconds_late": -0.0,
+   "opened_before_the_moment": [],
+   "last_block_without_signature": 8740772,
+   "first_block_with_signature": 8740773,
+   "signature_seconds_after_the_moment": 21.0,
+   "opens_from_the_old_state": true
+  }
+ ]
+}

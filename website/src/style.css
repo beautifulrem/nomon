@@ -1,0 +1,141 @@
+@import "lenis/dist/lenis.css";
+
+@font-face {
+  font-family: "Special Gothic";
+  src: url("./special-gothic.woff2") format("woff2");
+  font-weight: 400 700;
+}
+
+:root {
+  --ink: #11152b;
+  --light: #f6f4f2;
+  --fg: var(--light);
+  --edge: clamp(20px, 3.2vw, 52px);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: #0c1026;
+  color: var(--fg);
+  font: 400 clamp(16px, 1.15vw, 19px) / 1.45 "Special Gothic", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+body.day { --fg: var(--ink); }
+.line { padding-bottom: .16em; margin-bottom: -.16em; }
+a { color: inherit; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+a:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+.skip { position: fixed; z-index: 3; left: var(--edge); top: -4em; padding: .6em 1em; background: var(--ink); color: var(--light); }
+.skip:focus { top: .6em; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100lvh; }
+
+header {
+  position: fixed; z-index: 2; inset: 0 0 auto;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: calc(var(--edge) * .7) var(--edge);
+}
+/* main.js scrolls it away at the end of a short screen. Whoever comes back to its links with the keyboard has to see them. */
+header:focus-within { translate: none !important; }
+header a { text-decoration: none; }
+nav { display: flex; gap: clamp(18px, 2.4vw, 40px); }
+nav a, .links a {
+  display: inline-block;
+  transition: transform .3s cubic-bezier(.2, 1.7, .4, 1), text-shadow .3s ease-out;
+}
+:is(nav, .links) a:is(:hover, :focus-visible) {
+  transform: translateY(-3px);
+  text-shadow: calc(var(--shadow-x) * 5) calc(var(--shadow-y) * 5 + 3px) 0 color-mix(in srgb, var(--fg) 34%, transparent);
+}
+:is(nav, .links) a:active { transform: translateY(1px); text-shadow: none; transition-duration: .05s; }
+.home { display: flex; align-items: center; gap: .6em; font-weight: 500; font-size: 1.15em; letter-spacing: -.01em; }
+.home svg { width: 1.35em; fill: currentColor; }
+.home .shadow { opacity: .45; }
+
+.dial {
+  position: fixed; z-index: 2; right: var(--edge); bottom: calc(var(--edge) * .8); width: 104px;
+  text-align: center; text-decoration: none; font-variant-numeric: tabular-nums;
+  cursor: ew-resize; touch-action: none; user-select: none;
+}
+.dial .aloud { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.dial svg { display: block; overflow: visible; margin-bottom: -1.5em; }
+.dial path { fill: none; stroke: currentColor; opacity: .4; transition: opacity .2s; }
+.dial circle { fill: currentColor; transition: r .3s cubic-bezier(.2, 1.7, .4, 1); }
+.dial:hover path { opacity: .9; }
+.dial:is(:hover, :active) circle { r: 7px; }
+
+main { position: relative; z-index: 1; touch-action: pan-y pinch-zoom; }
+/* Words that stay where the ground changes, or where shadows pass, have a soft piece of plain ground behind them.
+   Ink and ground change in one frame: a fade between them would pass a moment without any contrast. */
+header a, .dial .clock, .walls li, .plates li { background: var(--behind, transparent); box-shadow: 0 0 .5em .35em var(--behind, transparent); }
+/* A little of the ground's colour behind dark words that a shadow may cross. */
+.day main { --near: 0 0 .35em var(--behind, transparent); text-shadow: var(--near), var(--near), var(--near); }
+.turning, .turning * { cursor: grabbing; }
+section { position: relative; height: 260vh; }
+#dawn { height: 190vh; }
+html:not(.still) #night { height: auto; min-height: 200vh; }
+.copy {
+  position: sticky; top: 0; height: 100svh; padding: clamp(96px, 15vh, 170px) var(--edge) calc(var(--edge) * .8);
+  display: flex; flex-direction: column; gap: 1.1em; align-items: flex-start;
+}
+.copy > p, blockquote { max-width: 25em; text-wrap: pretty; }
+h1, h2 { font-weight: 400; font-size: clamp(42px, 6.1vw, 112px); line-height: .96; letter-spacing: -.035em; text-wrap: balance; }
+h2 { max-width: 9.5em; }
+blockquote { display: grid; gap: .5em; }
+cite, .note { font-style: normal; font-size: .82em; opacity: .82; }
+.note.stale { font-weight: 600; opacity: 1; }
+.cue { margin-top: auto; }
+.links { display: flex; flex-wrap: wrap; gap: .6em 1.8em; }
+
+#dawn .copy { justify-content: flex-end; }
+#dawn .note { max-width: 50em; } /* a longer state may not lift the title into the letters */
+#dawn .cue { margin-top: .6em; font-size: .82em; opacity: .82; }
+#growth .copy, #noon .copy { justify-content: flex-end; }
+#noon .copy { align-items: center; text-align: center; justify-content: flex-start; }
+#updates h2 { max-width: 12em; }
+#night .copy { height: auto; min-height: 100svh; justify-content: flex-end; }
+#night h2 { max-width: 8em; font-size: clamp(42px, min(6.1vw, 10.5svh), 112px); }
+#night .copy > p { max-width: clamp(25em, 40vw, 36em); }
+
+.walls, .plates { position: absolute; inset: 0; pointer-events: none; list-style: none; }
+.walls li, .plates li { position: fixed; top: 0; left: 0; opacity: 0; will-change: transform; line-height: 1.3; transition: opacity .2s; }
+.walls li { white-space: nowrap; }
+.walls b { font-weight: 500; font-size: 1.5em; letter-spacing: -.02em; margin-left: .35em; font-variant-numeric: tabular-nums; }
+.walls i { font-style: normal; margin-left: .5em; opacity: 0; transition: opacity .2s; }
+.walls .over i { opacity: 1; }
+.plates li { max-width: 16.5em; } /* and so clear of the dial */
+.plates b { display: block; font-weight: 500; font-size: 1.35em; letter-spacing: -.02em; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+  :is(nav, .links) a:is(:hover, :focus-visible, :active) { transform: none; }
+}
+
+/* No script, no WebGL or a wish for less motion: a still morning, and every word still there. main.js takes the class away. */
+.still canvas { display: none; }
+.still header { position: absolute; }
+.still body { background: linear-gradient(#b9a9b8, #ecebe9 40%, #e2e6ee 75%, #8ea3dc) fixed; --fg: var(--ink); }
+.still section { height: auto !important; min-height: 80svh; }
+.still .copy { position: static; height: auto; }
+.still :is(.walls, .plates) { position: static; padding: 0 var(--edge) 15vh; display: grid; gap: 1em; }
+.still :is(.walls, .plates) li { position: static; opacity: 1; }
+.still .walls i { opacity: 1; }
+.still :is(.dial, .cue) { display: none; }
+
+@media (max-aspect-ratio: 1/1) {
+  .plates li { max-width: 56vw; }
+  .still .plates li { max-width: none; }
+}
+@media (max-width: 700px) {
+  nav a:not(:last-child) { display: none; }
+  .dial { width: 76px; }
+  .dial svg { margin-bottom: -1.1em; }
+  .copy { padding-bottom: 100px; }
+  .walls li, .plates li { font-size: .88em; }
+  #shadows .copy, #updates .copy { gap: .7em; padding-top: 84px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  body { font-size: 12.5px; }
+  h1, h2, #night h2 { font-size: 32px; }
+  .copy { padding-top: 62px; gap: .6em; }
+  .dial { width: 70px; }
+  .dial svg { margin-bottom: -1.2em; }
+}

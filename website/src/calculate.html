@@ -1,0 +1,43 @@
+<p class="about">For miners and stakers. It answers: what would a gain or a stake bring, and when is it a loss?</p>
+<p>The rules are not written a second time here. This page runs the <a href="docs/spec/index.html">second implementation</a> of them in your browser, which gives the same answers as the published test vectors. Nothing is sent.</p>
+<p><strong>No result is a promise.</strong> Most entries earn nothing, prices move, and the test network pays nothing of value.</p>
+<!-- begin calculator -->
+<p>On mainnet at block 9,818,865, 2026-12-28 04:07 UTC, one alpha was worth 0.0067 TAO at price rank 48 and 0.0032 at rank 80. The fields begin with the second. The page counts 7,200 new alpha a day, 41% of it for miners and 2% for stake in alpha.</p>
+<p>The pools of rank 48 and rank 80 held 15,171 and 9,894 TAO. A new subnet begins with less than 200, and the chain gives almost no TAO to so small a pool: the 7 started subnets below 200 got 0.004 TAO a day together, at the rate of that block. There the price of these ranks would not last.</p>
+<script type="application/json" id="numbers">{"miners": 2952.0, "network": "testnet", "prices": [0.006731086, 0.003240172], "stakers": 144.0, "weights": {"native": 350000, "android": 400000, "weights": 250000}}</script>
+<!-- end calculator -->
+<section aria-labelledby="for-miners">
+<h2 id="for-miners">For miners</h2>
+<form id="miner" class="fields">
+  <label>Domain <select name="domain"><option value="native">Native software</option><option value="android">Android apps</option><option value="weights">AI weights</option></select></label>
+  <label>Proven gain, in percent <input name="gain" type="number" min="0" max="50" step="0.1" value="5" required></label>
+  <label>Gain of others that is still paid, in percent <input name="others" type="number" min="0" max="50" step="0.1" value="0" required></label>
+  <label>TAO for one alpha <input name="price" type="number" min="0" step="any" required></label>
+  <label>What you spent, in TAO <input name="spent" type="number" min="0" step="any" value="0" required></label>
+  <button>Calculate</button>
+</form>
+<p role="status">Fill in the fields and press the button. This needs JavaScript. Without it, <a href="docs/mine/index.html">the overview for miners</a> has a table.</p>
+<div class="wide" tabindex="0" role="group" aria-label="What a miner would be paid"><table>
+<caption>Paid after a record, all of it proven on the first day</caption>
+<thead><tr><th scope="col">Time</th><th scope="col">Alpha</th><th scope="col">TAO</th><th scope="col">TAO after what you spent</th></tr></thead>
+<tbody id="paid"><tr><th scope="row">30 days</th><td>not calculated</td><td>not calculated</td><td>not calculated</td></tr></tbody>
+</table></div>
+<p>A gain is proven step by step, so real pay starts lower. <a href="docs/concepts/scoring.html">Scoring explained</a> says how long the proof takes.</p>
+</section>
+<section aria-labelledby="for-stakers">
+<h2 id="for-stakers">For stakers</h2>
+<form id="staker" class="fields">
+  <label>Your part of all alpha stake, in percent <input name="part" type="number" min="0" max="100" step="0.01" value="5" required></label>
+  <label>Domain that you prefer <select name="domain"><option value="native">Native software</option><option value="android">Android apps</option><option value="weights">AI weights</option></select></label>
+  <label>TAO for one alpha <input name="price" type="number" min="0" step="any" required></label>
+  <button>Calculate</button>
+</form>
+<p role="status">Fill in the fields and press the button.</p>
+<div class="wide" tabindex="0" role="group" aria-label="What a stake would move"><table>
+<caption>Part of all pay for miners that your domain claims, if nobody else states a preference</caption>
+<thead><tr><th scope="col">Season</th><th scope="col">Claim</th></tr></thead>
+<tbody id="moved"><tr><th scope="row">1</th><td>not calculated</td></tr></tbody>
+</table></div>
+<p><a href="docs/concepts/steering.html">Stake steering explained</a> says what a claim is. <a href="docs/steer/index.html">The overview for stakers</a> lists what you can lose.</p>
+</section>
+<script>/*js*/</script>

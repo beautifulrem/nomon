@@ -1,0 +1,66 @@
+# Debian sid, section main, Linux on arm64. The recorder obeys [ask] and does not start without the rest (LAW-01).
+domain = "native"
+read_on = 2026-12-25
+takes = "Of each source package that changed, the largest arm64 package: name, version, address, size, hash, homepage"
+doubts = [
+    "incoming is made for Debian's build machines. Its page calls it publicly available and explains its use with apt, but its robots.txt excludes all crawlers. We read three small indexes, as apt does",
+    "The index has no licence for each package. All of main passed the same test, and the exact licence stands in usr/share/doc/<package>/copyright inside the .deb",
+    "A source is public before its package is built. `trace` in the daily files says since when",
+    "The robots.txt of snapshot.debian.org excludes crawlers from /archive/, /binary/ and /package/. A second computer of ours reads two indexes in a season under /archive/, as its page tells apt to do, and a single package through /mr/ and /file/, which are open",
+]
+
+[ask]
+origins = ["https://deb.debian.org", "https://incoming.debian.org"]
+every_minutes = 15 # the archive changes four times a day, incoming a few times an hour
+pause_ms = 500
+most_requests = 10
+most_bytes = 40_000_000
+most_seconds = 180
+most_index_bytes = 300_000_000 # of an unpacked index; the largest had 66 million on 2026-12-24
+
+# What a second computer of ours asks, and whoever runs `nomon verify --fetch` for a package that is gone, but the recorder never: nomon/sources/snapshot.py. The other limits are those of [ask].
+[snapshot]
+origins = ["https://snapshot.debian.org"]
+pause_ms = 2000 # it limits requests and names no number; two indexes in a season, and a package when one is missing
+most_seconds = 900 # an index of 11 MB took more than 300 s over a slow line on 2026-12-24
+most_file_seconds = 7200 # for a package, which can have hundreds of MB
+most_tries = 3 # of each request, because a connection breaks off now and then: 8 of 780 requests on 2026-12-24
+
+[published]
+from = "`Date` of the first signed InRelease whose index names the file, in incoming or in the archive"
+why_not_snapshot = "snapshot.debian.org states when it imported a file, which is later, and it does not answer every computer (error 509)"
+
+[files]
+origins = ["https://deb.debian.org/debian/"] # not snapshot.debian.org: it does not answer every computer, and a draw must be the same for all. What left the archive is gone
+waits_seconds = [5, 30, 120, 240] # before each new try when the host is busy or silent
+canaries = [ # two small files of the archive. If one comes and a package does not, the fault is the package's
+    "https://deb.debian.org/debian/README",
+    "https://deb.debian.org/debian/doc/social-contract.txt",
+]
+store = "yes: the indexes and every package of main"
+pass_on = "yes"
+why = "Everything in main is free software by the DFSG, whose first and eighth points allow anybody to extract and redistribute it without fee under its licence. The licence and the notices stay inside usr/share/doc/<package>/copyright"
+
+[[terms]]
+address = "https://www.debian.org/social_contract"
+says = "DFSG 1: the licence of a component may not restrict giving the software away; no fee may be required for it"
+
+[[terms]]
+address = "https://deb.debian.org/"
+says = "A service of the Debian project over a content network, for anybody. No limit of requests is stated"
+
+[[terms]]
+address = "https://incoming.debian.org/"
+says = "Access to uploads immediately after they are accepted. Primarily for the build machines, but publicly available"
+
+[[terms]]
+address = "https://snapshot.debian.org/"
+says = "All past and current packages of the archive, 'accessible like any normal apt repository, allowing it to be easily used by all'. Requests are limited 'on the HTTP layer'; no number is given"
+
+[[terms]]
+address = "https://salsa.debian.org/snapshot-team/snapshot/raw/master/API"
+says = "The machine-usable interface that the page of snapshot links to: /mr/binary/<package>/<version>/binfiles names the files of a version by their hash, and /file/<hash> is the file"
+
+[[terms]]
+address = "https://wiki.debian.org/DebianRepository/Format"
+says = "InRelease is clearsigned, has a Date and the SHA-256 of each index; by-hash addresses name an index by its content, and Packages pins Size and SHA-256 of each .deb, which carries no signature of its own"

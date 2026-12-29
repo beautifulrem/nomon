@@ -1,0 +1,116 @@
+# The acceptance criteria of the whitepaper and where each stands. The paper prints this list,
+# and tests/test_whitepaper.py holds it complete.
+#
+# state   met     = the proof holds today
+#         waits   = needs time or a person; `after` names the claim in claims.toml whose day comes first, `days` adds to it
+#         open    = the team can do it and has not
+# proof   what shows it, or what is missing
+
+[[criterion]]
+number = 1
+text = "Every constant appears in Appendix A and matches the tagged code; a script checks it."
+state = "met"
+proof = "tests/test_whitepaper.py compares the table with rules.toml. The tag comes with version 1.0."
+
+[[criterion]]
+number = 2
+text = "Every number in the abstract and evaluation links to an experiment, a commit and an artifact hash."
+state = "open"
+who = "team"
+after = "whitepaper"
+proof = "Appendix D names experiment and hash. The commit is missing until a tag exists."
+
+[[criterion]]
+number = 3
+text = "No planned feature is described in the present tense."
+state = "met"
+proof = "Read by the author, not tested. Each section on a planned part opens with its state."
+
+[[criterion]]
+number = 4
+text = "The false-record rate is given with a 95% interval at 1, 10, 100 and 128 entries for each live domain, from noise measured on testnet."
+state = "waits"
+who = "30 rounds of each domain; Android later than the others"
+after = "false-records"
+proof = "Given for noise from the study only."
+
+[[criterion]]
+number = 5
+text = "Detection probability and time are given for gains of 2%, 3%, 5% and 10%, including the gains we would miss."
+state = "met"
+proof = "Section 6.5, from simulation on the noise of the study."
+
+[[criterion]]
+number = 6
+text = "Every record holder is rescored on fresh tasks, and the number that failed is stated."
+state = "waits"
+who = "the first record"
+after = "record"
+proof = "There is no record holder."
+
+[[criterion]]
+number = 7
+text = "At least 14 consecutive testnet days, at least two domains, missed rounds listed."
+state = "waits"
+who = "14 days after the first daily round"
+after = "rounds"
+days = 14
+proof = "Only a trial round with one task has run."
+
+[[criterion]]
+number = 8
+text = "At least two steering changes with block numbers."
+state = "waits"
+who = "two seasons on testnet"
+after = "steered"
+proof = "No preference has been counted."
+
+[[criterion]]
+number = 9
+text = "One command per table. At least one outsider recomputes three rounds with identical results."
+state = "waits"
+who = "a person outside the team"
+after = "outside-check"
+proof = "Appendix D has the commands. Nobody outside has recomputed a round, as no full one is public."
+
+[[criterion]]
+number = 10
+text = "No mismatch over at least 1,000 decodes on 3 machines and 2 CPU architectures."
+state = "open"
+who = "team"
+after = "whitepaper"
+proof = "No mismatch so far, but fewer decodes on each target than the bar (Section 12.3)."
+
+[[criterion]]
+number = 11
+text = "Baselines cmx, wdelta, presage and Zucchini run on our tasks where they apply; any omission is explained."
+state = "open"
+who = "team"
+after = "whitepaper"
+proof = "They have not run on the whole set. The paper says so and what it means."
+
+[[criterion]]
+number = 12
+text = "Someone who did not write the sandbox attacks it; all results are published."
+state = "waits"
+who = "a person outside the team"
+proof = "Nobody has been found yet, so there is no day."
+
+[[criterion]]
+number = 13
+text = "Someone other than the author checks P1 to P6."
+state = "waits"
+who = "a person outside the team"
+proof = "tests/test_proofs.py checks what the arguments use. No other person has read them."
+
+[[criterion]]
+number = 14
+text = "Limitations take at least one page."
+state = "met"
+proof = "Section 13; the test counts its words."
+
+[[criterion]]
+number = 15
+text = "No \"results to follow\"."
+state = "met"
+proof = "tests/test_whitepaper.py searches the PDF."

@@ -1,0 +1,18 @@
+[Unit]
+Description=Nomon: write the metrics of the validator for the node exporter
+Wants=network-online.target
+After=network-online.target
+
+# User and paths are those of our own validator. Put yours here (docs/monitoring.md, "The monitoring kit").
+[Service]
+Type=oneshot
+User=nomon-engine
+WorkingDirectory=/opt/nomon/validator/current
+ExecStart=/opt/nomon/validator/current/.venv/bin/python -B -m nomon.metrics testnet /var/lib/nomon-engine/engine.db /var/lib/nomon-metrics/nomon.prom
+StateDirectory=nomon-metrics
+# Everything else is for reading only, also the database. In /run/lock is the file with which all our programs take turns
+# at a public endpoint (nomon/chain.py).
+ProtectSystem=strict
+ReadWritePaths=/run/lock
+PrivateTmp=yes
+NoNewPrivileges=yes

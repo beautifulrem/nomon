@@ -1,0 +1,523 @@
+{
+ "prometheus/prometheus": {
+  "releases": [
+   {
+    "tag_name": "v3.17.0",
+    "draft": false,
+    "prerelease": false,
+    "immutable": true,
+    "created_at": "2026-12-11T08:19:50Z",
+    "published_at": "2026-12-11T09:08:54Z",
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/prometheus/prometheus/releases/download/v3.17.0/prometheus-3.17.0.linux-arm64.tar.gz",
+      "created_at": "2026-12-11T08:52:50Z",
+      "digest": "sha256:149efa3659ecb9b656f49ed1c3f6527e5d069730a0f7f54e072afa8f2377ae04",
+      "name": "prometheus-3.17.0.linux-arm64.tar.gz",
+      "size": 106473632,
+      "state": "uploaded",
+      "updated_at": "2026-12-11T08:52:54Z"
+     },
+     {
+      "browser_download_url": "https://github.com/prometheus/prometheus/releases/download/v3.17.0/prometheus-3.17.0.aix-ppc64.tar.gz",
+      "created_at": "2026-12-11T08:51:47Z",
+      "digest": "sha256:81d496e1ad85ee5118b28622271636aa9d706292df5ab66513161bab6254dd49",
+      "name": "prometheus-3.17.0.aix-ppc64.tar.gz",
+      "size": 110364731,
+      "state": "uploaded",
+      "updated_at": "2026-12-11T08:51:52Z"
+     }
+    ]
+   },
+   {
+    "tag_name": "v3.13.7",
+    "draft": false,
+    "prerelease": false,
+    "immutable": true,
+    "created_at": "2026-12-09T14:26:08Z",
+    "published_at": "2026-12-09T17:47:15Z",
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/prometheus/prometheus/releases/download/v3.13.7/prometheus-3.13.7.linux-arm64.tar.gz",
+      "created_at": "2026-12-09T17:19:34Z",
+      "digest": "sha256:ae7a89897e666e98ccf7ebd92fad605a62d49123529d18ac1106fcdc326bbe92",
+      "name": "prometheus-3.13.7.linux-arm64.tar.gz",
+      "size": 95374308,
+      "state": "uploaded",
+      "updated_at": "2026-12-09T17:19:38Z"
+     },
+     {
+      "browser_download_url": "https://github.com/prometheus/prometheus/releases/download/v3.13.7/prometheus-3.13.7.aix-ppc64.tar.gz",
+      "created_at": "2026-12-09T17:18:44Z",
+      "digest": "sha256:c43c36882fb1e5c57cbbc87700b8ebfe0da1a709557a8d24c1312187cda9a715",
+      "name": "prometheus-3.13.7.aix-ppc64.tar.gz",
+      "size": 99679349,
+      "state": "uploaded",
+      "updated_at": "2026-12-09T17:18:47Z"
+     }
+    ]
+   },
+   {
+    "tag_name": "v3.17.0-rc.1",
+    "draft": false,
+    "prerelease": true,
+    "immutable": true,
+    "created_at": "2026-12-08T14:34:55Z",
+    "published_at": "2026-12-08T16:29:04Z",
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/prometheus/prometheus/releases/download/v3.17.0-rc.1/prometheus-3.17.0-rc.1.aix-ppc64.tar.gz",
+      "created_at": "2026-12-08T15:07:22Z",
+      "digest": "sha256:16c2b68cef3b6e2a165bfa0dd09cebcd9d504fcb28b3edb2ec7bde64280c4e74",
+      "name": "prometheus-3.17.0-rc.1.aix-ppc64.tar.gz",
+      "size": 110366655,
+      "state": "uploaded",
+      "updated_at": "2026-12-08T15:07:25Z"
+     }
+    ]
+   },
+   {
+    "tag_name": "v3.13.6",
+    "draft": false,
+    "prerelease": false,
+    "immutable": true,
+    "created_at": "2026-12-03T07:45:21Z",
+    "published_at": "2026-12-03T09:50:22Z",
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/prometheus/prometheus/releases/download/v3.13.6/prometheus-3.13.6.linux-arm64.tar.gz",
+      "created_at": "2026-12-03T08:22:32Z",
+      "digest": "sha256:a7e2f34954168058fc467c2312a5cf4a740152a0728ad845b2eaaa53decb3c7a",
+      "name": "prometheus-3.13.6.linux-arm64.tar.gz",
+      "size": 95374321,
+      "state": "uploaded",
+      "updated_at": "2026-12-03T08:22:35Z"
+     },
+     {
+      "browser_download_url": "https://github.com/prometheus/prometheus/releases/download/v3.13.6/prometheus-3.13.6.aix-ppc64.tar.gz",
+      "created_at": "2026-12-03T08:21:43Z",
+      "digest": "sha256:e8aede6ec75bbcd1cbe1719fdb0f8ddf836f6fee879ef7ed0bea9ac1336cdbdd",
+      "name": "prometheus-3.13.6.aix-ppc64.tar.gz",
+      "size": 99678427,
+      "state": "uploaded",
+      "updated_at": "2026-12-03T08:21:48Z"
+     }
+    ]
+   },
+   {
+    "tag_name": "v3.17.0-rc.0",
+    "draft": false,
+    "prerelease": true,
+    "immutable": true,
+    "created_at": "2026-12-01T13:42:05Z",
+    "published_at": "2026-12-01T14:55:51Z",
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/prometheus/prometheus/releases/download/v3.17.0-rc.0/prometheus-3.17.0-rc.0.aix-ppc64.tar.gz",
+      "created_at": "2026-12-01T14:06:09Z",
+      "digest": "sha256:697eb43fff7fa269fa45f6d559b5edae3d64150c99c3455d5311322ea95f007d",
+      "name": "prometheus-3.17.0-rc.0.aix-ppc64.tar.gz",
+      "size": 110353365,
+      "state": "uploaded",
+      "updated_at": "2026-12-01T14:06:13Z"
+     }
+    ]
+   },
+   {
+    "tag_name": "v3.16.0",
+    "draft": false,
+    "prerelease": false,
+    "immutable": true,
+    "created_at": "2026-11-05T15:07:18Z",
+    "published_at": "2026-11-05T16:06:52Z",
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/prometheus/prometheus/releases/download/v3.16.0/prometheus-3.16.0.linux-arm64.tar.gz",
+      "created_at": "2026-11-05T15:41:24Z",
+      "digest": "sha256:fd8571b8162f4020232d886f17340bcf92e1722985ae3b4c1d096157826c0fbe",
+      "name": "prometheus-3.16.0.linux-arm64.tar.gz",
+      "size": 103819916,
+      "state": "uploaded",
+      "updated_at": "2026-11-05T15:41:27Z"
+     },
+     {
+      "browser_download_url": "https://github.com/prometheus/prometheus/releases/download/v3.16.0/prometheus-3.16.0.aix-ppc64.tar.gz",
+      "created_at": "2026-11-05T15:40:26Z",
+      "digest": "sha256:8ed2efee32c7cd2c166155bb6bb87c43df5f32023fdfe702094113d5d373d9a2",
+      "name": "prometheus-3.16.0.aix-ppc64.tar.gz",
+      "size": 107324020,
+      "state": "uploaded",
+      "updated_at": "2026-11-05T15:40:30Z"
+     }
+    ]
+   },
+   {
+    "tag_name": "v3.16.0-rc.4",
+    "draft": false,
+    "prerelease": true,
+    "immutable": true,
+    "created_at": "2026-11-03T18:07:30Z",
+    "published_at": "2026-11-03T19:23:03Z",
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/prometheus/prometheus/releases/download/v3.16.0-rc.4/prometheus-3.16.0-rc.4.aix-ppc64.tar.gz",
+      "created_at": "2026-11-03T18:46:13Z",
+      "digest": "sha256:f264f9ccbcb246ad126dc203dedec310668d40677c6276256c0de5bdb64218af",
+      "name": "prometheus-3.16.0-rc.4.aix-ppc64.tar.gz",
+      "size": 107329725,
+      "state": "uploaded",
+      "updated_at": "2026-11-03T18:46:17Z"
+     }
+    ]
+   }
+  ],
+  "repository": {
+   "full_name": "prometheus/prometheus",
+   "created_at": "2012-11-24T11:14:12Z",
+   "license": {
+    "spdx_id": "Apache-2.0"
+   }
+  }
+ },
+ "casey/just": {
+  "releases": [
+   {
+    "tag_name": "1.60.0",
+    "draft": false,
+    "prerelease": false,
+    "immutable": false,
+    "created_at": "2026-12-20T03:36:44Z",
+    "published_at": "2026-12-20T03:39:28Z",
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/casey/just/releases/download/1.60.0/just-1.60.0-aarch64-unknown-linux-musl.tar.gz",
+      "created_at": "2026-12-20T03:39:34Z",
+      "digest": "sha256:0f87f3faa0b6de4316e75e599543d9011476299702015191ad085870466125ca",
+      "name": "just-1.60.0-aarch64-unknown-linux-musl.tar.gz",
+      "size": 2553285,
+      "state": "uploaded",
+      "updated_at": "2026-12-20T03:39:35Z"
+     },
+     {
+      "browser_download_url": "https://github.com/casey/just/releases/download/1.60.0/CHANGELOG.md",
+      "created_at": "2026-12-20T03:39:30Z",
+      "digest": "sha256:8497569cff24c5930e8066da01a52d4a2ad72976cd08ea71dc167ce7589e08c5",
+      "name": "CHANGELOG.md",
+      "size": 218886,
+      "state": "uploaded",
+      "updated_at": "2026-12-20T03:39:30Z"
+     }
+    ]
+   },
+   {
+    "tag_name": "1.59.0",
+    "draft": false,
+    "prerelease": false,
+    "immutable": false,
+    "created_at": "2026-10-15T06:39:17Z",
+    "published_at": "2026-10-15T06:41:04Z",
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/casey/just/releases/download/1.59.0/just-1.59.0-aarch64-unknown-linux-musl.tar.gz",
+      "created_at": "2026-10-15T06:41:40Z",
+      "digest": "sha256:23871b1702bfd550fb5f901778fd4290ecf2ee034a45a889fbe96d89b188086d",
+      "name": "just-1.59.0-aarch64-unknown-linux-musl.tar.gz",
+      "size": 2343258,
+      "state": "uploaded",
+      "updated_at": "2026-10-15T06:41:40Z"
+     },
+     {
+      "browser_download_url": "https://github.com/casey/just/releases/download/1.59.0/CHANGELOG.md",
+      "created_at": "2026-10-15T06:41:28Z",
+      "digest": "sha256:0dce88c74adb5a3d4b3418a66bd3a75be54fd85f9eee7de44de5f593b87462a2",
+      "name": "CHANGELOG.md",
+      "size": 213523,
+      "state": "uploaded",
+      "updated_at": "2026-10-15T06:41:28Z"
+     }
+    ]
+   }
+  ],
+  "repository": {
+   "full_name": "casey/just",
+   "created_at": "2016-06-17T06:08:08Z",
+   "license": {
+    "spdx_id": "CC0-1.0"
+   }
+  }
+ },
+ "neovim/neovim": {
+  "releases": [
+   {
+    "tag_name": "nightly",
+    "draft": false,
+    "prerelease": true,
+    "immutable": false,
+    "created_at": "2026-12-23T01:27:01Z",
+    "published_at": "2026-12-23T05:23:16Z",
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/neovim/neovim/releases/download/nightly/nvim-linux-arm64.tar.gz",
+      "created_at": "2026-12-23T05:23:09Z",
+      "digest": "sha256:4c6d2e8c841490cbe242017cba143288ec111e78c551ce2669be52f7468ef5d2",
+      "name": "nvim-linux-arm64.tar.gz",
+      "size": 25556291,
+      "state": "uploaded",
+      "updated_at": "2026-12-23T05:23:10Z"
+     },
+     {
+      "browser_download_url": "https://github.com/neovim/neovim/releases/download/nightly/nvim-linux-arm64.appimage",
+      "created_at": "2026-12-23T05:23:11Z",
+      "digest": "sha256:a9e3ea8731d1ce50e6eabe6bf82c759a8941b0a68bc94dfd13dcd9cf5aacbb49",
+      "name": "nvim-linux-arm64.appimage",
+      "size": 23935496,
+      "state": "uploaded",
+      "updated_at": "2026-12-23T05:23:12Z"
+     }
+    ]
+   },
+   {
+    "tag_name": "v0.13.0",
+    "draft": false,
+    "prerelease": false,
+    "immutable": false,
+    "created_at": "2026-12-09T16:42:31Z",
+    "published_at": "2026-12-09T17:42:01Z",
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/neovim/neovim/releases/download/v0.13.0/nvim-linux-arm64.tar.gz",
+      "created_at": "2026-12-09T17:41:57Z",
+      "digest": "sha256:2b7008f7f7dbf794b5d9e9a21422d629b4e46df98954b67eca1e0700c21f98b8",
+      "name": "nvim-linux-arm64.tar.gz",
+      "size": 11865065,
+      "state": "uploaded",
+      "updated_at": "2026-12-09T17:41:59Z"
+     },
+     {
+      "browser_download_url": "https://github.com/neovim/neovim/releases/download/v0.13.0/nvim-linux-arm64.appimage",
+      "created_at": "2026-12-09T17:41:59Z",
+      "digest": "sha256:f25c7ac4b9c8d33d7f502d645db177868c4023b7f82efbbb59dc0372fe0e94c7",
+      "name": "nvim-linux-arm64.appimage",
+      "size": 11823624,
+      "state": "uploaded",
+      "updated_at": "2026-12-09T17:42:00Z"
+     }
+    ]
+   },
+   {
+    "tag_name": "stable",
+    "draft": false,
+    "prerelease": false,
+    "immutable": false,
+    "created_at": "2026-12-09T16:41:03Z",
+    "published_at": "2026-12-09T17:41:56Z",
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/neovim/neovim/releases/download/stable/nvim-linux-arm64.tar.gz",
+      "created_at": "2026-12-09T17:41:51Z",
+      "digest": "sha256:2b7008f7f7dbf794b5d9e9a21422d629b4e46df98954b67eca1e0700c21f98b8",
+      "name": "nvim-linux-arm64.tar.gz",
+      "size": 11865065,
+      "state": "uploaded",
+      "updated_at": "2026-12-09T17:41:52Z"
+     },
+     {
+      "browser_download_url": "https://github.com/neovim/neovim/releases/download/stable/nvim-linux-arm64.appimage",
+      "created_at": "2026-12-09T17:41:52Z",
+      "digest": "sha256:f25c7ac4b9c8d33d7f502d645db177868c4023b7f82efbbb59dc0372fe0e94c7",
+      "name": "nvim-linux-arm64.appimage",
+      "size": 11823624,
+      "state": "uploaded",
+      "updated_at": "2026-12-09T17:41:53Z"
+     }
+    ]
+   },
+   {
+    "tag_name": "v0.12.7",
+    "draft": false,
+    "prerelease": false,
+    "immutable": false,
+    "created_at": "2026-12-01T12:12:46Z",
+    "published_at": "2026-12-01T13:29:30Z",
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/neovim/neovim/releases/download/v0.12.7/nvim-linux-arm64.tar.gz",
+      "created_at": "2026-12-01T13:29:26Z",
+      "digest": "sha256:30a7b798b35426f6d3197c6b780f6f3860125c14f8cc12d10df1d43e60aee4eb",
+      "name": "nvim-linux-arm64.tar.gz",
+      "size": 11366622,
+      "state": "uploaded",
+      "updated_at": "2026-12-01T13:29:27Z"
+     },
+     {
+      "browser_download_url": "https://github.com/neovim/neovim/releases/download/v0.12.7/nvim-linux-arm64.appimage",
+      "created_at": "2026-12-01T13:29:28Z",
+      "digest": "sha256:279b6902e6b83c36a725f63a7462f2809a16083a4e05a3270428023eac33bbc2",
+      "name": "nvim-linux-arm64.appimage",
+      "size": 11360776,
+      "state": "uploaded",
+      "updated_at": "2026-12-01T13:29:28Z"
+     }
+    ]
+   }
+  ],
+  "repository": {
+   "full_name": "neovim/neovim",
+   "created_at": "2014-01-31T13:39:22Z",
+   "license": {
+    "spdx_id": "NOASSERTION"
+   }
+  }
+ },
+ "BurntSushi/ripgrep": {
+  "releases": [
+   {
+    "tag_name": "16.0.0",
+    "draft": false,
+    "prerelease": false,
+    "immutable": false,
+    "created_at": "2026-11-22T22:54:54Z",
+    "published_at": "2026-11-22T22:59:48Z",
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-aarch64-unknown-linux-gnu.tar.gz",
+      "created_at": "2026-11-22T22:57:09Z",
+      "digest": "sha256:0b0bddcfaf42be1f3c56bf929d70defd1a2d96f2577aecbd7029a3734ddb4740",
+      "name": "ripgrep-16.0.0-aarch64-unknown-linux-gnu.tar.gz",
+      "size": 1857628,
+      "state": "uploaded",
+      "updated_at": "2026-11-22T22:57:09Z"
+     },
+     {
+      "browser_download_url": "https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-aarch64-apple-darwin.tar.gz",
+      "created_at": "2026-11-22T22:56:50Z",
+      "digest": "sha256:5a145656d5067144001bfce6648767fd3254599aa736f1ffdb7fb907760b8ca1",
+      "name": "ripgrep-16.0.0-aarch64-apple-darwin.tar.gz",
+      "size": 1750703,
+      "state": "uploaded",
+      "updated_at": "2026-11-22T22:56:51Z"
+     }
+    ]
+   },
+   {
+    "tag_name": "15.2.0",
+    "draft": false,
+    "prerelease": false,
+    "immutable": false,
+    "created_at": "2026-07-15T16:00:11Z",
+    "published_at": "2026-07-15T16:26:10Z",
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/BurntSushi/ripgrep/releases/download/15.2.0/ripgrep-15.2.0-aarch64-unknown-linux-gnu.tar.gz",
+      "created_at": "2026-07-15T16:10:03Z",
+      "digest": "sha256:a740b91c82eaf9914cfedd353572f2791cbe0162c84101ee0951058f4dcbc90d",
+      "name": "ripgrep-15.2.0-aarch64-unknown-linux-gnu.tar.gz",
+      "size": 1854661,
+      "state": "uploaded",
+      "updated_at": "2026-07-15T16:10:04Z"
+     },
+     {
+      "browser_download_url": "https://github.com/BurntSushi/ripgrep/releases/download/15.2.0/ripgrep-15.2.0-aarch64-apple-darwin.tar.gz",
+      "created_at": "2026-07-15T16:09:13Z",
+      "digest": "sha256:3750b2e93f37e0c692657da574d7019a101c0084da05a790c83fd335bad973e4",
+      "name": "ripgrep-15.2.0-aarch64-apple-darwin.tar.gz",
+      "size": 1764284,
+      "state": "uploaded",
+      "updated_at": "2026-07-15T16:09:13Z"
+     }
+    ]
+   },
+   {
+    "tag_name": "15.1.0",
+    "draft": false,
+    "prerelease": false,
+    "immutable": false,
+    "created_at": "2025-10-22T12:30:04Z",
+    "published_at": "2025-10-22T13:00:26Z",
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/BurntSushi/ripgrep/releases/download/15.1.0/ripgrep-15.1.0-aarch64-unknown-linux-gnu.tar.gz",
+      "created_at": "2025-10-22T12:42:11Z",
+      "digest": "sha256:2b661c6ef508e902f388e9098d9c4c5aca72c87b55922d94abdba830b4dc885e",
+      "name": "ripgrep-15.1.0-aarch64-unknown-linux-gnu.tar.gz",
+      "size": 1869959,
+      "state": "uploaded",
+      "updated_at": "2025-10-22T12:42:12Z"
+     },
+     {
+      "browser_download_url": "https://github.com/BurntSushi/ripgrep/releases/download/15.1.0/ripgrep-15.1.0-aarch64-apple-darwin.tar.gz",
+      "created_at": "2025-10-22T12:39:13Z",
+      "digest": "sha256:378e973289176ca0c6054054ee7f631a065874a352bf43f0fa60ef079b6ba715",
+      "name": "ripgrep-15.1.0-aarch64-apple-darwin.tar.gz",
+      "size": 1777930,
+      "state": "uploaded",
+      "updated_at": "2025-10-22T12:39:14Z"
+     }
+    ]
+   },
+   {
+    "tag_name": "15.0.0",
+    "draft": false,
+    "prerelease": false,
+    "immutable": false,
+    "created_at": "2025-10-16T03:08:06Z",
+    "published_at": "2025-10-16T03:17:57Z",
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/BurntSushi/ripgrep/releases/download/15.0.0/ripgrep-15.0.0-aarch64-unknown-linux-gnu.tar.gz",
+      "created_at": "2025-10-16T03:19:44Z",
+      "digest": "sha256:15f8cc2fab12d88491c54d49f38589922a9d6a7353c29b0a0856727bcdf80754",
+      "name": "ripgrep-15.0.0-aarch64-unknown-linux-gnu.tar.gz",
+      "size": 1864542,
+      "state": "uploaded",
+      "updated_at": "2025-10-16T03:19:44Z"
+     },
+     {
+      "browser_download_url": "https://github.com/BurntSushi/ripgrep/releases/download/15.0.0/ripgrep-15.0.0-aarch64-apple-darwin.tar.gz",
+      "created_at": "2025-10-16T03:18:30Z",
+      "digest": "sha256:98bb2e61e7277ba0ea72d2ae2592497fd8d2940934a16b122448d302a6637e3b",
+      "name": "ripgrep-15.0.0-aarch64-apple-darwin.tar.gz",
+      "size": 1775660,
+      "state": "uploaded",
+      "updated_at": "2025-10-16T03:18:31Z"
+     }
+    ]
+   },
+   {
+    "tag_name": "14.1.1",
+    "draft": false,
+    "prerelease": false,
+    "immutable": false,
+    "created_at": "2024-09-09T02:15:00Z",
+    "published_at": "2024-09-09T02:28:54Z",
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/BurntSushi/ripgrep/releases/download/14.1.1/ripgrep-14.1.1-aarch64-unknown-linux-gnu.tar.gz",
+      "created_at": "2024-09-09T02:22:58Z",
+      "digest": null,
+      "name": "ripgrep-14.1.1-aarch64-unknown-linux-gnu.tar.gz",
+      "size": 2047405,
+      "state": "uploaded",
+      "updated_at": "2024-09-09T02:22:58Z"
+     },
+     {
+      "browser_download_url": "https://github.com/BurntSushi/ripgrep/releases/download/14.1.1/ripgrep-14.1.1-aarch64-apple-darwin.tar.gz",
+      "created_at": "2024-09-09T02:29:49Z",
+      "digest": null,
+      "name": "ripgrep-14.1.1-aarch64-apple-darwin.tar.gz",
+      "size": 1787248,
+      "state": "uploaded",
+      "updated_at": "2024-09-09T02:29:49Z"
+     }
+    ]
+   }
+  ],
+  "repository": {
+   "full_name": "BurntSushi/ripgrep",
+   "created_at": "2016-03-11T02:02:33Z",
+   "license": {
+    "spdx_id": "Unlicense"
+   }
+  }
+ }
+}

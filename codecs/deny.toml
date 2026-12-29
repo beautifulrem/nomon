@@ -1,0 +1,17 @@
+# Checked by `cargo deny check`. The modules have no dependency from outside; a first one needs a decision here.
+[graph]
+targets = ["wasm32-unknown-unknown", "aarch64-apple-darwin", "x86_64-unknown-linux-gnu"]
+
+[licenses]
+allow = ["Apache-2.0"]
+
+[bans]
+multiple-versions = "deny"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = []
+allow-git = []

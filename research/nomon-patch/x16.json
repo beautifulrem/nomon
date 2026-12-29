@@ -1,0 +1,882 @@
+{
+  "chosen": "b",
+  "codec": {
+    "pack_sha256": "5f4a0801dd16657455d9cb3150dd4906b672b797786210684dde707e474cf614",
+    "unpack_sha256": "6dc148cfc9d73e7905384023d2fc9b29c09682be080598f1939abecad08115eb"
+  },
+  "count": 20,
+  "decision_rule": "(a) unless (b) is at least 10% smaller in the median",
+  "median_pack_a_s": 56.34,
+  "median_pack_b_s": 43.86,
+  "median_patch_a_bytes": 510529981.5,
+  "median_patch_b_bytes": 171744280.0,
+  "median_per_model_saving": 0.657126,
+  "median_reduction_b_vs_a": 0.663596,
+  "parent": {
+    "bytes": 1769980465,
+    "repo": "Qwen/Qwen3.5-0.8B",
+    "revision": "2fc06364715b967f1860aea9cf38778875588b17"
+  },
+  "receiver_storage_a_bytes": 1769980465,
+  "receiver_storage_b_max_bytes": 10324531367,
+  "rules_version": 1,
+  "submissions": [
+    {
+      "committed_body_hash": "28cb9b127b1056c310f0e141ef40b880b56d2237d56cce98a6feefdda3de263f",
+      "index": 0,
+      "model_bytes": 1730205135,
+      "option_a": {
+        "pack_s": 55.67,
+        "patch_bytes": 469011545,
+        "patch_ratio": 0.271073,
+        "patch_sha256": "8dfd6ef9f8378c78c1c3b41700e65442e5f0afada6720c9cec63b1b4f710803b",
+        "receiver_storage_bytes": 1769980465,
+        "unpack_s": 48.4
+      },
+      "option_b": {
+        "pack_s": 55.67,
+        "patch_bytes": 469011545,
+        "patch_ratio": 0.271073,
+        "patch_sha256": "8dfd6ef9f8378c78c1c3b41700e65442e5f0afada6720c9cec63b1b4f710803b",
+        "pieces_by_kind": null,
+        "pieces_by_root": null,
+        "receiver_storage_bytes": 1769980465,
+        "reused_a": true,
+        "unpack_s": 48.4
+      },
+      "published": 1794496356,
+      "repo": "brainclark/zils-d3-lite-body",
+      "revision": "b069e226ab08864acd65a26970b974c1a96e62d7",
+      "saving_b_vs_a": 0.0,
+      "window_repos": []
+    },
+    {
+      "committed_body_hash": "9c31bf43fd2dbbbb9e5229d2f53f5a03d6347a69eefcda5cd821c5d8d2debf7e",
+      "index": 1,
+      "model_bytes": 1706048310,
+      "option_a": {
+        "pack_s": 42.73,
+        "patch_bytes": 354877341,
+        "patch_ratio": 0.208011,
+        "patch_sha256": "42bdb9619a947434368611eaea85d8f31b20a034a2ab5c92625644e1a43adde4",
+        "receiver_storage_bytes": 1769980465,
+        "unpack_s": 18.3
+      },
+      "option_b": {
+        "pack_s": 40.38,
+        "patch_bytes": 354902254,
+        "patch_ratio": 0.208026,
+        "patch_sha256": "f8e98f4fdb807a0c547747314dc690f13fa4b9795a6008d7b5bbbddba9934021",
+        "pieces_by_kind": {
+          "codec": 230,
+          "copy": 323,
+          "stored": 5
+        },
+        "pieces_by_root": {
+          "0": 517,
+          "1": 36,
+          "none": 5
+        },
+        "receiver_storage_bytes": 3500185600,
+        "unpack_s": 22.01
+      },
+      "published": 1794560160,
+      "repo": "tk0331/zils-d3-lite-body-1",
+      "revision": "7b73a91a3e08e41d157cf6d3252824419d152814",
+      "saving_b_vs_a": -7e-05,
+      "window_repos": [
+        "brainclark/zils-d3-lite-body"
+      ]
+    },
+    {
+      "committed_body_hash": "9b8d42cb2dabe0be51d0d7c8384ccb6718c0fc04fae07948e0ce0df6be0d75fd",
+      "index": 2,
+      "model_bytes": 1706048456,
+      "option_a": {
+        "pack_s": 41.9,
+        "patch_bytes": 192108773,
+        "patch_ratio": 0.112605,
+        "patch_sha256": "638f3812c340df93b5ed25d042701f38fd21d2591e8d6ee9f4257163fb22a180",
+        "receiver_storage_bytes": 1769980465,
+        "unpack_s": 14.14
+      },
+      "option_b": {
+        "pack_s": 48.9,
+        "patch_bytes": 192143221,
+        "patch_ratio": 0.112625,
+        "patch_sha256": "9a607f7c762287d5b4a9f4006fe3f5c3f755df1f673ed0cf8393f889b98f280c",
+        "pieces_by_kind": {
+          "codec": 325,
+          "copy": 229,
+          "stored": 4
+        },
+        "pieces_by_root": {
+          "0": 517,
+          "1": 11,
+          "2": 26,
+          "none": 4
+        },
+        "receiver_storage_bytes": 5206233910,
+        "unpack_s": 24.75
+      },
+      "published": 1794560208,
+      "repo": "tk0331/zils-d3-lite-body-2",
+      "revision": "729c4a013d2c5dc29fe96588bb5050f50342a5ee",
+      "saving_b_vs_a": -0.000179,
+      "window_repos": [
+        "brainclark/zils-d3-lite-body",
+        "tk0331/zils-d3-lite-body-1"
+      ]
+    },
+    {
+      "committed_body_hash": "3def0ee1f647225eb8d9a883ad698405f91d4c343063d801b9d0cfc6470e440f",
+      "index": 3,
+      "model_bytes": 1706052235,
+      "option_a": {
+        "pack_s": 37.92,
+        "patch_bytes": 348150484,
+        "patch_ratio": 0.204068,
+        "patch_sha256": "9b98faebd88544d28e0156dea30930b42b570dcdaff46ddb9c0d28768cf663d1",
+        "receiver_storage_bytes": 1769980465,
+        "unpack_s": 18.18
+      },
+      "option_b": {
+        "pack_s": 52.3,
+        "patch_bytes": 348402545,
+        "patch_ratio": 0.204216,
+        "patch_sha256": "ae6e85b8af6c6fb072584caf7131014df57c3ea15a3d7d448f7bd7194e811403",
+        "pieces_by_kind": {
+          "codec": 205,
+          "copy": 350,
+          "stored": 3
+        },
+        "pieces_by_root": {
+          "0": 466,
+          "1": 11,
+          "2": 27,
+          "3": 51,
+          "none": 3
+        },
+        "receiver_storage_bytes": 6912282366,
+        "unpack_s": 32.43
+      },
+      "published": 1794594312,
+      "repo": "tk0331/zils-d3-lite-body-3",
+      "revision": "0c5f56cffc4c1a9146cdc18aca87507f70ebc8c7",
+      "saving_b_vs_a": -0.000724,
+      "window_repos": [
+        "brainclark/zils-d3-lite-body",
+        "tk0331/zils-d3-lite-body-1",
+        "tk0331/zils-d3-lite-body-2"
+      ]
+    },
+    {
+      "committed_body_hash": "3403ca443d7e0360de48dc08ebe2e305949949c30483fdffdb63fe9bd49df116",
+      "index": 4,
+      "model_bytes": 1706086188,
+      "option_a": {
+        "pack_s": 54.42,
+        "patch_bytes": 443589207,
+        "patch_ratio": 0.260004,
+        "patch_sha256": "1cb57c30f311de71fba5510a1d3685343afd4929b89c16a0b1957f2e201a9192",
+        "receiver_storage_bytes": 1769980465,
+        "unpack_s": 39.06
+      },
+      "option_b": {
+        "pack_s": 62.73,
+        "patch_bytes": 306982989,
+        "patch_ratio": 0.179934,
+        "patch_sha256": "213746fd5a32cebb358afad3ef02996becfaa68f83e39721e2410a431e9a88d6",
+        "pieces_by_kind": {
+          "codec": 283,
+          "copy": 275,
+          "stored": 3
+        },
+        "pieces_by_root": {
+          "0": 265,
+          "1": 258,
+          "2": 1,
+          "3": 34,
+          "none": 3
+        },
+        "receiver_storage_bytes": 8618334601,
+        "unpack_s": 28.47
+      },
+      "published": 1794830880,
+      "repo": "GAOEULEE/zils-lite-r1",
+      "revision": "01b891dcba3817714f86a77ea8da0fec201a523c",
+      "saving_b_vs_a": 0.307957,
+      "window_repos": [
+        "brainclark/zils-d3-lite-body",
+        "tk0331/zils-d3-lite-body-1",
+        "tk0331/zils-d3-lite-body-2",
+        "tk0331/zils-d3-lite-body-3"
+      ]
+    },
+    {
+      "committed_body_hash": "26e4048a70f206cdb9a9e010d7dcd22a64f1bbd6512bfb397a4950f2ec5e973d",
+      "index": 5,
+      "model_bytes": 1706082051,
+      "option_a": {
+        "pack_s": 56.42,
+        "patch_bytes": 431959684,
+        "patch_ratio": 0.253188,
+        "patch_sha256": "9495d1bbb9ab959a8376ae0d2a1a6606eb6f864362d7478409c5d4a24670c99f",
+        "receiver_storage_bytes": 1769980465,
+        "unpack_s": 25.84
+      },
+      "option_b": {
+        "pack_s": 35.29,
+        "patch_bytes": 144381897,
+        "patch_ratio": 0.084628,
+        "patch_sha256": "ac4c92b35b12f079684a5c05d709fb046010cb5eaec9b3ef59fe99ff3d1faf70",
+        "pieces_by_kind": {
+          "codec": 132,
+          "copy": 425,
+          "stored": 3
+        },
+        "pieces_by_root": {
+          "0": 183,
+          "1": 257,
+          "2": 1,
+          "3": 2,
+          "5": 114,
+          "none": 3
+        },
+        "receiver_storage_bytes": 10324420789,
+        "unpack_s": 21.64
+      },
+      "published": 1795048980,
+      "repo": "wenxingwang/lite-decision-v5",
+      "revision": "4f325d4803f6ed28eb7cf3da8418109040a8a7e2",
+      "saving_b_vs_a": 0.665751,
+      "window_repos": [
+        "brainclark/zils-d3-lite-body",
+        "tk0331/zils-d3-lite-body-1",
+        "tk0331/zils-d3-lite-body-2",
+        "tk0331/zils-d3-lite-body-3",
+        "GAOEULEE/zils-lite-r1"
+      ]
+    },
+    {
+      "committed_body_hash": "c6787218622f460e1634334943e61f884d687316c564753e971cc0787782f1af",
+      "index": 6,
+      "model_bytes": 1706087346,
+      "option_a": {
+        "pack_s": 61.53,
+        "patch_bytes": 553709909,
+        "patch_ratio": 0.32455,
+        "patch_sha256": "d923d7282ee48c88d626b964c172a66807c81cf571544947a3c415f3e223b894",
+        "receiver_storage_bytes": 1769980465,
+        "unpack_s": 28.64
+      },
+      "option_b": {
+        "pack_s": 86.07,
+        "patch_bytes": 546782507,
+        "patch_ratio": 0.320489,
+        "patch_sha256": "a769751ccdb34ba4c85f6e32a3960725f969cdc15d77d92d48d27118b7451e65",
+        "pieces_by_kind": {
+          "codec": 376,
+          "copy": 182,
+          "stored": 3
+        },
+        "pieces_by_root": {
+          "0": 288,
+          "1": 28,
+          "2": 46,
+          "4": 96,
+          "5": 100,
+          "none": 3
+        },
+        "receiver_storage_bytes": 10300297705,
+        "unpack_s": 44.77
+      },
+      "published": 1795063284,
+      "repo": "VadymPikulyk/zils-lite-dh19v3",
+      "revision": "c115e86575b815602fde2deedf02815d999d6fd8",
+      "saving_b_vs_a": 0.012511,
+      "window_repos": [
+        "tk0331/zils-d3-lite-body-1",
+        "tk0331/zils-d3-lite-body-2",
+        "tk0331/zils-d3-lite-body-3",
+        "GAOEULEE/zils-lite-r1",
+        "wenxingwang/lite-decision-v5"
+      ]
+    },
+    {
+      "committed_body_hash": "1e9be756ae3b700d50299dbe639f3e1cdb39a3d11796141b493e873596fd596c",
+      "index": 7,
+      "model_bytes": 1706082051,
+      "option_a": {
+        "pack_s": 61.53,
+        "patch_bytes": 429605338,
+        "patch_ratio": 0.251808,
+        "patch_sha256": "468fa474f29b7b1980333a5db54c98b6d364a2aee246f245514e4bbba3d626bf",
+        "receiver_storage_bytes": 1769980465,
+        "unpack_s": 36.52
+      },
+      "option_b": {
+        "pack_s": 43.11,
+        "patch_bytes": 133254725,
+        "patch_ratio": 0.078106,
+        "patch_sha256": "3ca74bf03282438147e180fb5db84df9bd15dc95592bee10f0c331c4b5370243",
+        "pieces_by_kind": {
+          "codec": 132,
+          "copy": 426,
+          "stored": 2
+        },
+        "pieces_by_root": {
+          "0": 168,
+          "1": 12,
+          "3": 112,
+          "4": 266,
+          "none": 2
+        },
+        "receiver_storage_bytes": 10300336741,
+        "unpack_s": 23.1
+      },
+      "published": 1795091604,
+      "repo": "wenxingwang/lite-decision-v6",
+      "revision": "e7684d8b361f30cedc7d7e1f96444d77c353327d",
+      "saving_b_vs_a": 0.689821,
+      "window_repos": [
+        "tk0331/zils-d3-lite-body-2",
+        "tk0331/zils-d3-lite-body-3",
+        "GAOEULEE/zils-lite-r1",
+        "wenxingwang/lite-decision-v5",
+        "VadymPikulyk/zils-lite-dh19v3"
+      ]
+    },
+    {
+      "committed_body_hash": "8c79dda02add2d8f320d6706f11c365eb5174509c3d25308fbcc55804f231214",
+      "index": 8,
+      "model_bytes": 1730205447,
+      "option_a": {
+        "pack_s": 68.88,
+        "patch_bytes": 552762793,
+        "patch_ratio": 0.319478,
+        "patch_sha256": "9ca91a89798e8e2137f6fd946f2099ad250adf7ed747570183eeeef470c16c70",
+        "receiver_storage_bytes": 1769980465,
+        "unpack_s": 36.11
+      },
+      "option_b": {
+        "pack_s": 44.63,
+        "patch_bytes": 170595470,
+        "patch_ratio": 0.098598,
+        "patch_sha256": "8765fadf5ea0cab8628201d049606f0cd83266f935d052547df0add6f79eefb5",
+        "pieces_by_kind": {
+          "codec": 132,
+          "copy": 434,
+          "stored": 14
+        },
+        "pieces_by_root": {
+          "0": 167,
+          "1": 9,
+          "2": 12,
+          "3": 2,
+          "4": 376,
+          "none": 14
+        },
+        "receiver_storage_bytes": 10300370336,
+        "unpack_s": 23.1
+      },
+      "published": 1795097352,
+      "repo": "BashirEmran/d3-lite-body-a4",
+      "revision": "38ce74a35da68520f8cd41c795eaa7788b9247d2",
+      "saving_b_vs_a": 0.691377,
+      "window_repos": [
+        "tk0331/zils-d3-lite-body-3",
+        "GAOEULEE/zils-lite-r1",
+        "wenxingwang/lite-decision-v5",
+        "VadymPikulyk/zils-lite-dh19v3",
+        "wenxingwang/lite-decision-v6"
+      ]
+    },
+    {
+      "committed_body_hash": "b9751e7c8c1038eeb7aaa01d2ea897840beb5f975884fa0f9ea24bf485abcb66",
+      "index": 9,
+      "model_bytes": 1706086462,
+      "option_a": {
+        "pack_s": 79.93,
+        "patch_bytes": 552048418,
+        "patch_ratio": 0.323576,
+        "patch_sha256": "acd9c9274fd1240fc7d1c4a8952045c59b01cc669465a9112ff187e7aff0470e",
+        "receiver_storage_bytes": 1769980465,
+        "unpack_s": 37.9
+      },
+      "option_b": {
+        "pack_s": 44.61,
+        "patch_bytes": 158685037,
+        "patch_ratio": 0.093011,
+        "patch_sha256": "e1b4b1a0f305bc1e18e4ecb6cf78de652bd4f4ded7da7788d15007df8d99c4cb",
+        "pieces_by_kind": {
+          "codec": 132,
+          "copy": 426,
+          "stored": 3
+        },
+        "pieces_by_root": {
+          "0": 158,
+          "1": 22,
+          "2": 2,
+          "3": 246,
+          "5": 130,
+          "none": 3
+        },
+        "receiver_storage_bytes": 10324523548,
+        "unpack_s": 28.16
+      },
+      "published": 1795114476,
+      "repo": "VadymPikulyk/zils-lite-dh20m",
+      "revision": "87a66973d15b89b509fd72053ea8bb762e8c590f",
+      "saving_b_vs_a": 0.712552,
+      "window_repos": [
+        "GAOEULEE/zils-lite-r1",
+        "wenxingwang/lite-decision-v5",
+        "VadymPikulyk/zils-lite-dh19v3",
+        "wenxingwang/lite-decision-v6",
+        "BashirEmran/d3-lite-body-a4"
+      ]
+    },
+    {
+      "committed_body_hash": "909f59e570db8e947db28ae0eed3055eab6b769e97f8c2b712261c3885342025",
+      "index": 10,
+      "model_bytes": 1706085744,
+      "option_a": {
+        "pack_s": 62.29,
+        "patch_bytes": 440934269,
+        "patch_ratio": 0.258448,
+        "patch_sha256": "e193ea86a30f9515a6e1219a4a8692cd4d3cc7b2da47bdb36f4e197f7d76f1af",
+        "receiver_storage_bytes": 1769980465,
+        "unpack_s": 44.16
+      },
+      "option_b": {
+        "pack_s": 37.41,
+        "patch_bytes": 154987615,
+        "patch_ratio": 0.090844,
+        "patch_sha256": "fb4091242bb25493a79201a34c95f8fa469312d8d691da0ffcc91d45faa8dd41",
+        "pieces_by_kind": {
+          "codec": 132,
+          "copy": 425,
+          "stored": 4
+        },
+        "pieces_by_root": {
+          "0": 194,
+          "1": 269,
+          "2": 1,
+          "3": 93,
+          "none": 4
+        },
+        "receiver_storage_bytes": 10324523822,
+        "unpack_s": 22.38
+      },
+      "published": 1795150776,
+      "repo": "Caroline123123123/zils-lite-r2",
+      "revision": "a25a14f64c78c9e44eedd8972520d6f23649f160",
+      "saving_b_vs_a": 0.648502,
+      "window_repos": [
+        "wenxingwang/lite-decision-v5",
+        "VadymPikulyk/zils-lite-dh19v3",
+        "wenxingwang/lite-decision-v6",
+        "BashirEmran/d3-lite-body-a4",
+        "VadymPikulyk/zils-lite-dh20m"
+      ]
+    },
+    {
+      "committed_body_hash": "78db08584a94a49bd7276e85889e54d3f8dbf24103cd76f62578b89561a9d2f5",
+      "index": 11,
+      "model_bytes": 1706086476,
+      "option_a": {
+        "pack_s": 56.27,
+        "patch_bytes": 554450225,
+        "patch_ratio": 0.324984,
+        "patch_sha256": "f485163532f37fee024c170bd5f578d4ab9fac8feb29e0cac7e64584f3148f50",
+        "receiver_storage_bytes": 1769980465,
+        "unpack_s": 26.16
+      },
+      "option_b": {
+        "pack_s": 35.72,
+        "patch_bytes": 172893090,
+        "patch_ratio": 0.101339,
+        "patch_sha256": "533236f2b4e3c9df955f623a822193bdc6cc0b92ce0db9db2f92297184e436a6",
+        "pieces_by_kind": {
+          "codec": 132,
+          "copy": 426,
+          "stored": 3
+        },
+        "pieces_by_root": {
+          "0": 158,
+          "1": 268,
+          "3": 51,
+          "4": 81,
+          "none": 3
+        },
+        "receiver_storage_bytes": 10324527515,
+        "unpack_s": 24.19
+      },
+      "published": 1795159800,
+      "repo": "VadymPikulyk/zils-lite-dh21m",
+      "revision": "7656fce1a5591125c24585ba6a9f4cd9939cc9b8",
+      "saving_b_vs_a": 0.688172,
+      "window_repos": [
+        "VadymPikulyk/zils-lite-dh19v3",
+        "wenxingwang/lite-decision-v6",
+        "BashirEmran/d3-lite-body-a4",
+        "VadymPikulyk/zils-lite-dh20m",
+        "Caroline123123123/zils-lite-r2"
+      ]
+    },
+    {
+      "committed_body_hash": "48c4de9de33cbcd765dce5efe620ba97962a8fbd5bb4a6ec92c1128f9edbe246",
+      "index": 12,
+      "model_bytes": 1706086773,
+      "option_a": {
+        "pack_s": 63.09,
+        "patch_bytes": 555541230,
+        "patch_ratio": 0.325623,
+        "patch_sha256": "3d3663dc5dfdd21279e60b84c888986b6b439af53fe6ba62af3ebc2caee4191c",
+        "receiver_storage_bytes": 1769980465,
+        "unpack_s": 35.7
+      },
+      "option_b": {
+        "pack_s": 34.14,
+        "patch_bytes": 177324253,
+        "patch_ratio": 0.103936,
+        "patch_sha256": "858718d0a1658e5eb8248d5a76e5c2d2129090cdc24413a3e92c4b35d9dac0c6",
+        "pieces_by_kind": {
+          "codec": 132,
+          "copy": 426,
+          "stored": 3
+        },
+        "pieces_by_root": {
+          "0": 158,
+          "1": 23,
+          "2": 373,
+          "3": 4,
+          "none": 3
+        },
+        "receiver_storage_bytes": 10324526645,
+        "unpack_s": 23.31
+      },
+      "published": 1795180968,
+      "repo": "VadymPikulyk/zils-lite-dh22d",
+      "revision": "e3204a1e4ffc991df75ec5b87e2fe27b90bbc1e5",
+      "saving_b_vs_a": 0.680808,
+      "window_repos": [
+        "wenxingwang/lite-decision-v6",
+        "BashirEmran/d3-lite-body-a4",
+        "VadymPikulyk/zils-lite-dh20m",
+        "Caroline123123123/zils-lite-r2",
+        "VadymPikulyk/zils-lite-dh21m"
+      ]
+    },
+    {
+      "committed_body_hash": "855e3867538c17ee245b4ac17da0bc70ef0ed4b5cb5fb3b14bab896877a2b411",
+      "index": 13,
+      "model_bytes": 1706472381,
+      "option_a": {
+        "pack_s": 47.22,
+        "patch_bytes": 442608206,
+        "patch_ratio": 0.25937,
+        "patch_sha256": "9d8e8566993a347ffbef9c93dbbcae678c6bebc3ea7dfbf84f216c86d752d62e",
+        "receiver_storage_bytes": 1769980465,
+        "unpack_s": 19.85
+      },
+      "option_b": {
+        "pack_s": 34.16,
+        "patch_bytes": 161181791,
+        "patch_ratio": 0.094453,
+        "patch_sha256": "3abb1a44d67bf757cef7225e500fe45f633be7d545b2df5a15a3dc6ad8055924",
+        "pieces_by_kind": {
+          "codec": 132,
+          "copy": 425,
+          "stored": 5
+        },
+        "pieces_by_root": {
+          "0": 259,
+          "1": 22,
+          "2": 1,
+          "3": 275,
+          "none": 5
+        },
+        "receiver_storage_bytes": 10324531367,
+        "unpack_s": 18.18
+      },
+      "published": 1795230912,
+      "repo": "TLyonns/zils-lite-a1",
+      "revision": "efc488868ad44764ea5d8cd140d2bf68c6698df5",
+      "saving_b_vs_a": 0.635836,
+      "window_repos": [
+        "BashirEmran/d3-lite-body-a4",
+        "VadymPikulyk/zils-lite-dh20m",
+        "Caroline123123123/zils-lite-r2",
+        "VadymPikulyk/zils-lite-dh21m",
+        "VadymPikulyk/zils-lite-dh22d"
+      ]
+    },
+    {
+      "committed_body_hash": "4709927e54cdd67f9fa58a9412cdf84bf34fbec3bf1df05b7e024dd72ab7d0b0",
+      "index": 14,
+      "model_bytes": 1706029487,
+      "option_a": {
+        "pack_s": 43.52,
+        "patch_bytes": 439569420,
+        "patch_ratio": 0.257656,
+        "patch_sha256": "9fe7780133121561bf50764190611e9d3dfbfe22a4bf3c1210b7efed098e6537",
+        "receiver_storage_bytes": 1769980465,
+        "unpack_s": 22.86
+      },
+      "option_b": {
+        "pack_s": 47.68,
+        "patch_bytes": 298427609,
+        "patch_ratio": 0.174925,
+        "patch_sha256": "e5c840e4100efd4473cfced21452d1c0479ead726416f32677101814a610c1ef",
+        "pieces_by_kind": {
+          "codec": 204,
+          "copy": 350,
+          "stored": 3
+        },
+        "pieces_by_root": {
+          "0": 276,
+          "1": 20,
+          "2": 247,
+          "5": 11,
+          "none": 3
+        },
+        "receiver_storage_bytes": 10300798301,
+        "unpack_s": 26.34
+      },
+      "published": 1795275720,
+      "repo": "lh2labs/zl3a-d3-lite",
+      "revision": "f1798a9ed5d09662ba0e24681d81d2fb9c91054a",
+      "saving_b_vs_a": 0.321091,
+      "window_repos": [
+        "VadymPikulyk/zils-lite-dh20m",
+        "Caroline123123123/zils-lite-r2",
+        "VadymPikulyk/zils-lite-dh21m",
+        "VadymPikulyk/zils-lite-dh22d",
+        "TLyonns/zils-lite-a1"
+      ]
+    },
+    {
+      "committed_body_hash": "27ff48918070060b54ab360009dc8c6aa21f1255f444bc2f47caf89e903c0719",
+      "index": 15,
+      "model_bytes": 1706085056,
+      "option_a": {
+        "pack_s": 51.04,
+        "patch_bytes": 557508091,
+        "patch_ratio": 0.326776,
+        "patch_sha256": "d0d99d5e66b74e072fbad820ff002bc2c87b89fbdc7757f5626523f0c5f10dba",
+        "receiver_storage_bytes": 1769980465,
+        "unpack_s": 38.25
+      },
+      "option_b": {
+        "pack_s": 72.39,
+        "patch_bytes": 338526404,
+        "patch_ratio": 0.198423,
+        "patch_sha256": "fbc1bed80f851f05d9333b69aab01fab0ad8ac482ef3a37b14a94d4161384bee",
+        "pieces_by_kind": {
+          "codec": 204,
+          "copy": 353,
+          "stored": 4
+        },
+        "pieces_by_root": {
+          "0": 158,
+          "1": 23,
+          "2": 343,
+          "3": 33,
+          "none": 4
+        },
+        "receiver_storage_bytes": 10300741326,
+        "unpack_s": 39.74
+      },
+      "published": 1795442592,
+      "repo": "joamCriff123/zils-lite-l1123q",
+      "revision": "ee390fb1ac176ed3f8594e1174d7d839dddc20ad",
+      "saving_b_vs_a": 0.392787,
+      "window_repos": [
+        "Caroline123123123/zils-lite-r2",
+        "VadymPikulyk/zils-lite-dh21m",
+        "VadymPikulyk/zils-lite-dh22d",
+        "TLyonns/zils-lite-a1",
+        "lh2labs/zl3a-d3-lite"
+      ]
+    },
+    {
+      "committed_body_hash": "7107e5d56344607856cbfe01dab179ebaee176e13e28821883f545c694cfb969",
+      "index": 16,
+      "model_bytes": 1706071365,
+      "option_a": {
+        "pack_s": 72.68,
+        "patch_bytes": 557680856,
+        "patch_ratio": 0.32688,
+        "patch_sha256": "2e2cc421bd1a6fc17e15ab51051333b45e09ca3bbad7c9e2d593d7d68fa0058e",
+        "receiver_storage_bytes": 1769980465,
+        "unpack_s": 28.54
+      },
+      "option_b": {
+        "pack_s": 32.58,
+        "patch_bytes": 125875661,
+        "patch_ratio": 0.073781,
+        "patch_sha256": "4abf74c27923317bd9681db6463cb228ffc31672f8187a4059de2cad9d9fb694",
+        "pieces_by_kind": {
+          "codec": 132,
+          "copy": 423,
+          "stored": 3
+        },
+        "pieces_by_root": {
+          "0": 158,
+          "1": 193,
+          "5": 204,
+          "none": 3
+        },
+        "receiver_storage_bytes": 10300740638,
+        "unpack_s": 17.43
+      },
+      "published": 1795467204,
+      "repo": "tyrant35/zils-lite-au13",
+      "revision": "5ea7f2bc5413530d283bb772e86764e189839985",
+      "saving_b_vs_a": 0.774287,
+      "window_repos": [
+        "VadymPikulyk/zils-lite-dh21m",
+        "VadymPikulyk/zils-lite-dh22d",
+        "TLyonns/zils-lite-a1",
+        "lh2labs/zl3a-d3-lite",
+        "joamCriff123/zils-lite-l1123q"
+      ]
+    },
+    {
+      "committed_body_hash": "21bb21692267376a472250ba29ae21424d42185e477ed836872b7acce72ec0a6",
+      "index": 17,
+      "model_bytes": 1706071366,
+      "option_a": {
+        "pack_s": 46.33,
+        "patch_bytes": 557929028,
+        "patch_ratio": 0.327026,
+        "patch_sha256": "0da3964e6a5b9ee852ec95c456fb924b05c56c612f0a623c44470c71f59a9aba",
+        "receiver_storage_bytes": 1769980465,
+        "unpack_s": 25.12
+      },
+      "option_b": {
+        "pack_s": 32.81,
+        "patch_bytes": 118375874,
+        "patch_ratio": 0.069385,
+        "patch_sha256": "b72297a95e90d2cc873b9a80d682e9f6fd01bfdca425df6434d19c3e5976d09b",
+        "pieces_by_kind": {
+          "codec": 132,
+          "copy": 423,
+          "stored": 3
+        },
+        "pieces_by_root": {
+          "0": 158,
+          "1": 193,
+          "4": 73,
+          "5": 131,
+          "none": 3
+        },
+        "receiver_storage_bytes": 10300725527,
+        "unpack_s": 20.41
+      },
+      "published": 1795472748,
+      "repo": "tyrant35/zils-lite-av13",
+      "revision": "4f0cc60ef8269b587dfdd8e8e94f09544024b99b",
+      "saving_b_vs_a": 0.78783,
+      "window_repos": [
+        "VadymPikulyk/zils-lite-dh22d",
+        "TLyonns/zils-lite-a1",
+        "lh2labs/zl3a-d3-lite",
+        "joamCriff123/zils-lite-l1123q",
+        "tyrant35/zils-lite-au13"
+      ]
+    },
+    {
+      "committed_body_hash": "94042e639d4f675d87f2ac3c9e2461e57ca89ba295e5127dfb4dc4b3c3ba7d33",
+      "index": 18,
+      "model_bytes": 1706071364,
+      "option_a": {
+        "pack_s": 84.38,
+        "patch_bytes": 557641822,
+        "patch_ratio": 0.326857,
+        "patch_sha256": "5e00f2ec4e99e0b15cd418c92e9b5a64e5d1b921d9ca20a30f324978facec944",
+        "receiver_storage_bytes": 1769980465,
+        "unpack_s": 26.78
+      },
+      "option_b": {
+        "pack_s": 41.68,
+        "patch_bytes": 103801342,
+        "patch_ratio": 0.060842,
+        "patch_sha256": "f504cd7a6b5476ce0a83d504557de3db0f75e33e7ac196054e51cffa0fae9a67",
+        "pieces_by_kind": {
+          "codec": 132,
+          "copy": 423,
+          "stored": 3
+        },
+        "pieces_by_root": {
+          "0": 158,
+          "1": 21,
+          "3": 244,
+          "4": 132,
+          "none": 3
+        },
+        "receiver_storage_bytes": 10300710120,
+        "unpack_s": 43.62
+      },
+      "published": 1795477404,
+      "repo": "tyrant35/zils-lite-g513",
+      "revision": "c73ad754e23eee7983de884ec66338d06bd5956e",
+      "saving_b_vs_a": 0.813857,
+      "window_repos": [
+        "TLyonns/zils-lite-a1",
+        "lh2labs/zl3a-d3-lite",
+        "joamCriff123/zils-lite-l1123q",
+        "tyrant35/zils-lite-au13",
+        "tyrant35/zils-lite-av13"
+      ]
+    },
+    {
+      "committed_body_hash": "a2318e8b8336ae60db2e53dc79c9776dff663481e361d7400df61e2d73e62343",
+      "index": 19,
+      "model_bytes": 1706071445,
+      "option_a": {
+        "pack_s": 68.16,
+        "patch_bytes": 557995343,
+        "patch_ratio": 0.327064,
+        "patch_sha256": "bca1ca05a3a5723eb6d061709d98192d318e76b7792518799710929a436cce1b",
+        "receiver_storage_bytes": 1769980465,
+        "unpack_s": 25.52
+      },
+      "option_b": {
+        "pack_s": 45.48,
+        "patch_bytes": 124403382,
+        "patch_ratio": 0.072918,
+        "patch_sha256": "f10d591277c23fe2742f8926cab13e23239267d12c3c6473ec12b1e4683129f0",
+        "pieces_by_kind": {
+          "codec": 132,
+          "copy": 423,
+          "stored": 3
+        },
+        "pieces_by_root": {
+          "0": 158,
+          "1": 20,
+          "2": 245,
+          "3": 18,
+          "4": 93,
+          "5": 21,
+          "none": 3
+        },
+        "receiver_storage_bytes": 10300309103,
+        "unpack_s": 26.25
+      },
+      "published": 1795484448,
+      "repo": "tyrant35/zils-lite-gzx13",
+      "revision": "8cd54a4074250d0d558f5f65e521361bfe292e66",
+      "saving_b_vs_a": 0.777053,
+      "window_repos": [
+        "lh2labs/zl3a-d3-lite",
+        "joamCriff123/zils-lite-l1123q",
+        "tyrant35/zils-lite-au13",
+        "tyrant35/zils-lite-av13",
+        "tyrant35/zils-lite-g513"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try it — Nomon</title>
+<meta name="description" content="Run the real Nomon weights unpack.wasm offline in your browser and flip one byte of a patch to watch SHA-256 reject it.">
+<style>/*css*/</style>
+</head>
+<body>
+<header>
+  <a href="index.html">Nomon</a>
+  <nav aria-label="Main">
+    <a href="docs/index.html">Docs</a>
+    <a href="judges.html">For judges</a>
+    <a href="open.html">What is not proven</a>
+  </nav>
+</header>
+
+<main>
+  <h1>Flip one byte. Watch it fail.</h1>
+  <p>This page runs the real AI weights start-line <code>unpack.wasm</code> directly in your browser using WebAssembly. No wallet, no server, no cookies, and no network requests are used.</p>
+
+  <p class="notice" role="note"><strong>Sandbox notice:</strong> The browser is <strong>not</strong> the validator's sandbox. Real scoring runs inside <code>nomon-runner</code> with a pinned fuel table and, on Linux, the <code>bubblewrap</code> OS jail.</p>
+
+  <section aria-labelledby="controls-heading">
+    <h2 id="controls-heading">Patch bytes</h2>
+    <p id="out-meta"></p>
+    <pre id="patch-hex" tabindex="0" role="group" aria-label="Hexadecimal bytes of the active patch"></pre>
+
+    <div class="controls">
+      <label for="byte-offset">Byte offset
+        <input id="byte-offset" type="number" min="0" value="324" step="1">
+      </label>
+      <button id="flip-btn" type="button">Flip byte</button>
+      <button id="reset-btn" type="button" class="secondary">Restore original patch</button>
+      <button id="unpack-btn" type="button" class="secondary">Unpack again</button>
+    </div>
+  </section>
+
+  <section class="result" aria-atomic="true">
+    <p id="verdict" class="verdict">Starting unpack.wasm...</p>
+    <dl>
+      <dt>Exit status</dt><dd id="out-rc">pending</dd>
+      <dt>Expected SHA-256</dt><dd id="out-expected">pending</dd>
+      <dt>Actual SHA-256</dt><dd id="out-actual">pending</dd>
+      <dt>Detail</dt><dd id="out-note">pending</dd>
+    </dl>
+  </section>
+</main>
+<script>/*data*/</script>
+<script>/*js*/</script>
+</body>
+</html>

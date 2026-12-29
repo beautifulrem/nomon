@@ -95,29 +95,28 @@ class Log:
     def take_remarks(self, chain: Chain, at: Block) -> list[dict]:
         """Enter the preferences that stand in a final block as remarks. Any other remark is passed over.
 
-        Who keeps the log does this for every block, one after the other, and then takes what was handed in with the
-        same block. The log is in the order of its blocks, so a remark that is read too late has no place any more.
+        Who keeps the log does this for every block, one after the other. The log is in the order of its blocks, so a
+        remark that is read too late has no place any more.
         """
+        said = [(sender, text) for sender, text in chain.remarks(at) if text.startswith("nomon preference ")]
+        # One question for the whole block. With one for each remark, a few thousand of them would stop every reader.
+        hotkeys = _bare_hotkeys(chain, at, sorted({sender for sender, _ in said})) if said else {}
         entered = []
-        for sender, text in chain.remarks(at):
+        for sender, text in said:
             try:
-                entered.append(self._take(chain, at, sender, text, None))
+                entered.append(self._enter(at, sender, text, None, hotkeys))
             except Refused as error:
-                if error.code in ("I_CHAIN", "P_LOG"):  # nothing that the sender did
+                if error.code == "P_LOG":  # nothing that the sender did
                     raise
         return entered
 
-    def take(self, chain: Chain, at: Block, signed: dict) -> dict:
-        """Enter the signed file that a staker handed in."""
-        try:
-            check(FILES["signed"], signed)
-        except ValueError as error:
-            raise Refused("P_FORMAT", str(error)) from error
-        return self._take(chain, at, signed["coldkey"], signed["text"], signed["signature"])
-
-    def _take(self, chain: Chain, at: Block, coldkey: str, text: str, signature: str | None) -> dict:
+    def take(self, chain: Chain, at: Block, coldkey: str, text: str, signature: str | None) -> dict:
         self.check(at.number, coldkey, text, signature)
-        _refuse_hotkey(chain, at, coldkey)
+        return self._enter(at, coldkey, text, signature, _bare_hotkeys(chain, at, [coldkey]))
+
+    def _enter(self, at: Block, coldkey: str, text: str, signature: str | None, hotkeys: dict[str, str]) -> dict:
+        if coldkey in hotkeys:
+            raise Refused("P_HOTKEY", f"{coldkey} belongs to {hotkeys[coldkey]}")
         return self.add(at.number, coldkey, text, signature)
 
     def standing(self, season: int) -> dict[str, dict]:
@@ -158,7 +157,7 @@ def _audit_block(replay: Log, chain: Chain, number: int, here: list[dict]) -> No
     for entry in here:
         if entry["origin"] == "log":
             try:
-                replay._take(chain, at, entry["coldkey"], entry["text"], entry["signature"])
+                replay.take(chain, at, entry["coldkey"], entry["text"], entry["signature"])
             except Refused as error:
                 if error.code in ("I_CHAIN", "P_HOTKEY"):
                     raise
@@ -172,13 +171,13 @@ def _reenter(replay: Log, entry: dict) -> None:
         raise Refused("P_LOG", f"entry {entry['sequence']} does not fit after audited blocks: {error}") from error
 
 
-def _refuse_hotkey(chain: Chain, at: Block, account: str) -> None:
-    """Tell a staker who signed with the hotkey that this moves nothing. An account with stake of its own is a coldkey,
-    whatever else it is: for the fee of one transaction anybody can make the address of a stranger their hotkey, and
-    must not silence it that way."""
-    owner = chain.owners(at, [account]).get(account, account)
-    if owner != account and chain.amounts(at, [account]).get(account, 0) <= 0:
-        raise Refused("P_HOTKEY", f"{account} belongs to {owner}")
+def _bare_hotkeys(chain: Chain, at: Block, accounts: list[str]) -> dict[str, str]:
+    """{account: its owner} of the hotkeys without stake of their own. A staker who sent with the hotkey is told that
+    this moves nothing. An account with stake is a coldkey, whatever else it is: for the fee of one transaction anybody
+    can make the address of a stranger their hotkey, and must not silence it that way."""
+    owned = {account: owner for account, owner in chain.owners(at, accounts).items() if owner != account}
+    held = chain.amounts(at, sorted(owned)) if owned else {}
+    return {account: owner for account, owner in owned.items() if held.get(account, 0) <= 0}
 
 
 def _keypair(account: str) -> Keypair | None:
@@ -220,18 +219,35 @@ def mining(bundles: list[dict], owners: dict[str, str]) -> dict[str, set[str]]:
     return found
 
 
+def owners(network: dict) -> set[str]:
+    """The coldkeys whose stake and wishes move nothing."""
+    return {network["owner"], *(row["address"] for row in network["coldkeys"] if row["role"] == "owner")}
+
+
+def owners_then(network: dict, table: dict) -> set[str]:
+    """Those that a signed stake table left out. A coldkey of ours that joined networks.toml later changes no season
+    before it, if it stands in no row of the table. Otherwise those of today, which the table does not fit."""
+    then, now = set(table["excluded"]), owners(network)
+    return now if then - now or (now - then) & {row["coldkey"] for row in table["rows"]} else then
+
+
 def season_file(
-    log: Log, season: int, snapshots: list[dict], miners: dict[str, set[str]], claims: dict[str, int]
+    log: Log,
+    season: int,
+    snapshots: list[dict],
+    miners: dict[str, set[str]],
+    claims: dict[str, int],
+    ours: set[str] | None = None,
 ) -> dict:
     """The content of stakes.json.
 
     `snapshots` are the three of `snapshot_blocks`, in this order, `miners` is what `mining` found, and `claims` are
-    those of the season before; empty for the first season.
+    those of the season before; empty for the first season. `ours` are the owners of a season that is over.
     """
     network, blocks = log.network, [stored["block"] for stored in snapshots]
     if [number for number, _ in blocks] != snapshot_blocks(season, network["first_cutoff"], log.p):
         raise ValueError(f"these are not the snapshots of season {season}")
-    ours = {network["owner"], *(row["address"] for row in network["coldkeys"] if row["role"] == "owner")}
+    ours = owners(network) if ours is None else ours
     entries = {who: entry for who, entry in log.standing(season).items() if who not in ours}
     wishes = {who: read_preference(entry["text"])["domains"] for who, entry in entries.items()}
     # Who has nothing in one of the snapshots has nothing at all, so the first one names everybody with stake.

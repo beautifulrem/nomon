@@ -1,0 +1,22 @@
+[Unit]
+Description=Nomon runner jail (%i)
+Documentation=file:docs/engine.md
+
+[Service]
+Type=oneshot
+OOMPolicy=continue
+MemoryAccounting=yes
+MemoryMax=1408M
+MemorySwapMax=0
+TasksAccounting=yes
+TasksMax=10
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateNetwork=yes
+PrivateTmp=no
+ProtectSystem=strict
+ProtectHome=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native

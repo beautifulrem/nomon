@@ -1,0 +1,1862 @@
+{
+ "plots": {
+  "power": {
+   "android": [
+    [
+     0,
+     0.0
+    ],
+    [
+     2.0,
+     20.3
+    ],
+    [
+     3.0,
+     95.39999999999999
+    ],
+    [
+     5.0,
+     100.0
+    ],
+    [
+     10.0,
+     100.0
+    ]
+   ],
+   "native": [
+    [
+     0,
+     0.0
+    ],
+    [
+     2.0,
+     4.8
+    ],
+    [
+     3.0,
+     41.699999999999996
+    ],
+    [
+     5.0,
+     99.4
+    ],
+    [
+     10.0,
+     100.0
+    ]
+   ],
+   "weights": [
+    [
+     0,
+     0.0
+    ],
+    [
+     2.0,
+     23.95
+    ],
+    [
+     3.0,
+     98.65
+    ],
+    [
+     5.0,
+     100.0
+    ],
+    [
+     10.0,
+     100.0
+    ]
+   ]
+  },
+  "year": [
+   [
+    "5%",
+    95.24335493390228
+   ],
+   [
+    "10%",
+    91.52573957704202
+   ],
+   [
+    "20%",
+    81.05814701209701
+   ],
+   [
+    "50%",
+    45.48537239358015
+   ]
+  ]
+ },
+ "tables": {
+  "artifacts": [
+   [
+    "Constants, limits",
+    "python paper/build.py",
+    "rules.toml",
+    "dd7f985d303976c3"
+   ],
+   [
+    "Compression, noise",
+    "python research/paper_numbers.py E1",
+    "research/domain-study/results/sizes.jsonl",
+    "f4b32507e0f26ec1"
+   ],
+   [
+    "Compression, noise",
+    "python research/paper_numbers.py E1",
+    "research/wasm-cost/native/server.jsonl",
+    "9c5a39733fb78d98"
+   ],
+   [
+    "Compression, noise",
+    "python research/paper_numbers.py E1",
+    "research/wasm-cost/weights/weights.json",
+    "a006bbb7d797821c"
+   ],
+   [
+    "Compression, noise",
+    "python research/paper_numbers.py E1",
+    "research/paper-tables/noise.jsonl",
+    "dc35bd9d73c14623"
+   ],
+   [
+    "False records, power",
+    "python research/paper_numbers.py E2",
+    "research/record-rule/power.json",
+    "ca12cdd21ff9b868"
+   ],
+   [
+    "Smallest gain",
+    "python research/record-rule/first_test.py",
+    "research/record-rule/first_test.json",
+    "781e0ede1a1f9966"
+   ],
+   [
+    "Follower",
+    "python research/paper_numbers.py E2",
+    "research/reward-rules/x2.json",
+    "946a70e019a896bb"
+   ],
+   [
+    "Slices, waiting, year",
+    "python research/paper_numbers.py E2",
+    "research/reward-rules/x4.json",
+    "202442874bcdb64c"
+   ],
+   [
+    "Slices, dry domain",
+    "python research/record-rule/attacks.py",
+    "research/record-rule/tables.md",
+    "6fe1a0c200ccd766"
+   ],
+   [
+    "Cycles, falling gains",
+    "python research/paper_numbers.py E2",
+    "research/record-rule/anchor.json",
+    "fc4421f3741b25d8"
+   ],
+   [
+    "Cycles, falling gains",
+    "python research/paper_numbers.py E2",
+    "research/record-rule/anchor_gate.json",
+    "005b26af60440813"
+   ],
+   [
+    "Steering",
+    "python research/paper_numbers.py E4",
+    "research/steering/stake.json",
+    "4763f4a3355c728b"
+   ],
+   [
+    "Determinism",
+    "python research/paper_numbers.py E7",
+    "research/jail/results/x86_64-unknown-linux-gnu.json",
+    "b0ac5f1e34cc9405"
+   ],
+   [
+    "Determinism",
+    "python research/paper_numbers.py E7",
+    "vectors/step.jsonl",
+    "be0f4bdb6f8615ec"
+   ],
+   [
+    "Cost of a round",
+    "python deploy/costs.py",
+    "research/wasm-cost/native/server.jsonl",
+    "9c5a39733fb78d98"
+   ],
+   [
+    "Epochs",
+    "python research/paper_numbers.py X14",
+    "research/money/epochs-611.json",
+    "b36c257137b46526"
+   ],
+   [
+    "Weights bars",
+    "python research/paper_numbers.py bars",
+    "research/domain-study/bars.json",
+    "c9fdcdbdfe668a64"
+   ],
+   [
+    "Invented projects",
+    "python research/invented-projects/x13.py",
+    "research/invented-projects/x13.json",
+    "e546ee111252a43c"
+   ],
+   [
+    "Supply of AI weights",
+    "pytest tests/test_weights_supply.py",
+    "research/weights-supply/supply.json",
+    "de0667c513a492df"
+   ],
+   [
+    "Trial round",
+    "pytest tests/test_thin.py",
+    "research/thin-line/round-1/run.json",
+    "8067d6bc1e198187"
+   ],
+   [
+    "Small pools",
+    "python research/money/ranks.py",
+    "research/money/ranks.json",
+    "0bd28055856a1cb7"
+   ],
+   [
+    "State on chain",
+    "python deploy/state.py testnet",
+    "state.toml",
+    "3b6e6aefc7de26cc"
+   ]
+  ],
+  "award": [
+   [
+    "Idea: commit code first, test it on later updates, byte-exact, smallest wins",
+    "yes",
+    "unchanged"
+   ],
+   [
+    "Stake steering",
+    "the formula, the 70/30 split and the limits of 20 and 5 points for a claim",
+    "rewritten; support now counts as a share of the subnet's stake, with the half-way point compared with holders on 139 subnets"
+   ],
+   [
+    "Domains and base weights",
+    "four domains, weights assumed",
+    "three domains, derived from 173 measured pairs from 13 kinds of data"
+   ],
+   [
+    "Record rule",
+    "a fixed threshold in two batches",
+    "replaced by a betting test with a bounded rate of false records"
+   ],
+   [
+    "Rewards",
+    "another formula",
+    "replaced by a credit that halves every 30 days"
+   ],
+   [
+    "Tasks and file formats",
+    "a manifest for miners; a block hash was read, but the tasks were always the same demo files",
+    "tasks are drawn by a block hash; every exchanged file is fixed to the byte, with test vectors"
+   ],
+   [
+    "Chain",
+    "60 transactions on a local chain; the public testnet was only read",
+    "a subnet of its own; the evaluation says where it lives and what it holds"
+   ],
+   [
+    "Engine for daily rounds",
+    "none; an interactive web demo",
+    "not finished yet"
+   ],
+   [
+    "Codecs: three delta engines for executables, and ordered differences for AI weights, a published method (ULPack)",
+    "yes, older than the prototype or shown in it",
+    "not claimed as new; they are the unpaid start line"
+   ]
+  ],
+  "award.head": [
+   "Part",
+   "In the awarded prototype",
+   "New since 2026-12-23"
+  ],
+  "constants": [
+   [
+    "max_entries",
+    "128",
+    "128",
+    "proposed"
+   ],
+   [
+    "season_error_ppm",
+    "50000",
+    "50000",
+    "proposed"
+   ],
+   [
+    "margin_ppm",
+    "10000",
+    "10000",
+    "simulated"
+   ],
+   [
+    "ladder_step_ppm",
+    "5000",
+    "5000",
+    "proposed"
+   ],
+   [
+    "cap_ppm",
+    "250000",
+    "250000",
+    "simulated"
+   ],
+   [
+    "start_cap_ppm",
+    "1500000",
+    "1500000",
+    "simulated"
+   ],
+   [
+    "bets",
+    "[1, 2]",
+    "[1, 2]",
+    "simulated"
+   ],
+   [
+    "tasks_per_round",
+    "24",
+    "24",
+    "simulated"
+   ],
+   [
+    "full_gain_ppm",
+    "100000",
+    "100000",
+    "proposed"
+   ],
+   [
+    "standing_ppm",
+    "20000",
+    "20000",
+    "simulated"
+   ],
+   [
+    "dry_rounds",
+    "60",
+    "60",
+    "simulated"
+   ],
+   [
+    "dry_share_ppm",
+    "500000",
+    "500000",
+    "simulated"
+   ],
+   [
+    "decay_ppb",
+    "977159968",
+    "977159968",
+    "proposed"
+   ],
+   [
+    "max_unpacker_bytes",
+    "4194304",
+    "4194304",
+    "measured"
+   ],
+   [
+    "unpacker_share_ppm",
+    "10000",
+    "10000",
+    "proposed"
+   ],
+   [
+    "steer_pool_ppm",
+    "300000",
+    "300000",
+    "proposed"
+   ],
+   [
+    "domain_cap_ppm",
+    "200000",
+    "200000",
+    "proposed"
+   ],
+   [
+    "season_step_ppm",
+    "50000",
+    "50000",
+    "proposed"
+   ],
+   [
+    "half_support_ppm",
+    "100000",
+    "100000",
+    "measured"
+   ],
+   [
+    "round_blocks",
+    "7200",
+    "7200",
+    "proposed"
+   ],
+   [
+    "open_blocks",
+    "1800",
+    "1800",
+    "proposed"
+   ],
+   [
+    "list_block",
+    "6900",
+    "6900",
+    "proposed"
+   ],
+   [
+    "list_deadline_block",
+    "7100",
+    "7100",
+    "proposed"
+   ],
+   [
+    "start_block",
+    "7500",
+    "7500",
+    "proposed"
+   ],
+   [
+    "plan_block",
+    "10800",
+    "10800",
+    "proposed"
+   ],
+   [
+    "publish_block",
+    "13500",
+    "13500",
+    "proposed"
+   ],
+   [
+    "season_rounds",
+    "30",
+    "3",
+    "proposed"
+   ],
+   [
+    "reveal_reserve_blocks",
+    "600",
+    "600",
+    "proposed"
+   ],
+   [
+    "time_lock",
+    "1",
+    "1",
+    "proposed"
+   ],
+   [
+    "sealed_rounds",
+    "3",
+    "3",
+    "simulated"
+   ],
+   [
+    "term_rounds",
+    "20",
+    "20",
+    "proposed"
+   ],
+   [
+    "growth_rounds",
+    "20",
+    "20",
+    "simulated"
+   ],
+   [
+    "wait_rounds",
+    "3",
+    "3",
+    "simulated"
+   ],
+   [
+    "max_run_bytes",
+    "18874368000",
+    "18874368000",
+    "measured"
+   ],
+   [
+    "screen_tasks",
+    "6",
+    "6",
+    "proposed"
+   ],
+   [
+    "screen_wealth_ppm",
+    "500000",
+    "500000",
+    "proposed"
+   ],
+   [
+    "project_min_days",
+    "90",
+    "90",
+    "proposed"
+   ],
+   [
+    "young_project_days",
+    "365",
+    "365",
+    "proposed"
+   ],
+   [
+    "young_projects_max",
+    "2",
+    "2",
+    "proposed"
+   ],
+   [
+    "source_max",
+    "12",
+    "12",
+    "proposed"
+   ],
+   [
+    "source_max_from",
+    "3",
+    "3",
+    "proposed"
+   ],
+   [
+    "sample_bytes",
+    "8388608",
+    "8388608",
+    "measured"
+   ],
+   [
+    "max_task_bytes",
+    "1073741824",
+    "1073741824",
+    "proposed"
+   ],
+   [
+    "large_task_bytes",
+    "268435456",
+    "268435456",
+    "proposed"
+   ],
+   [
+    "max_package_overhead_bytes",
+    "134217728",
+    "134217728",
+    "proposed"
+   ],
+   [
+    "max_window_log",
+    "27",
+    "27",
+    "proposed"
+   ],
+   [
+    "max_tar_extension_bytes",
+    "1048576",
+    "1048576",
+    "proposed"
+   ],
+   [
+    "guest_memory_bytes",
+    "1073741824",
+    "1073741824",
+    "measured"
+   ],
+   [
+    "fuel_pack_fixed",
+    "792000000000",
+    "792000000000",
+    "measured"
+   ],
+   [
+    "fuel_pack_per_mib",
+    "1820000000",
+    "1820000000",
+    "measured"
+   ],
+   [
+    "fuel_unpack_fixed",
+    "19200000000",
+    "19200000000",
+    "measured"
+   ],
+   [
+    "fuel_unpack_per_mib",
+    "370000000",
+    "370000000",
+    "measured"
+   ],
+   [
+    "min_fuel_per_second",
+    "2200000000",
+    "2200000000",
+    "measured"
+   ],
+   [
+    "max_packer_bytes",
+    "16777216",
+    "16777216",
+    "measured"
+   ],
+   [
+    "max_functions",
+    "20000",
+    "20000",
+    "measured"
+   ],
+   [
+    "max_locals",
+    "1000",
+    "1000",
+    "measured"
+   ],
+   [
+    "max_table_entries",
+    "10000",
+    "10000",
+    "measured"
+   ],
+   [
+    "max_items",
+    "1000",
+    "1000",
+    "measured"
+   ],
+   [
+    "max_function_weight",
+    "400000",
+    "400000",
+    "measured"
+   ],
+   [
+    "max_module_weight",
+    "10000000",
+    "10000000",
+    "measured"
+   ],
+   [
+    "weight_beside",
+    "32",
+    "32",
+    "measured"
+   ],
+   [
+    "weight_entry",
+    "8",
+    "8",
+    "measured"
+   ],
+   [
+    "weight_library",
+    "4",
+    "4",
+    "measured"
+   ],
+   [
+    "weight_dear",
+    "24",
+    "24",
+    "measured"
+   ],
+   [
+    "max_stack_bytes",
+    "1048576",
+    "1048576",
+    "proposed"
+   ],
+   [
+    "max_compile_seconds",
+    "240",
+    "240",
+    "measured"
+   ],
+   [
+    "max_manifest_bytes",
+    "65536",
+    "65536",
+    "proposed"
+   ],
+   [
+    "max_redirects",
+    "3",
+    "3",
+    "proposed"
+   ],
+   [
+    "max_first_byte_seconds",
+    "60",
+    "60",
+    "proposed"
+   ],
+   [
+    "max_bundle_seconds",
+    "600",
+    "600",
+    "proposed"
+   ],
+   [
+    "max_preference_bytes",
+    "4096",
+    "4096",
+    "proposed"
+   ],
+   [
+    "max_round_file_bytes",
+    "16777216",
+    "16777216",
+    "proposed"
+   ],
+   [
+    "max_record_item_seconds",
+    "172800",
+    "172800",
+    "proposed"
+   ],
+   [
+    "max_record_failures",
+    "10",
+    "10",
+    "proposed"
+   ],
+   [
+    "max_record_wait_seconds",
+    "86400",
+    "86400",
+    "proposed"
+   ],
+   [
+    "max_record_bytes",
+    "20000000000",
+    "20000000000",
+    "proposed"
+   ],
+   [
+    "record_warn_ppm",
+    "800000",
+    "800000",
+    "proposed"
+   ],
+   [
+    "record_stop_ppm",
+    "900000",
+    "900000",
+    "proposed"
+   ],
+   [
+    "record_quiet_warn_seconds",
+    "21600",
+    "21600",
+    "proposed"
+   ],
+   [
+    "record_quiet_alarm_seconds",
+    "86400",
+    "86400",
+    "proposed"
+   ]
+  ],
+  "cost": [
+   [
+    "x86 native",
+    "pack",
+    "62",
+    "6,800",
+    "1,191",
+    "473"
+   ],
+   [
+    "x86 native",
+    "unpack",
+    "62",
+    "6,800",
+    "127",
+    "355"
+   ],
+   [
+    "x86 android",
+    "pack",
+    "16",
+    "517",
+    "275",
+    "403"
+   ],
+   [
+    "x86 android",
+    "unpack",
+    "16",
+    "517",
+    "12",
+    "66"
+   ],
+   [
+    "weights",
+    "pack",
+    "48",
+    "768",
+    "47",
+    "42"
+   ],
+   [
+    "weights",
+    "unpack",
+    "48",
+    "768",
+    "20",
+    "23"
+   ]
+  ],
+  "criteria": [
+   [
+    "1",
+    "Every constant appears in Appendix A and matches the tagged code; a script checks it.",
+    "met",
+    "tests/test_whitepaper.py compares the table with rules.toml. The tag comes with version 1.0."
+   ],
+   [
+    "2",
+    "Every number in the abstract and evaluation links to an experiment, a commit and an artifact hash.",
+    "open: team, 2027-01-17",
+    "Appendix D names experiment and hash. The commit is missing until a tag exists."
+   ],
+   [
+    "3",
+    "No planned feature is described in the present tense.",
+    "met",
+    "Read by the author, not tested. Each section on a planned part opens with its state."
+   ],
+   [
+    "4",
+    "The false-record rate is given with a 95% interval at 1, 10, 100 and 128 entries for each live domain, from noise measured on testnet.",
+    "waits: 30 rounds of each domain; Android later than the others, 2027-02-03",
+    "Given for noise from the study only."
+   ],
+   [
+    "5",
+    "Detection probability and time are given for gains of 2%, 3%, 5% and 10%, including the gains we would miss.",
+    "met",
+    "Section 6.5, from simulation on the noise of the study."
+   ],
+   [
+    "6",
+    "Every record holder is rescored on fresh tasks, and the number that failed is stated.",
+    "waits: the first record, 2027-01-11",
+    "There is no record holder."
+   ],
+   [
+    "7",
+    "At least 14 consecutive testnet days, at least two domains, missed rounds listed.",
+    "waits: 14 days after the first daily round, 2027-01-20",
+    "Only a trial round with one task has run."
+   ],
+   [
+    "8",
+    "At least two steering changes with block numbers.",
+    "waits: two seasons on testnet, 2027-01-11",
+    "No preference has been counted."
+   ],
+   [
+    "9",
+    "One command per table. At least one outsider recomputes three rounds with identical results.",
+    "waits: a person outside the team, 2027-01-13",
+    "Appendix D has the commands. Nobody outside has recomputed a round, as no full one is public."
+   ],
+   [
+    "10",
+    "No mismatch over at least 1,000 decodes on 3 machines and 2 CPU architectures.",
+    "open: team, 2027-01-17",
+    "No mismatch so far, but fewer decodes on each target than the bar (Section 12.3)."
+   ],
+   [
+    "11",
+    "Baselines cmx, wdelta, presage and Zucchini run on our tasks where they apply; any omission is explained.",
+    "open: team, 2027-01-17",
+    "They have not run on the whole set. The paper says so and what it means."
+   ],
+   [
+    "12",
+    "Someone who did not write the sandbox attacks it; all results are published.",
+    "waits: a person outside the team, no day known",
+    "Nobody has been found yet, so there is no day."
+   ],
+   [
+    "13",
+    "Someone other than the author checks P1 to P6.",
+    "waits: a person outside the team, no day known",
+    "tests/test_proofs.py checks what the arguments use. No other person has read them."
+   ],
+   [
+    "14",
+    "Limitations take at least one page.",
+    "met",
+    "Section 13; the test counts its words."
+   ],
+   [
+    "15",
+    "No \"results to follow\".",
+    "met",
+    "tests/test_whitepaper.py searches the PDF."
+   ]
+  ],
+  "false": [
+   [
+    "Native software",
+    "0%",
+    "0 (0.15%)",
+    "0 (0.15%)",
+    "0 (0.15%)",
+    "0 (0.15%)"
+   ],
+   [
+    "Native software",
+    "3%",
+    "0 (0.15%)",
+    "0 (0.15%)",
+    "1 (0.24%)",
+    "1 (0.24%)"
+   ],
+   [
+    "Native software",
+    "30%",
+    "142 (8.12%)",
+    "895 (46.61%)",
+    "1,995 (99.9%)",
+    "1,999 (100%)"
+   ],
+   [
+    "Android apps",
+    "0%",
+    "0 (0.15%)",
+    "0 (0.15%)",
+    "0 (0.15%)",
+    "0 (0.15%)"
+   ],
+   [
+    "Android apps",
+    "3%",
+    "0 (0.15%)",
+    "0 (0.15%)",
+    "0 (0.15%)",
+    "0 (0.15%)"
+   ],
+   [
+    "Android apps",
+    "30%",
+    "22 (1.57%)",
+    "199 (11.12%)",
+    "1,346 (69.03%)",
+    "1,516 (77.37%)"
+   ],
+   [
+    "AI weights",
+    "0%",
+    "0 (0.15%)",
+    "0 (0.15%)",
+    "0 (0.15%)",
+    "0 (0.15%)"
+   ],
+   [
+    "AI weights",
+    "3%",
+    "0 (0.15%)",
+    "0 (0.15%)",
+    "0 (0.15%)",
+    "0 (0.15%)"
+   ],
+   [
+    "AI weights",
+    "30%",
+    "12 (0.97%)",
+    "93 (5.5%)",
+    "740 (38.81%)",
+    "894 (46.56%)"
+   ]
+  ],
+  "follower": [
+   [
+    "Native software",
+    "1%",
+    "0%",
+    "not run",
+    "0.8%",
+    "not run",
+    "not run"
+   ],
+   [
+    "Native software",
+    "1%",
+    "3%",
+    "66.8%",
+    "3.4%",
+    "0%",
+    "0%"
+   ],
+   [
+    "Native software",
+    "1%",
+    "30%",
+    "not run",
+    "13.9%",
+    "not run",
+    "not run"
+   ],
+   [
+    "Native software",
+    "2%",
+    "0%",
+    "not run",
+    "33.8%",
+    "not run",
+    "not run"
+   ],
+   [
+    "Native software",
+    "2%",
+    "3%",
+    "86.4%",
+    "36.1%",
+    "19.4%",
+    "9.8%"
+   ],
+   [
+    "Native software",
+    "2%",
+    "30%",
+    "not run",
+    "37.7%",
+    "not run",
+    "not run"
+   ],
+   [
+    "Android apps",
+    "1%",
+    "0%",
+    "not run",
+    "0%",
+    "not run",
+    "not run"
+   ],
+   [
+    "Android apps",
+    "1%",
+    "3%",
+    "19.8%",
+    "0%",
+    "0%",
+    "0%"
+   ],
+   [
+    "Android apps",
+    "1%",
+    "30%",
+    "not run",
+    "0.7%",
+    "not run",
+    "not run"
+   ],
+   [
+    "Android apps",
+    "2%",
+    "0%",
+    "not run",
+    "27.7%",
+    "not run",
+    "not run"
+   ],
+   [
+    "Android apps",
+    "2%",
+    "3%",
+    "63.9%",
+    "27.6%",
+    "17.1%",
+    "9%"
+   ],
+   [
+    "Android apps",
+    "2%",
+    "30%",
+    "not run",
+    "27.1%",
+    "not run",
+    "not run"
+   ],
+   [
+    "AI weights",
+    "1%",
+    "0%",
+    "not run",
+    "0%",
+    "not run",
+    "not run"
+   ],
+   [
+    "AI weights",
+    "1%",
+    "3%",
+    "9.8%",
+    "0%",
+    "0%",
+    "0%"
+   ],
+   [
+    "AI weights",
+    "1%",
+    "30%",
+    "not run",
+    "0.2%",
+    "not run",
+    "not run"
+   ],
+   [
+    "AI weights",
+    "2%",
+    "0%",
+    "not run",
+    "27.4%",
+    "not run",
+    "not run"
+   ],
+   [
+    "AI weights",
+    "2%",
+    "3%",
+    "57.9%",
+    "27.1%",
+    "16.9%",
+    "8.9%"
+   ],
+   [
+    "AI weights",
+    "2%",
+    "30%",
+    "not run",
+    "26.4%",
+    "not run",
+    "not run"
+   ]
+  ],
+  "follower.head": [
+   "3%",
+   "5%",
+   "8%",
+   "15%"
+  ],
+  "invented": [
+   [
+    "pypi",
+    "90",
+    "0",
+    "0",
+    "0"
+   ],
+   [
+    "pypi",
+    "365",
+    "0",
+    "0",
+    "74"
+   ],
+   [
+    "debian",
+    "90",
+    "0",
+    "0",
+    "0"
+   ],
+   [
+    "debian",
+    "365",
+    "0",
+    "0",
+    "24"
+   ],
+   [
+    "huggingface",
+    "90",
+    "0",
+    "0",
+    "0"
+   ],
+   [
+    "huggingface",
+    "365",
+    "0",
+    "999",
+    "1,000"
+   ]
+  ],
+  "power": [
+   [
+    "Native software",
+    "4.8%, 14",
+    "41.7%, 14",
+    "99.4%, 8",
+    "100%, 4"
+   ],
+   [
+    "Android apps",
+    "20.3%, 16",
+    "95.4%, 12",
+    "100%, 6",
+    "100%, 4"
+   ],
+   [
+    "AI weights",
+    "23.9%, 17",
+    "98.7%, 12",
+    "100%, 6",
+    "100%, 4"
+   ]
+  ],
+  "progress": [
+   [
+    "A new program takes the record only after a betting test. The test limits how often chance alone wins.",
+    "proven",
+    "The tests use made-up series of savings. How often a false record happens on real rounds is not measured.",
+    "record-rule"
+   ],
+   [
+    "Only a proven gain earns credit, and the credit halves every 30 rounds. What nobody has earned stays vacant.",
+    "proven",
+    "The gain in this command is made up. It shows the rule, not that anything was paid.",
+    "rewards"
+   ],
+   [
+    "A program stays sealed for its first three rounds, and the earlier commitment goes first.",
+    "proven",
+    "These tests show the rules for a seal, not a seal on chain. The time lock itself was measured apart, in `research/time-lock/`.",
+    "seal"
+   ],
+   [
+    "Stakers move at most 30% of the budget between domains. The claim of one domain is at most 20 points and moves by at most 5 in a season. Its whole share can move by up to 7. Splitting a wallet changes nothing.",
+    "proven",
+    "The split between the two mechanisms is on chain, as state.toml shows. No staker has stated a preference, so nothing has been steered. A draft rule change limits the whole share to 5 points too, and it is not in force.",
+    "steering"
+   ],
+   [
+    "One command prints the saved results of the simulations behind the record rule and the seal, and the programs that made them are public.",
+    "proven",
+    "The command runs no simulation. `research/record-rule/power.py` and `research/reward-rules/x1.py` to `x4.py` do that, and write the saved files again. The noise comes from the study. The seal does not prevent every follower from passing first.",
+    "simulations"
+   ],
+   [
+    "What nobody has earned is burned, and we do not get it either. Only the holder keeps a small standing part: 2% of the full level, on top of its credit.",
+    "proven",
+    "The 2% and the 10% full level come from simulation (X4); the rule is shown in tests only. When the credits of a domain fill its pool, all are paid less, the standing part too.",
+    "burn"
+   ],
+   [
+    "Cheaters enter every season and earn nothing: a copy, a flipped bit, too much output, a claim that opens too early.",
+    "not proven, 2027-01-10",
+    "",
+    "cheaters"
+   ],
+   [
+    "Each attack that we list has a program and a result, and a table shows who would be paid with each defence switched off.",
+    "not proven, 2027-01-12",
+    "",
+    "attacks"
+   ],
+   [
+    "One record was proven, paid and recomputed.",
+    "not proven, 2027-01-11",
+    "",
+    "record"
+   ],
+   [
+    "The rate of false records is measured on 30 real rounds for each domain.",
+    "not proven, 2027-02-03",
+    "",
+    "false-records"
+   ],
+   [
+    "Stake has moved the mix of tasks twice, traced from the stake to the weights on chain.",
+    "not proven, 2027-01-11",
+    "",
+    "steered"
+   ],
+   [
+    "What this page says about the subnet on chain was read from the chain, and one command reads it again: registration, emission, permits, split and weights.",
+    "proven",
+    "It shows what is on chain and nothing about work done: a permit and a split come before any work. Rounds and records are not read from the chain: the command counts the round files in this repository and says so in those two lines.",
+    "state"
+   ],
+   [
+    "The rules exist as code with tests. They use integers and exact fractions only, and they answer fixed inputs as the published vectors say.",
+    "proven",
+    "The validator calls the rules directly. Our team also built a separate Go checker from a specification and vectors. We have no independent result from outside the team.",
+    "rules"
+   ],
+   [
+    "Every constant of the rules stands in rules.toml, with its unit, its status and where it comes from.",
+    "proven",
+    "Checks the source tree and rules.toml; several values remain proposed or simulated until testnet runs.",
+    "constants"
+   ],
+   [
+    "Every file that miners, stakers, validators and checkers exchange is fixed to the byte.",
+    "proven",
+    "The tests write and read these files themselves. They do not show that a validator has read a bundle that a miner sent.",
+    "formats"
+   ],
+   [
+    "A file of a miner is fetched only over HTTPS and from no private address, within limits for size and time, and it appears on the disk only when its hash is right.",
+    "proven",
+    "No test leaves this machine: every connection ends at a server of the test, which sends what the test tells it. The tests do not show a download from the host of a stranger.",
+    "fetch"
+   ],
+   [
+    "The settings that only the owner of the subnet can change stand in one file, and one command compares them with the chain and names each difference.",
+    "proven",
+    "The tests show which differences the command finds and which transactions would remove them. They do not read the chain. The command itself does and prints both sides, but it has no answer of its own for an endpoint that is down, so it is not among the proofs.",
+    "settings"
+   ],
+   [
+    "One command runs every check: tests, types, lint, secrets, links, known holes and licences of dependencies.",
+    "proven",
+    "The file shows which checks exist. Only a run shows that they pass.",
+    "checks"
+   ],
+   [
+    "A check that could not be made says \"not checked\" and ends with an exit code of its own. It never counts as passed.",
+    "proven",
+    "These two tests take the network away by pretending. That deploy/check.sh passes the 75 on is tested in deploy/test_check.py, which needs mise and some minutes.",
+    "not-checked"
+   ],
+   [
+    "CI runs the check command on Linux for x86-64 and arm64 and on macOS, and compares the vectors of all three.",
+    "proven",
+    "The page lists each run and whether it passed. A run makes the checks that the public files hold. Whether the proofs of these claims and the opening of the addresses are among them is a claim of its own in this table.",
+    "ci"
+   ],
+   [
+    "CI in public runs the proof of every claim on this page and opens every address.",
+    "proven",
+    "The page shows the run of 2026-12-26 on Linux for x86-64 and arm64 and on macOS; later runs stand under ci.yml. A claim that was added after a run was not in it.",
+    "ci-proofs"
+   ],
+   [
+    "A real update goes from download through sandboxed execution, exact restoration and scoring to a receipt that predicts both weight vectors on chain.",
+    "not proven, 2027-01-02",
+    "",
+    "engine"
+   ],
+   [
+    "In one replay on Linux each miner's program ran in a jail, and a probe of forbidden acts was refused at all 164 starts.",
+    "proven",
+    "The Linux host replayed the reviewed codecs of a local trial first scored on macOS. The team supplied the trapping module. The receipt covers this replay only, and the probe tries the kinds of act that the receipt lists, not everything that a program could do.",
+    "sandbox"
+   ],
+   [
+    "Anybody checks a result in five minutes with one command, without a wallet and without our servers. It says match, mismatch or not checked.",
+    "not proven, 2027-01-12",
+    "",
+    "verify"
+   ],
+   [
+    "A round runs every day on testnet, without a gap.",
+    "not proven, 2027-01-06",
+    "",
+    "rounds"
+   ],
+   [
+    "Somebody outside the team recomputed a round and got the same bytes.",
+    "not proven, 2027-01-13",
+    "",
+    "outside-check"
+   ],
+   [
+    "The work does not end with a first winner: tasks are updates that were published after the program was committed, drawn by the hash of a block that nobody knew before.",
+    "proven",
+    "The recorders supplied Debian candidates. A finalized block hash determined the draw for the trial. Only our start line took part.",
+    "tasks"
+   ],
+   [
+    "A miner from outside the team was scored.",
+    "not proven, 2027-01-08",
+    "",
+    "outside-miner"
+   ],
+   [
+    "Checking a weights patch costs far less than searching both measured codecs. The calculator prices a validator and a miner in dollars per round and per month.",
+    "proven",
+    "Cloud list rates applied to study timings before the 2027-01-06 target for continuous operation. Other jobs affected guest times. Fuel gives a repeatable work comparison. A longer season can put monthly miner costs below validator costs. Actual bills are unknown.",
+    "cost"
+   ],
+   [
+    "The rules know three domains with base weights and listed sources: native software 35%, Android apps 40%, AI weights 25%, with 8 MiB samples for AI weights.",
+    "proven",
+    "The source recorders collect candidates. Scored rounds in all three domains are still missing.",
+    "domains"
+   ],
+   [
+    "A round with 128 entries in each domain runs on our machines.",
+    "not proven, 2027-01-10",
+    "",
+    "size"
+   ],
+   [
+    "An offer for a first paying user stands on one page, with price, content and who does what.",
+    "not proven, 2027-01-15",
+    "",
+    "offer"
+   ]
+  ],
+  "study": [
+   [
+    "Debian packages",
+    "13,273,344",
+    "1,543,328",
+    "11.6%",
+    "27%",
+    "8 of 16"
+   ],
+   [
+    "Browsers and native apps",
+    "121,861,244",
+    "17,087,547",
+    "14%",
+    "39%",
+    "11 of 11"
+   ],
+   [
+    "Python wheels with native code",
+    "41,250,703",
+    "5,383,213",
+    "13.1%",
+    "43%",
+    "12 of 15"
+   ],
+   [
+    "Container layers",
+    "97,101,076",
+    "5,731,903",
+    "5.9%",
+    "31%",
+    "5 of 6"
+   ],
+   [
+    "Android apps",
+    "80,754,077",
+    "9,162,427",
+    "11.3%",
+    "32%",
+    "11 of 13"
+   ],
+   [
+    "Fine-tuned AI models",
+    "117,440,512",
+    "43,738,900",
+    "37.2%",
+    "28%",
+    "13 of 14"
+   ],
+   [
+    "Steps of a training run",
+    "125,829,120",
+    "73,407,258",
+    "58.3%",
+    "15%",
+    "14 of 15"
+   ],
+   [
+    "Scientific arrays of numbers",
+    "66,903,659",
+    "15,757,321",
+    "23.6%",
+    "4%",
+    "6 of 10"
+   ],
+   [
+    "Firmware",
+    "107,963,981",
+    "35,683,310",
+    "33.1%",
+    "none",
+    "0 of 11"
+   ],
+   [
+    "npm packages",
+    "635,421",
+    "3,499",
+    "0.6%",
+    "none",
+    "0 of 16"
+   ],
+   [
+    "Python wheels without native code",
+    "3,433,785",
+    "94,735",
+    "2.8%",
+    "none",
+    "0 of 24"
+   ],
+   [
+    "Source trees",
+    "66,567,710",
+    "241,087",
+    "0.4%",
+    "none",
+    "0 of 6"
+   ],
+   [
+    "Data tables",
+    "24,143,211",
+    "13,039,272",
+    "54%",
+    "none",
+    "0 of 16"
+   ]
+  ],
+  "weights": [
+   [
+    "Native software",
+    "35%",
+    "9%",
+    "29%",
+    "62%",
+    "10.7%"
+   ],
+   [
+    "Android apps",
+    "40%",
+    "12%",
+    "40%",
+    "77%",
+    "6.7%"
+   ],
+   [
+    "AI weights",
+    "25%",
+    "4%",
+    "18%",
+    "59%",
+    "5.8%"
+   ]
+  ],
+  "year": [
+   [
+    "5%",
+    "2",
+    "0.7",
+    "95%"
+   ],
+   [
+    "5%",
+    "5",
+    "0.6",
+    "95%"
+   ],
+   [
+    "5%",
+    "20",
+    "0.7",
+    "95%"
+   ],
+   [
+    "10%",
+    "2",
+    "1.5",
+    "90%"
+   ],
+   [
+    "10%",
+    "5",
+    "1.3",
+    "92%"
+   ],
+   [
+    "10%",
+    "20",
+    "1.3",
+    "91%"
+   ],
+   [
+    "20%",
+    "2",
+    "3.1",
+    "80%"
+   ],
+   [
+    "20%",
+    "5",
+    "2.9",
+    "81%"
+   ],
+   [
+    "20%",
+    "20",
+    "2.9",
+    "81%"
+   ],
+   [
+    "50%",
+    "2",
+    "9.7",
+    "45%"
+   ],
+   [
+    "50%",
+    "5",
+    "9.8",
+    "45%"
+   ],
+   [
+    "50%",
+    "20",
+    "9.2",
+    "49%"
+   ]
+  ]
+ },
+ "values": {
+  "award": "Nomon scores lossless updates. Diffgolf won third prize at the Shenzhen Proof of Intelligence AI Ideathon on 2026-12-13 with fixed demo files. Since 2026-12-23 we measured domains and built new steering, a betting test, decaying rewards, task draws by block hash, test vectors and a testnet reader.",
+  "award.more": "The prototype (https://github.com/beautifulrem/diffgolf-shenzhen) shows the earlier work. Work on this repository started on 2026-12-23, and the project was renamed Nomon on 2026-12-24. No code was copied from the prototype. We ask to be judged only on what is new.",
+  "bar.bitx": "153.1 MB",
+  "bar.new": "269.1 MB",
+  "bar.ordered": "140.7 MB",
+  "bar.zstd": "210.4 MB",
+  "base.share": "70%",
+  "cap.loss": "1.04%",
+  "cells": "180",
+  "cycle.exact": "0.35 to 0.42",
+  "cycle.noisy": "0.42 to 0.46",
+  "degrade.exact": "0.72 to 1.14",
+  "degrade.noisy": "1.10 to 1.38",
+  "degrade.open": "7.51",
+  "dry.fifth": "1.46",
+  "dry.full": "1.12",
+  "dry.full.standing": "1.21",
+  "dry.held": "1.03",
+  "dry.replay": "1.22",
+  "dry.rounds": "700",
+  "due.attacks": "2027-01-12",
+  "due.cheaters": "2027-01-10",
+  "due.engine": "2027-01-02",
+  "due.entry": "2027-01-18",
+  "due.false-records": "2027-02-03",
+  "due.first-users": "2027-01-08",
+  "due.offer": "2027-01-15",
+  "due.ours": "2027-01-06",
+  "due.outside-check": "2027-01-13",
+  "due.outside-miner": "2027-01-08",
+  "due.payer": "2027-02-03",
+  "due.pitch": "2027-01-17",
+  "due.record": "2027-01-11",
+  "due.reliefs": "2027-01-17",
+  "due.rounds": "2027-01-06",
+  "due.site": "2027-01-17",
+  "due.size": "2027-01-10",
+  "due.steered": "2027-01-11",
+  "due.verify": "2027-01-12",
+  "due.whitepaper": "2027-01-17",
+  "entry.error": "0.04%",
+  "epochs": "10",
+  "epochs.differences": "0",
+  "epochs.runtime": "602",
+  "false.normal": "0.24%",
+  "false.one": "7.1%",
+  "false.stress": "99.95%",
+  "fixed.deb": "22.1%",
+  "fixed.native": "20.8%",
+  "fixed.ran": "47",
+  "flash.all": "8",
+  "flash.none": "7",
+  "follow.same": "91%",
+  "follow.two.five": "27% to 36%",
+  "follow.two.three": "86%",
+  "fresh.android": "54.7%",
+  "fresh.android.cost": "53.4%",
+  "fresh.android.lost": "2",
+  "fresh.android.pairs": "20",
+  "full.control": "18.2%",
+  "full.saving": "9.5%",
+  "goal.1": "5,120",
+  "goal.2": "10,240",
+  "jail.probes": "164",
+  "jail.scores": "42",
+  "ladder.top": "24.5%",
+  "least.android": "2.7%",
+  "least.native": "3.7%",
+  "least.weights": "2.6%",
+  "listing": "def goal(p: dict[str, int], test: int) -> int:\n    return threshold(p) << test\n\ndef add(self, saving_ppm: int) -> None:\n    if abs(saving_ppm) > self.cap_ppm:\n        raise ValueError('saving must be capped first')\n    n = len(self.bets)\n    for m in self.ladder_ppm:\n        total, diff = (0, saving_ppm - m)\n        for b in self.bets:\n            w = self.wealth[m, b] * (PPM + b * diff) // PPM\n            self.wealth[m, b] = w\n            total += w\n        self.peak[m] = max(self.peak[m], total // n)\n\ndef proven_ppm(self, need: int) -> int:\n    best = 0\n    for m in self.ladder_ppm:\n        if self.peak[m] < need * ONE:\n            break\n        best = m\n    return best",
+  "log.cap": "1.5",
+  "log.full": "0.1",
+  "miss.native": "95%",
+  "model.bytes": "1,705,971,840",
+  "model.pack": "15.4 s",
+  "model.patch": "553,286,540",
+  "model.share": "32.4%",
+  "model.unpack": "13.0 s",
+  "netuid": "772",
+  "noise.deb": "673",
+  "noise.pairs": "1,641",
+  "noise.project": "18% to 46%",
+  "noise.round": "3.1%",
+  "noise.wheel": "968",
+  "one.bits": "64",
+  "p.bets": "1, 2",
+  "p.cap_ppm": "25%",
+  "p.decay_ppb": "97.716%",
+  "p.domain_cap_ppm": "20%",
+  "p.dry_rounds": "60",
+  "p.dry_share_ppm": "50%",
+  "p.fuel_pack_fixed": "792,000,000,000",
+  "p.fuel_pack_per_mib": "1,820,000,000",
+  "p.fuel_unpack_fixed": "19,200,000,000",
+  "p.fuel_unpack_per_mib": "370,000,000",
+  "p.full_gain_ppm": "10%",
+  "p.growth_rounds": "20",
+  "p.guest_memory_bytes": "1,073,741,824",
+  "p.half_support_ppm": "10%",
+  "p.ladder_step_ppm": "0.5%",
+  "p.large_task_bytes": "268,435,456",
+  "p.list_block": "6,900",
+  "p.list_deadline_block": "7,100",
+  "p.margin_ppm": "1%",
+  "p.max_bundle_seconds": "600",
+  "p.max_compile_seconds": "240",
+  "p.max_entries": "128",
+  "p.max_first_byte_seconds": "60",
+  "p.max_function_weight": "400,000",
+  "p.max_functions": "20,000",
+  "p.max_items": "1,000",
+  "p.max_locals": "1,000",
+  "p.max_manifest_bytes": "65,536",
+  "p.max_module_weight": "10,000,000",
+  "p.max_package_overhead_bytes": "134,217,728",
+  "p.max_packer_bytes": "16,777,216",
+  "p.max_preference_bytes": "4,096",
+  "p.max_record_bytes": "20,000,000,000",
+  "p.max_record_failures": "10",
+  "p.max_record_item_seconds": "172,800",
+  "p.max_record_wait_seconds": "86,400",
+  "p.max_redirects": "3",
+  "p.max_round_file_bytes": "16,777,216",
+  "p.max_run_bytes": "18,874,368,000",
+  "p.max_stack_bytes": "1,048,576",
+  "p.max_table_entries": "10,000",
+  "p.max_tar_extension_bytes": "1,048,576",
+  "p.max_task_bytes": "1,073,741,824",
+  "p.max_unpacker_bytes": "4,194,304",
+  "p.max_window_log": "27",
+  "p.min_fuel_per_second": "2,200,000,000",
+  "p.open_blocks": "1,800",
+  "p.plan_block": "10,800",
+  "p.project_min_days": "90",
+  "p.publish_block": "13,500",
+  "p.record_quiet_alarm_seconds": "86,400",
+  "p.record_quiet_warn_seconds": "21,600",
+  "p.record_stop_ppm": "90%",
+  "p.record_warn_ppm": "80%",
+  "p.reveal_reserve_blocks": "600",
+  "p.round_blocks": "7,200",
+  "p.sample_bytes": "8,388,608",
+  "p.screen_tasks": "6",
+  "p.screen_wealth_ppm": "50%",
+  "p.sealed_rounds": "3",
+  "p.season_error_ppm": "5%",
+  "p.season_rounds": "30",
+  "p.season_step_ppm": "5%",
+  "p.source_max": "12",
+  "p.source_max_from": "3",
+  "p.standing_ppm": "2%",
+  "p.start_block": "7,500",
+  "p.start_cap_ppm": "150%",
+  "p.steer_pool_ppm": "30%",
+  "p.tasks_per_round": "24",
+  "p.term_rounds": "20",
+  "p.time_lock": "1",
+  "p.unpacker_share_ppm": "1%",
+  "p.wait_rounds": "3",
+  "p.weight_beside": "32",
+  "p.weight_dear": "24",
+  "p.weight_entry": "8",
+  "p.weight_library": "4",
+  "p.young_project_days": "365",
+  "p.young_projects_max": "2",
+  "pool.TAO": "150",
+  "pool.block": "9,818,865",
+  "pool.with": "0.02",
+  "pool.without": "13.67",
+  "read.block": "8,762,246",
+  "read.date": "2026-12-28",
+  "read.emission": "not started",
+  "read.records": "0",
+  "read.registered": "8,730,599",
+  "read.rounds": "0",
+  "read.uids": "13",
+  "read.weights": "set, all burned",
+  "round.hours": "24",
+  "round.usd": "$0.028",
+  "rounding.ppm": "784",
+  "rule.cases": "441",
+  "rules.version": "1",
+  "season.test": "3",
+  "seasons": "2,000",
+  "seasons.to.cap": "4",
+  "shared": "3%",
+  "shift.season": "7%",
+  "slice.large": "1.15",
+  "slice.small": "0.99",
+  "slice.top": "1.39",
+  "slice.top.standing": "1.40",
+  "slice.twice": "1.19",
+  "slots.usd": "$2.37",
+  "spread.android": "6.7%",
+  "spread.native": "10.7%",
+  "spread.weights": "5.8%",
+  "stake.block": "9,786,307",
+  "stake.first": "5%",
+  "stake.held": "13.4%",
+  "stake.subnets": "139",
+  "start.android": "50.4%",
+  "start.android.cost": "50.1%",
+  "start.android.pairs": "13",
+  "start.cost": "27.2%",
+  "start.deb": "17.5%",
+  "start.deb.cost": "7.9%",
+  "start.finetune": "45.1%",
+  "start.pairs": "48",
+  "start.patch": "31.7%",
+  "start.step": "26.1%",
+  "stress": "30%",
+  "study.android": "32%",
+  "study.finetune": "28%",
+  "study.kinds": "13",
+  "study.native": "27% to 43%",
+  "study.pairs": "173",
+  "study.step": "15%",
+  "study.ties": "5",
+  "supply.days": "4",
+  "supply.tasks": "10 to 16",
+  "top.level": "2.8",
+  "trial.cost": "45,118",
+  "two.steps": "1.76",
+  "unpacker.MiB": "4",
+  "version": "0.9",
+  "w.android": "40%",
+  "w.native": "35%",
+  "w.weights": "25%",
+  "wait.pay": "0.96 to 0.99",
+  "worst.factor": "0.99",
+  "x11.pairs": "78",
+  "x13.day": "2026-12-25",
+  "x13.terms": "1,000",
+  "x13.upper": "0.4%",
+  "x5.decodes": "198",
+  "x5.differences": "0",
+  "x5.jobs": "51",
+  "x5.runs": "3,168",
+  "x5.targets": "3",
+  "x7.differences": "0",
+  "x7.runs": "354"
+ }
+}

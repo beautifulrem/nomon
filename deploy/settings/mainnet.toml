@@ -1,0 +1,24 @@
+# Settings that only the owner of the subnet can change on mainnet. `deploy/settings.py` compares this file with the
+# chain and, when the owner signs outside CI, sends the differences. docs/launch.md gives the reason for each value.
+
+[hyperparameters]
+max_allowed_uids = 128 # first of all, before anybody joins: two mechanisms allow no more
+registration_allowed = true
+immunity_period = 65_535
+commit_reveal_weights_enabled = true
+commit_reveal_period = 3 # hides about 3.6 hours of scores on mainnet
+min_burn = 50_000_000 # 0.05 TAO in rao: makes mass registration cost something
+weights_version = 1 # version 0.0.1; raised only when older releases have to stop
+
+[commitments]
+burn = false # on channel 0 of mechanism 0. Turned on, it refuses the free commitment that an entry is
+
+[mechanisms]
+split = [45_875, 19_660] # 70% base weights, 30% steered by stake
+
+[identity]
+subnet_name = "Nomon"
+github_repo = "https://github.com/beautifulrem/nomon"
+subnet_url = "https://github.com/beautifulrem/nomon"
+subnet_contact = "https://github.com/beautifulrem/nomon/issues"
+description = "Pays for smaller updates, and only when they are provably exact"

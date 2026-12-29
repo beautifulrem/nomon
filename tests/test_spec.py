@@ -1,14 +1,19 @@
+import json
 import random
 import re
+import shutil
 import tomllib
 from fractions import Fraction
 from itertools import pairwise
+from pathlib import Path
 
 import pytest
 
-from spec.params import PPM, RULES, domains, load, names, subnet
-from spec.records import Evidence, capped_saving, threshold
-from spec.rewards import Gain, credit, shares
+from rules.freeze import COMMAND, check_frozen, freeze
+from spec.formats import encode
+from spec.params import PPM, RULES, domains, load, meta, names, subnet, version_path
+from spec.records import Evidence, StartEvidence, capped_saving, goal, log_gain, threshold
+from spec.rewards import credit, shares
 from spec.steering import mechanism_vectors, season_at, season_start, snapshot_blocks, steer, support
 
 P = load("testnet")
@@ -64,6 +69,9 @@ def test_caps_hold_for_random_histories(capsys):
             assert sum(new.values()) <= pool, (number, claims, new)
             assert min(new.values()) >= 0 and max(new.values()) <= cap, (number, claims, new)
             assert max(steps) <= most and min(steps) >= -most, (number, claims, new)
+            # The whole share also has a part of the unclaimed pool, so it may move by up to 7 points.
+            whole = [step * PPM - sum(steps) * w for step, w in zip(steps, BASE.values(), strict=True)]
+            assert max(map(abs, whole)) <= most * (PPM + max(BASE.values())), (number, claims, new)
             reached["pool"] += sum(new.values()) == pool
             reached["cap"] += max(new.values()) >= cap - 20  # what all stake together gets if 99 ppm give half
             reached["step up"] += max(steps) == most
@@ -129,6 +137,13 @@ def test_capped_saving():
         capped_saving(100, 0, 250_000)
 
 
+def test_all_tests_of_an_entry_share_one_stake():
+    """However often an entry starts again, its chances of a false record add up to less than one in `threshold`."""
+    assert goal(P, 1) == 2 * threshold(P) == 5_120
+    assert all(goal(P, test + 1) == 2 * goal(P, test) for test in range(1, 200))
+    assert sum(Fraction(1, goal(P, test)) for test in range(1, 200)) < Fraction(1, threshold(P))
+
+
 def feed(savings):
     ev = Evidence.new(P)
     for s in savings:
@@ -148,9 +163,13 @@ def test_wealth_is_a_fair_game():
     ev, m = Evidence.new(P), P["margin_ppm"]
     lo, hi = -P["cap_ppm"], P["cap_ppm"]
     q = Fraction(m - lo, hi - lo)
-    for b in ev.bets[m]:
+    for b in ev.bets:
         assert q * (PPM + b * (hi - m)) + (1 - q) * (PPM + b * (lo - m)) == PPM
-        assert PPM + b * (lo - m) > 0
+
+
+def test_no_single_task_can_take_the_whole_wealth():
+    ev = Evidence.new(P)
+    assert max(ev.bets) * (P["cap_ppm"] + max(ev.ladder_ppm)) < PPM
 
 
 def test_credit_of_two_steps_equals_one_step():
@@ -160,13 +179,91 @@ def test_credit_of_two_steps_equals_one_step():
     assert credit(250_000) == 287_682
 
 
+def test_dry_cut_burns_the_difference_until_a_new_credited_record():
+    from spec.rewards import domain_shares
+
+    line = [{"hotkey": "a", "gains": [[0, 33_333, P["decay_ppb"]]]}]
+    record = {"domain": "native", "round": 0, "kind": "record", "credit_ppm": 33_333}
+    book = [record]
+
+    def pay(day, ran=True):
+        return domain_shares(line, book, "native", day, ran, P)
+
+    assert pay(59) == shares(line, 59, P)
+    book.extend(
+        [record | {"round": 60, **change} for change in ({"kind": "gain"}, {"domain": "android"}, {"credit_ppm": 0})]
+    )
+    cut = shares(line, 60, P)[0]["a"] // 2
+    assert pay(60) == ({"a": cut}, PPM - cut)
+    assert pay(61, False) == pay(61)
+    book.append(record | {"round": 62})
+    assert pay(62) == shares(line, 62, P)
+
+
+def test_future_records_cannot_reset_an_earlier_dry_cut():
+    from spec.rewards import domain_shares
+
+    line = [{"hotkey": "a", "gains": [[0, 33_333, P["decay_ppb"]]]}]
+    record = {"domain": "native", "round": 0, "kind": "record", "credit_ppm": 33_333}
+    book = [record, record | {"round": 100}]
+    assert domain_shares(line, book, "native", 65, True, P) == domain_shares(line, book[:1], "native", 65, True, P)
+
+
 def test_rewards_are_linear_below_full_gain():
+    """Three rounds after two codecs of one hotkey were credited, and after one codec with the credit of both."""
     g = P["full_gain_ppm"] // 4
-    whole, vacant = shares([Gain("a", 2 * g, 3)], P)
-    parts, _ = shares([Gain("a", g, 3), Gain("a", g, 3)], P)
+    whole, vacant = shares([{"hotkey": "a", "gains": [[0, 2 * g, P["decay_ppb"]]]}], 3, P)
+    parts, _ = shares([{"hotkey": "a", "gains": [[0, g, P["decay_ppb"]]]}] * 2, 3, P)
     assert abs(whole["a"] - parts["a"]) <= 1
     assert whole["a"] + vacant == PPM
-    assert shares([], P) == ({}, PPM)
+    assert shares([], 3, P) == ({}, PPM)
+
+
+def test_the_holder_has_a_standing_part_that_does_not_fade():
+    """The last codec of the line counts for 2% of the full level more than its live gains (X4). Our start line gets
+    nothing, a holder who has left gets nothing, and a domain that is full pays its share and no more."""
+    start, standing, decay = {"hotkey": None, "gains": []}, P["standing_ppm"], P["decay_ppb"]
+    a, b = ({"hotkey": k, "gains": [[0, P["full_gain_ppm"] // 10, decay]]} for k in "ab")
+    assert shares([start], 3, P) == ({}, PPM)
+    assert shares([start, a, b], 0, P)[0] == {"a": PPM // 10, "b": PPM // 10 + standing}
+    assert shares([start, a, b], 5_000, P) == ({"b": standing}, PPM - standing)
+    assert shares([start, a, b | {"gains": []}], 0, P)[0] == {"a": PPM // 10}
+    large = {"hotkey": "c", "gains": [[0, 3 * P["full_gain_ppm"], decay]]}
+    got, vacant = shares([start, a, large], 0, P)
+    assert vacant == 1 and got["a"] < PPM // 30  # of 3.12 times the full level, 0.1 are those of a
+
+
+def test_log_gain_never_overestimates_exact_logarithm():
+    import math
+
+    cap_loss, cap_gain = P["cap_ppm"], P["start_cap_ppm"]
+    assert log_gain(None, 900_000, cap_loss, cap_gain) is None
+    assert log_gain(1_000_000, None, cap_loss, cap_gain) == -cap_loss
+    assert log_gain(1_000_000, 1_000_000, cap_loss, cap_gain) == 0
+    for base, own in (
+        (1_000_000, 900_000),
+        (1_000_000, 600_000),
+        (1_000_000, 250_000),
+        (1_000_000, 100_000),
+        (1_000_000, 1_100_000),
+        (1_000_000, 1_250_000),
+        (1_000_000, 1_500_000),
+        (1_000_000, 4_000_000),
+        (4, 5),
+        (774_600, 600_000),
+    ):
+        exact = math.floor(PPM * math.log(base / own))
+        got = log_gain(base, own, cap_loss, cap_gain)
+        assert got is not None
+        assert -cap_loss <= got <= cap_gain
+        if -cap_loss < got < cap_gain:
+            assert exact - 5 <= got <= exact
+    with pytest.raises(ValueError, match="positive"):
+        log_gain(0, 1, cap_loss, cap_gain)
+    # StartEvidence never uses a bet that can drive wealth negative on the worst loss.
+    ev = StartEvidence.new(P)
+    for m, _, bs, _, _, _ in ev.rows:
+        assert all(b * (P["cap_ppm"] + m) < 4 * PPM for b in bs)
 
 
 def test_every_parameter_says_where_it_comes_from():
@@ -182,3 +279,139 @@ def test_every_listed_subnet_fixes_an_age_and_the_parents_of_its_pools():
         assert fixed["parents"], name
         for repository, revision in fixed["parents"].values():
             assert "/" in repository and re.fullmatch(r"[0-9a-f]{40}", revision), name
+
+
+def _v1_fixture(root: Path, target: Path) -> Path:
+    target.mkdir()
+    v1_text = re.sub(r"(?m)^from_round\s*=\s*\d+", "from_round = 10", version_path(1).read_text(), count=1)
+    (target / "rules.toml").write_text(v1_text)
+    shutil.copytree(root / "spec", target / "spec", ignore=shutil.ignore_patterns("__pycache__"))
+    (target / "runner").mkdir()
+    shutil.copy2(root / "runner/fuel.json", target / "runner")
+    freeze(target)
+    return target
+
+
+def test_rules_and_spec_are_frozen_and_unbumped_changes_fail(tmp_path: Path):
+    """Changing rules.toml or spec/ without increasing [meta] version and freezing fails CI and names the command."""
+    root = RULES.parent
+    active_ver = meta(RULES)["version"]
+    check_frozen(root)
+    assert version_path(1).exists() and version_path(active_ver).exists()
+    assert load("testnet", version_path(active_ver)) == load("testnet")
+
+    # Mutate an isolated copy of the live tree without assuming which version is active.
+    live = tmp_path / "live"
+    live.mkdir()
+    shutil.copy2(root / "rules.toml", live / "rules.toml")
+    shutil.copytree(root / "rules", live / "rules")
+    shutil.copytree(root / "spec", live / "spec", ignore=shutil.ignore_patterns("__pycache__"))
+    (live / "runner").mkdir()
+    shutil.copy2(root / "runner/fuel.json", live / "runner")
+    check_frozen(live)
+
+    original_rules = (live / "rules.toml").read_text()
+    (live / "rules.toml").write_text(original_rules + "# unbumped edit\n")
+    with pytest.raises(AssertionError, match=COMMAND):
+        check_frozen(live)
+    (live / "rules.toml").write_text(original_rules)
+    check_frozen(live)
+
+    cost_py = live / "spec" / "cost.py"
+    original_cost = cost_py.read_text()
+    cost_py.write_text(original_cost + "\n# changed rule comment\n")
+    with pytest.raises(AssertionError, match=COMMAND):
+        check_frozen(live)
+    cost_py.write_text(original_cost)
+    check_frozen(live)
+
+    fuel = live / "runner/fuel.json"
+    fuel.write_bytes(fuel.read_bytes().replace(b'"byte":1', b'"byte":2'))
+    with pytest.raises(AssertionError, match=COMMAND):
+        check_frozen(live)
+
+
+def test_freeze_upgrades_and_refuses_rollbacks_overwrites_stale_files_and_tampering(tmp_path: Path):
+    """Isolated v1 -> v2 lifecycle: archives stay immutable, rollbacks and re-freezes of v2+ fail, and tampered
+    metadata or unrecorded files in rules/ or spec/ fail check_frozen."""
+    box = _v1_fixture(RULES.parent, tmp_path / "v1")
+    check_frozen(box)
+    v1_bytes = (box / "rules" / "1.toml").read_bytes()
+    v1_tasks = load("testnet", box / "rules" / "1.toml")["tasks_per_round"]
+
+    # Corrupting rules/1.toml before upgrading is refused by freeze().
+    v2_text = re.sub(r"(?m)^version\s*=\s*1\b", "version = 2", v1_bytes.decode(), count=1)
+    v2_text = re.sub(r"(?m)^from_round\s*=\s*10\b", "from_round = 20", v2_text, count=1)
+    v2_text = v2_text.replace(f"value = {v1_tasks}", f"value = {v1_tasks + 1}", 1)
+    (box / "rules" / "1.toml").write_bytes(v1_bytes + b"# corrupt\n")
+    (box / "rules.toml").write_text(v2_text)
+    with pytest.raises(ValueError, match="rules/1.toml"):
+        freeze(box)
+    (box / "rules" / "1.toml").write_bytes(v1_bytes)
+
+    # Skipping from 1 to 3 or moving from_round backwards (10 -> 5) is refused.
+    (box / "rules.toml").write_text(re.sub(r"(?m)^version\s*=\s*2\b", "version = 3", v2_text, count=1))
+    with pytest.raises(ValueError, match="skips|missing"):
+        freeze(box)
+    (box / "rules.toml").write_text(re.sub(r"(?m)^from_round\s*=\s*20\b", "from_round = 5", v2_text, count=1))
+    with pytest.raises(ValueError, match="from_round"):
+        freeze(box)
+
+    # Valid upgrade 1 -> 2 keeps rules/1.toml intact and creates rules/2.toml.
+    (box / "rules.toml").write_text(v2_text)
+    with pytest.raises(AssertionError, match=COMMAND):
+        check_frozen(box)
+    freeze(box)
+    check_frozen(box)
+    assert (box / "rules" / "1.toml").read_bytes() == v1_bytes
+    assert (box / "rules" / "2.toml").read_text() == v2_text
+    assert load("testnet", box / "rules" / "1.toml")["tasks_per_round"] == v1_tasks
+    assert load("testnet", box / "rules" / "2.toml")["tasks_per_round"] == v1_tasks + 1
+
+    # Re-freezing an edited version 2 without raising version to 3 is refused.
+    (box / "rules.toml").write_text(v2_text.replace(f"value = {v1_tasks + 1}", f"value = {v1_tasks + 2}", 1))
+    with pytest.raises(ValueError, match="already frozen"):
+        freeze(box)
+    (box / "rules.toml").write_text(v2_text)
+
+    # Rolling [meta] version backwards from 2 to 1 is refused.
+    (box / "rules.toml").write_text(re.sub(r"(?m)^version\s*=\s*2\b", "version = 1", v2_text, count=1))
+    with pytest.raises(ValueError, match="lower"):
+        freeze(box)
+    (box / "rules.toml").write_text(v2_text)
+    check_frozen(box)
+
+    # Unrecorded rules/*.toml or unexpected files in spec/ fail check_frozen.
+    stale = box / "rules" / "3.toml"
+    stale.write_text(v2_text)
+    with pytest.raises(AssertionError, match="rules"):
+        check_frozen(box)
+    stale.unlink()
+    stray = box / "spec" / "table.json"
+    stray.write_text("{}")
+    with pytest.raises(AssertionError, match="spec"):
+        check_frozen(box)
+    stray.unlink()
+
+    # Corrupting rules/1.toml or tampering with archived metadata in frozen.json fails check_frozen.
+    (box / "rules" / "1.toml").write_bytes(v1_bytes + b"# tampered\n")
+    with pytest.raises(AssertionError, match="1.toml"):
+        check_frozen(box)
+    (box / "rules" / "1.toml").write_bytes(v1_bytes)
+
+    good_frozen = (box / "rules" / "frozen.json").read_bytes()
+    base_doc = json.loads(good_frozen)
+    for bad_change in (
+        lambda d: d["versions"]["1"].__setitem__("from_round", 99),
+        lambda d: d["versions"]["2"].__setitem__("scoring", 9),
+        lambda d: d["versions"]["2"].__setitem__("spec", "00" * 32),
+        lambda d: d["versions"]["1"].__setitem__("spec", "zz" * 32),
+    ):
+        tampered = json.loads(good_frozen)
+        bad_change(tampered)
+        (box / "rules" / "frozen.json").write_bytes(encode(tampered))
+        with pytest.raises(AssertionError):
+            check_frozen(box)
+    assert base_doc["version"] == 2
+    (box / "rules" / "frozen.json").write_bytes(good_frozen)
+    check_frozen(box)

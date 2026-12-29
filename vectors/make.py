@@ -7,6 +7,7 @@ code exists. The parameters are those of rules.toml for testnet. tests/test_vect
 differently from the files, so a changed rule shows up as a changed line.
 """
 
+import hashlib
 import json
 import random
 import sys
@@ -15,15 +16,18 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
-from spec import entries, formats, steering, tasks
+from spec import cost, entries, formats, limits, records, rewards, steering, tasks, weights
 from spec.codes import Refused
-from spec.params import load, sources
+from spec.params import domains, load, sources
 
 P = load("testnet")
-DAY = 86_400
+BASE = domains()
+DAY, MIB = 86_400, 1_048_576
 CUTOFF = 1_798_300_000
 BLOCK, HASH, COMMIT = "cd" * 32, "ab" * 32, "0123456789abcdef0123456789abcdef01234567"
 HOTKEY = "5FEcjV2ajPK2aeBy6xmQAWqViMX3sD7xixqS46yP8c7L8pHZ"
+OWNER = "5DFwbqZ2Z8dXSCHVDdXoAF5z3WV52khR4KBqPGfzcLSVxpN9"
+SECOND = "5HVzgSQboUhPe2ZceVRg3PkaNhFGG1j6KdXfBvGewxWu6jHp"
 
 
 def raw(value) -> str:
@@ -45,7 +49,7 @@ def fix(i):
 def starts(i):
     past = {(entry, domain): size for entry, domain, size in i["queue"]}
     running = [tuple(pair) for pair in i["running"]]
-    got = entries.starts(list(past), running, set(i["holders"]), i["round_bytes"], past, i["tests_left"], P)
+    got = entries.starts(list(past), running, i["codecs"], i["round_bytes"], past, P)
     return [list(pair) for pair in got]
 
 
@@ -53,6 +57,117 @@ def manifest(i):
     data = i["text"].encode()
     formats.load("manifest", data, P["max_manifest_bytes"])
     return formats.digest("manifest", data)
+
+
+def enter_case(i):
+    params = P if i.get("time_lock", 1) else P | {"time_lock": 0}
+    return entries.enter(
+        i["fields"], i["registered"] == 1, i["entered"] == 1, i["cutoff_time"], i["block_seconds"], params
+    )
+
+
+def open_claim_case(i):
+    content = None if i["content"] is None else bytes.fromhex(i["content"])
+    if i.get("time_lock", 1):
+        return list(entries.open_claim(content, i["drand_round"], i["last_moment"], i["hotkey"]))
+    return list(
+        entries.open_claim(
+            content,
+            0,
+            0,
+            i["hotkey"],
+            P | {"time_lock": 0},
+            claim_hash=i["claim_hash"],
+            reveal_block=i["reveal_block"],
+            opening_cutoff=i["opening_cutoff"],
+        )
+    )
+
+
+def cost_case(i):
+    return {
+        "charged_bytes": cost.unpacker_share(i["unpacker_bytes"], P),
+        "cost": cost.cost(i["patch_bytes"], i["unpacker_bytes"], P, framing_bytes=i["framing_bytes"]),
+    }
+
+
+def weights_case(i):
+    if "mechanism_domains" in i:
+        return weights.hotkey_weights(i["domain_shares"], i["mechanism_domains"], i["registered"], i["owner"])
+    zero, one = weights.weights(i["domain_shares"], BASE, i["claims"], i["registered"], i["owner"], P)
+    return weights.plans((zero, one), i["owner"], i["team"], i["round"], i["block"], i["version_key"])
+
+
+def to_u16_case(i):
+    if "raw_u16" in i:
+        return weights.chain_upscale_u16(i["raw_u16"])
+    got = weights.to_u16(i["vector"], i["hotkeys"], i["owner"])
+    return [[uid, val] for uid, val in got.items()]
+
+
+def steer_case(i):
+    backing = steering.support(i["stakes"], i["preferences"], list(BASE))
+    claims = steering.steer(backing, i["previous"], P)
+    zero, one = steering.mechanism_vectors(BASE, claims, P)
+    return {"claims": claims, "mechanism_0": zero, "mechanism_1": one}
+
+
+def verdict(table, entry, job):
+    key = f"{entry}@{job['round']}:{job['index']}"
+    return table.get(key, table.get(entry, 100_000))
+
+
+def contests(i):
+    rules = {HASH: P | i.get("rules_override", {})}
+    state = records.new()
+    for step_in in i["steps"]:
+        facts = {
+            "bundles": step_in["bundles"],
+            "cutoff_hashes": {str(r): f"{r:064x}" for r in range(step_in["round"] + 1)},
+            "registered": step_in["registered"],
+            "results": [],
+            "round": step_in["round"],
+            "rules": HASH,
+            "start": {"native": BLOCK},
+            "tasks": [
+                {"domain": "native", "new_tree_bytes": 500, "old_tree_bytes": 500} for _ in range(step_in["tasks"])
+            ],
+            "team": [],
+            "void": step_in.get("void", 0),
+        }
+        table = step_in["outcomes"]
+
+        while jobs := records.needed(state, facts, rules):
+            for job in sorted(jobs, key=lambda item: item["role"] == "challenger"):
+                own, rival = verdict(table, job["entry"], job), verdict(table, job["rival"], job)
+                code = own if isinstance(own, str) else "ok"
+                own_cost = None if code != "ok" else own
+                rival_cost = None if isinstance(rival, str) else rival
+                facts["results"].append(
+                    {
+                        "code": code,
+                        "cost": own_cost,
+                        "domain": job["domain"],
+                        "entry": job["entry"],
+                        "index": job["index"],
+                        "role": job["role"],
+                        "round": job["round"],
+                        "saving_ppm": records.saving(own_cost, rival_cost, rules[HASH]["cap_ppm"])
+                        if job["role"] == "challenger"
+                        else None,
+                    }
+                )
+        state, rows = records.step(state, facts, rules)
+        yield state, rows
+
+
+def step_history(i):
+    out_hashes, events = [], []
+    for state, rows in contests(i):
+        state_only = {k: v for k, v in state.items() if k != "evidence"}
+        out_hashes.append(formats.digest("state", formats.encode(state_only)))
+        events += [[r["round"], r["kind"], r["entry"], r["reason"] or r["gain_ppm"]] for r in rows]
+    return {"events": events, "states": out_hashes}
 
 
 FUNCTIONS = {
@@ -70,24 +185,48 @@ FUNCTIONS = {
     "order": draw,
     "fix": fix,
     "is_entry": lambda i: int(entries.is_entry(i["fields"])),
-    "enter": lambda i: entries.enter(
-        i["fields"], i["registered"] == 1, i["entered"] == 1, i["cutoff_time"], i["block_seconds"], P
-    ),
+    "enter": enter_case,
     "licensed": lambda i: entries.licensed(i["licence"], i["text_bytes"]),
-    "open_claim": lambda i: list(
-        entries.open_claim(bytes.fromhex(i["content"]), i["drand_round"], i["last_moment"], i["hotkey"])
-    ),
+    "open_claim": open_claim_case,
     "order_entries": lambda i: [
-        row["hotkey"] for row in entries.order(i["rows"], dict(enumerate(i["cutoff_hashes"])), i["team"])
+        row["hotkey"]
+        for row in sorted(
+            i["rows"], key=lambda row: entries.place(row, i["cutoff_hashes"][row["cutoff_round"]], i["team"])
+        )
     ],
     "starts": starts,
     "sample_offset": lambda i: tasks.sample_offset(i["block_hash"], i["project"], i["revision"], i["length"], P),
+    "job_limits": lambda i: limits.job_limits(i["kind"], i["old_bytes"], i["new_bytes"], P),
+    "cost": cost_case,
+    "result_row": lambda i: cost.result_row(
+        i["job"],
+        i["expected_sha256"],
+        i["charged_bytes"],
+        i["pack"],
+        i["unpack"],
+        P,
+        rival_cost=i["rival_cost"],
+        framing_bytes=i["framing_bytes"],
+    ),
+    "credit": lambda i: rewards.credit(i["saving_ppm"]),
+    "shares": lambda i: list(rewards.shares(i["line"], i["round"], P)),
+    "domain_shares": lambda i: list(
+        rewards.domain_shares(i["line"], i["book"], i["domain"], i["round"], bool(i["ran"]), P)
+    ),
+    "steer": steer_case,
+    "weights": weights_case,
+    "to_u16": to_u16_case,
+    "step": step_history,
 }
 
 
 def answer(fn: str, given) -> dict:
+    return evaluate(FUNCTIONS[fn], given)
+
+
+def evaluate(operation, given):
     try:
-        return {"out": FUNCTIONS[fn](given)}
+        return {"out": operation(given)}
     except Refused as e:
         return {"error": e.code}
     except ValueError:
@@ -386,6 +525,10 @@ def raw_field(text: str) -> list:
     return ["raw", text.encode().hex(), None]
 
 
+CLAIM_SHA = hashlib.sha256(CLAIM.encode()).hexdigest()
+CLAIM_HASH_TEXT = formats.write_text("c", CLAIM_SHA)
+OPENING_BLOCK = 21_600
+
 ENTER = [
     {"fields": fields, "registered": registered, "entered": entered, "cutoff_time": CUTOFF + 2, "block_seconds": 12}
     for fields, registered, entered in (
@@ -400,6 +543,26 @@ ENTER = [
         ([raw_field(CLAIM)], 1, 0),
         ([["other", "", None]], 1, 0),
     )
+] + [
+    {
+        "fields": fields,
+        "registered": registered,
+        "entered": entered,
+        "cutoff_time": CUTOFF + 2,
+        "block_seconds": 12,
+        "time_lock": 0,
+    }
+    for fields, registered, entered in (
+        ([raw_field(CLAIM_HASH_TEXT)], 1, 0),
+        ([raw_field(CLAIM_HASH_TEXT)], 0, 0),
+        ([raw_field(CLAIM_HASH_TEXT)], 1, 1),
+        ([raw_field(CLAIM)], 1, 0),
+        ([raw_field(f"n2c|{CLAIM_SHA}")], 1, 0),
+        ([["sealed", "00", SEALED]], 1, 0),
+        ([raw_field(CLAIM_HASH_TEXT)] * 2, 1, 0),
+        ([raw_field(TEXTS_OF_A_VALIDATOR[1])], 1, 0),
+        ([["raw", "ff", None]], 1, 0),
+    )
 ]
 OPENED = [
     {"content": content.hex(), "drand_round": drand, "last_moment": CUTOFF + 2, "hotkey": HOTKEY}
@@ -412,8 +575,34 @@ OPENED = [
         (CLAIM.encode() + b"\n", DRAND),
         (b"n2" + CLAIM.encode()[2:], DRAND),
         (b"n2t|17|" + HASH.encode(), DRAND),
-        (CLAIM.replace(HOTKEY, "5HVzgSQboUhPe2ZceVRg3PkaNhFGG1j6KdXfBvGewxWu6jHp").encode(), DRAND),
+        (CLAIM.replace(HOTKEY, SECOND).encode(), DRAND),
         (TEXTS_OF_A_VALIDATOR[1].encode(), DRAND),
+    )
+] + [
+    {
+        "claim_hash": expected,
+        "content": None if content is None else content.hex(),
+        "hotkey": HOTKEY,
+        "opening_cutoff": OPENING_BLOCK,
+        "reveal_block": block,
+        "time_lock": 0,
+    }
+    for content, block, expected in (
+        (CLAIM.encode(), OPENING_BLOCK, CLAIM_SHA),
+        (CLAIM.encode(), OPENING_BLOCK + P["open_blocks"], CLAIM_SHA),
+        (CLAIM.encode(), OPENING_BLOCK - 1, CLAIM_SHA),
+        (CLAIM.encode(), OPENING_BLOCK + P["open_blocks"] + 1, CLAIM_SHA),
+        (None, None, CLAIM_SHA),
+        (None, OPENING_BLOCK, CLAIM_SHA),
+        (b"\xff", OPENING_BLOCK, CLAIM_SHA),
+        (CLAIM_HASH_TEXT.encode(), OPENING_BLOCK, CLAIM_SHA),
+        (b"n2" + CLAIM.encode()[2:], OPENING_BLOCK, CLAIM_SHA),
+        (CLAIM.encode(), OPENING_BLOCK, BLOCK),
+        (
+            CLAIM.replace(HOTKEY, SECOND).encode(),
+            OPENING_BLOCK,
+            hashlib.sha256(CLAIM.replace(HOTKEY, SECOND).encode()).hexdigest(),
+        ),
     )
 ]
 
@@ -436,7 +625,8 @@ LICENSED = [
 
 
 def queues() -> list[dict]:
-    """Runs with little room, with one test left, with a quiet domain, and with nothing else in them."""
+    """Runs with little room, with one to three codecs beside the entries, with a quiet domain, and with nothing else
+    in them."""
     cases = []
     for seed in range(20):
         rng = random.Random(seed)
@@ -446,19 +636,418 @@ def queues() -> list[dict]:
             {
                 "queue": queue,
                 "running": [[f"r{n}", rng.choice(formats.DOMAINS)] for n in range(rng.choice([0, 0, 1, 4, 12]))],
-                "holders": [domain for domain in formats.DOMAINS if rng.random() < 0.5],
+                "codecs": {domain: rng.choice([1, 2, 3]) for domain in formats.DOMAINS},
                 "round_bytes": size,
-                "tests_left": {domain: rng.choice([0, 1, 100]) for domain in formats.DOMAINS},
             }
         )
     return cases
 
 
+def _report(code: str = "ok", size: int | None = 1_000, sha: str = HASH, fuel: str | None = "500") -> dict:
+    return {
+        "code": code,
+        "compile_ms": 1,
+        "compressed": None,
+        "fuel": None if code != "ok" else fuel,
+        "machine": "linux",
+        "memory": 1_024,
+        "output": None if code != "ok" or size is None else {"sha256": sha, "size": size},
+        "run_ms": 1,
+        "v": 1,
+        "wasmtime": "48.0.12",
+    }
+
+
+def _bundle(hotkey: str, block: int, cutoff_round: int, state: str = "admitted", reason: str | None = None) -> dict:
+    return {
+        "block": block,
+        "cutoff_round": cutoff_round,
+        "domains": "n",
+        "entry": f"{hotkey}:{block}",
+        "hotkey": hotkey,
+        "manifest": HASH,
+        "reason": reason,
+        "rules": HASH,
+        "state": state,
+    }
+
+
+def _histories() -> list[dict]:
+    """Histories covering start, record, growth, expiry, X_HASH challenger refusal and all five R_ codes."""
+    entry_a, entry_b = f"{HOTKEY}:100", f"{SECOND}:200"
+    short = {"growth_rounds": 2, "sealed_rounds": 1, "term_rounds": 2}
+    # 1. Record, growth, then beaten (R_BEATEN), then holder fails a task (R_FAILED).
+    h1 = {
+        "rules_override": short,
+        "steps": [
+            {
+                "bundles": [_bundle(HOTKEY, 100, 0, "committed")],
+                "outcomes": {},
+                "registered": [HOTKEY, SECOND],
+                "round": 0,
+                "tasks": 24,
+            },
+            {
+                "bundles": [_bundle(HOTKEY, 100, 0), _bundle(SECOND, 200, 1, "committed")],
+                "outcomes": {entry_a: 80_000},
+                "registered": [HOTKEY, SECOND],
+                "round": 1,
+                "tasks": 24,
+            },
+            {
+                "bundles": [_bundle(HOTKEY, 100, 0), _bundle(SECOND, 200, 1)],
+                "outcomes": {entry_a: 80_000, entry_b: 60_000},
+                "registered": [HOTKEY, SECOND],
+                "round": 2,
+                "tasks": 24,
+            },
+            {
+                "bundles": [_bundle(HOTKEY, 100, 0), _bundle(SECOND, 200, 1)],
+                "outcomes": {entry_a: 80_000, f"{entry_b}@3:0": "X_HASH", entry_b: 60_000},
+                "registered": [HOTKEY, SECOND],
+                "round": 3,
+                "tasks": 24,
+            },
+        ],
+    }
+    # 2. Holder leaves registration (R_LEFT), while challenger fails with X_HASH.
+    h2 = {
+        "rules_override": short,
+        "steps": [
+            {
+                "bundles": [_bundle(HOTKEY, 100, 0, "committed")],
+                "outcomes": {},
+                "registered": [HOTKEY, SECOND],
+                "round": 0,
+                "tasks": 24,
+            },
+            {
+                "bundles": [_bundle(HOTKEY, 100, 0), _bundle(SECOND, 200, 1, "committed")],
+                "outcomes": {entry_a: 80_000},
+                "registered": [HOTKEY, SECOND],
+                "round": 1,
+                "tasks": 24,
+            },
+            {
+                "bundles": [_bundle(HOTKEY, 100, 0), _bundle(SECOND, 200, 1)],
+                "outcomes": {entry_a: 80_000, f"{entry_b}@2:0": "X_HASH", entry_b: 90_000},
+                "registered": [SECOND],
+                "round": 2,
+                "tasks": 24,
+            },
+        ],
+    }
+    # 3. Holder disqualified for R_BROKEN_TERMS and R_NOT_REBUILT.
+    h_terms = [
+        {
+            "rules_override": short,
+            "steps": [
+                {
+                    "bundles": [_bundle(HOTKEY, 100, 0, "committed")],
+                    "outcomes": {},
+                    "registered": [HOTKEY],
+                    "round": 0,
+                    "tasks": 24,
+                },
+                {
+                    "bundles": [_bundle(HOTKEY, 100, 0)],
+                    "outcomes": {entry_a: 80_000},
+                    "registered": [HOTKEY],
+                    "round": 1,
+                    "tasks": 24,
+                },
+                {
+                    "bundles": [_bundle(HOTKEY, 100, 0, "refused", reason)],
+                    "outcomes": {},
+                    "registered": [HOTKEY],
+                    "round": 2,
+                    "tasks": 24,
+                },
+            ],
+        }
+        for reason in ("R_BROKEN_TERMS", "R_NOT_REBUILT")
+    ]
+    return [h1, h2, *h_terms]
+
+
+COST_CASES = [
+    {"framing_bytes": 0, "patch_bytes": 100_000, "unpacker_bytes": 485_700},
+    {"framing_bytes": 0, "patch_bytes": 100_000, "unpacker_bytes": 485_701},
+    {"framing_bytes": 340, "patch_bytes": 100_000, "unpacker_bytes": 485_701},
+    {"framing_bytes": 0, "patch_bytes": 0, "unpacker_bytes": 1},
+    {"framing_bytes": 0, "patch_bytes": 500, "unpacker_bytes": 100},
+    {"framing_bytes": 0, "patch_bytes": 500, "unpacker_bytes": 101},
+    {"framing_bytes": 0, "patch_bytes": 0, "unpacker_bytes": 0},
+    {"framing_bytes": 0, "patch_bytes": -1, "unpacker_bytes": 100},
+    {"framing_bytes": -1, "patch_bytes": 100, "unpacker_bytes": 100},
+    {"framing_bytes": 0, "patch_bytes": 100, "unpacker_bytes": -1},
+]
+
+JOB_CHALLENGER = {
+    "domain": "native",
+    "entry": f"{HOTKEY}:100",
+    "index": 0,
+    "rival": "start:native",
+    "role": "challenger",
+    "round": 3,
+}
+JOB_HOLDER = {"domain": "native", "entry": f"{HOTKEY}:100", "index": 0, "rival": None, "role": "holder", "round": 3}
+RESULT_ROW_CASES = [
+    {
+        "charged_bytes": 4_857,
+        "expected_sha256": HASH,
+        "framing_bytes": 0,
+        "job": JOB_CHALLENGER,
+        "pack": _report("ok", 100_000, BLOCK, "900"),
+        "rival_cost": 120_000,
+        "unpack": _report("ok", 200_000, HASH, "400"),
+    },
+    {
+        "charged_bytes": 4_857,
+        "expected_sha256": HASH,
+        "framing_bytes": 0,
+        "job": JOB_CHALLENGER,
+        "pack": _report("ok", 100_000, BLOCK, "900"),
+        "rival_cost": 120_000,
+        "unpack": _report("ok", 200_000, BLOCK, "400"),
+    },
+    {
+        "charged_bytes": 4_857,
+        "expected_sha256": HASH,
+        "framing_bytes": 0,
+        "job": JOB_CHALLENGER,
+        "pack": _report("ok", 100_000, BLOCK, "900"),
+        "rival_cost": None,
+        "unpack": _report("ok", 200_000, BLOCK, "400"),
+    },
+    {
+        "charged_bytes": 4_857,
+        "expected_sha256": HASH,
+        "framing_bytes": 0,
+        "job": JOB_HOLDER,
+        "pack": _report("ok", 100_000, BLOCK, "900"),
+        "rival_cost": None,
+        "unpack": _report("ok", 200_000, BLOCK, "400"),
+    },
+    {
+        "charged_bytes": 4_857,
+        "expected_sha256": HASH,
+        "framing_bytes": 0,
+        "job": JOB_CHALLENGER,
+        "pack": _report("X_FUEL", None, HASH, None),
+        "rival_cost": 120_000,
+        "unpack": None,
+    },
+    {
+        "charged_bytes": 4_857,
+        "expected_sha256": HASH,
+        "framing_bytes": 0,
+        "job": JOB_CHALLENGER,
+        "pack": _report("ok", 100_000, BLOCK, "900"),
+        "rival_cost": 120_000,
+        "unpack": _report("X_MEMORY", None, HASH, None),
+    },
+    {
+        "charged_bytes": 4_857,
+        "expected_sha256": HASH,
+        "framing_bytes": 340,
+        "job": JOB_CHALLENGER,
+        "pack": _report("ok", 100_000, BLOCK, "900"),
+        "rival_cost": 120_000,
+        "unpack": _report("ok", 200_000, HASH, "400"),
+    },
+    {
+        "charged_bytes": 4_857,
+        "expected_sha256": HASH,
+        "framing_bytes": 340,
+        "job": JOB_HOLDER,
+        "pack": _report("ok", 100_000, BLOCK, "900"),
+        "rival_cost": 120_000,
+        "unpack": _report("ok", 200_000, HASH, "400"),
+    },
+    {
+        "charged_bytes": 4_857,
+        "expected_sha256": HASH,
+        "framing_bytes": 0,
+        "job": {"domain": "native", "entry": "start:native", "index": 0, "rival": None, "role": "start", "round": 3},
+        "pack": _report("ok", 100_000, BLOCK, "900"),
+        "rival_cost": 120_000,
+        "unpack": _report("ok", 200_000, HASH, "400"),
+    },
+    {
+        "charged_bytes": 4_857,
+        "expected_sha256": HASH,
+        "framing_bytes": 0,
+        "job": JOB_CHALLENGER,
+        "pack": _report("X_FUEL", None, HASH, None),
+        "rival_cost": 2_000_000_000_000,
+        "unpack": None,
+    },
+    {
+        "charged_bytes": 4_857,
+        "expected_sha256": HASH.upper(),
+        "framing_bytes": 0,
+        "job": JOB_CHALLENGER,
+        "pack": _report("X_FUEL", None, HASH, None),
+        "rival_cost": 120_000,
+        "unpack": None,
+    },
+    {
+        "charged_bytes": 4_857,
+        "expected_sha256": HASH,
+        "framing_bytes": 0,
+        "job": JOB_CHALLENGER,
+        "pack": _report("NOPE", None, HASH, None),
+        "rival_cost": 120_000,
+        "unpack": None,
+    },
+]
+
+WEIGHTS_CASES = [
+    {
+        "block": 10_800,
+        "claims": {},
+        "domain_shares": {},
+        "owner": OWNER,
+        "registered": [OWNER, HOTKEY, SECOND],
+        "round": 0,
+        "team": [],
+        "version_key": 1,
+    },
+    {
+        "block": 10_800,
+        "claims": {"native": 50_000},
+        "domain_shares": {"android": {}, "native": {HOTKEY: 500_000}, "weights": {}},
+        "owner": OWNER,
+        "registered": [OWNER, HOTKEY, SECOND],
+        "round": 1,
+        "team": [],
+        "version_key": 1,
+    },
+    {
+        "block": 10_800,
+        "claims": {},
+        "domain_shares": {"android": {}, "native": {HOTKEY: 5, SECOND: 200_000}, "weights": {HOTKEY: 3}},
+        "owner": OWNER,
+        "registered": [OWNER, HOTKEY, SECOND],
+        "round": 2,
+        "team": [SECOND],
+        "version_key": 1,
+    },
+    {
+        "block": 10_800,
+        "claims": {},
+        "domain_shares": {
+            "android": {HOTKEY: 1_000_000},
+            "native": {HOTKEY: 1_000_000},
+            "weights": {HOTKEY: 1_000_000},
+        },
+        "owner": OWNER,
+        "registered": [OWNER, HOTKEY],
+        "round": 3,
+        "team": [],
+        "version_key": 1,
+    },
+    {
+        "block": 10_800,
+        "claims": {},
+        "domain_shares": {"native": {HOTKEY: 500_000}},
+        "owner": OWNER,
+        "registered": [HOTKEY],
+        "round": 3,
+        "team": [],
+        "version_key": 1,
+    },
+    {
+        "block": 10_800,
+        "claims": {},
+        "domain_shares": {"native": {HOTKEY: 3}},
+        "owner": OWNER,
+        "registered": [OWNER, HOTKEY],
+        "round": 4,
+        "team": [],
+        "version_key": 1,
+    },
+    {
+        "block": 10_800,
+        "claims": {},
+        "domain_shares": {"native": {HOTKEY: 500_000, OWNER: 200_000}},
+        "owner": OWNER,
+        "registered": [OWNER, HOTKEY],
+        "round": 4,
+        "team": [OWNER],
+        "version_key": 1,
+    },
+    {
+        "block": 10_800,
+        "claims": {},
+        "domain_shares": {"native": {HOTKEY: 400_000, SECOND: 400_000}},
+        "owner": OWNER,
+        "registered": [OWNER, HOTKEY],
+        "round": 4,
+        "team": [],
+        "version_key": 1,
+    },
+    {
+        "block": 10_800,
+        "claims": {},
+        "domain_shares": {"native": {HOTKEY: 1_000_001}},
+        "owner": OWNER,
+        "registered": [OWNER, HOTKEY],
+        "round": 4,
+        "team": [],
+        "version_key": 1,
+    },
+    {
+        "block": 10_800,
+        "claims": {},
+        "domain_shares": {"nativ": {HOTKEY: 100_000}},
+        "owner": OWNER,
+        "registered": [OWNER, HOTKEY],
+        "round": 4,
+        "team": [],
+        "version_key": 1,
+    },
+    {
+        "block": 10_800,
+        "claims": {"native": 300_001},
+        "domain_shares": {},
+        "owner": OWNER,
+        "registered": [OWNER, HOTKEY],
+        "round": 4,
+        "team": [],
+        "version_key": 1,
+    },
+    {
+        "domain_shares": {},
+        "mechanism_domains": {"native": 1_000_001},
+        "owner": OWNER,
+        "registered": [OWNER, HOTKEY],
+    },
+]
+
+TO_U16_CASES = [
+    {"hotkeys": [OWNER, HOTKEY, SECOND], "owner": OWNER, "vector": {OWNER: 1_000_000}},
+    {"hotkeys": [OWNER, HOTKEY, SECOND], "owner": OWNER, "vector": {HOTKEY: 1_165, OWNER: 655_350, SECOND: 3_115}},
+    {"hotkeys": [OWNER, HOTKEY], "owner": OWNER, "vector": {HOTKEY: 4, OWNER: 999_996}},
+    {"hotkeys": [OWNER, HOTKEY], "owner": OWNER, "vector": {HOTKEY: 600_000, OWNER: 100_000, SECOND: 300_000}},
+    {"hotkeys": [HOTKEY, SECOND], "owner": OWNER, "vector": {HOTKEY: 500_000, OWNER: 500_000}},
+    {"raw_u16": [34_342, 17_171]},
+    {"raw_u16": [32_768, 16_384]},
+    {"hotkeys": [OWNER, HOTKEY, SECOND], "owner": OWNER, "vector": {HOTKEY: 7, OWNER: 917_490, SECOND: 82_503}},
+    {"hotkeys": [HOTKEY, OWNER], "owner": OWNER, "vector": {HOTKEY: 600_000, OWNER: 100_000, SECOND: 300_000}},
+    {"raw_u16": [0, 0]},
+    {"raw_u16": [32_766, 5_461]},
+    {"raw_u16": [32_770, 3_277]},
+]
+
 N = P["sample_bytes"]
+RECORD = {"domain": "native", "kind": "record", "round": 0, "credit_ppm": 46_043}
+DRY = P["dry_rounds"]
 CASES = {
     "decode": [{"hex": text.encode().hex()} for text in JSON] + [{"hex": b'{"a":"'.hex() + "ff" + b'"}'.hex()}],
-    "digest": [{"name": name, "hex": raw({"v": 1}).encode().hex()} for name in formats.FILES]
-    + [{"name": "rules", "hex": ""}],
+    "digest": [{"name": name, "hex": raw({"v": 1}).encode().hex()} for name in formats.FILES if name != "receipt"]
+    + [{"name": "rules", "hex": ""}, {"name": "receipt", "hex": raw({"v": 1}).encode().hex()}],
     "tagged": [
         {"kind": "seen", "parts": [HOTKEY, HASH]},
         {"kind": "tie", "parts": [BLOCK, HOTKEY]},
@@ -474,7 +1063,11 @@ CASES = {
     "project": [{"source": s, "name": n, "addresses": a} for s, n, a in PROJECTS],
     "eligible": [{"candidate": row, "cutoff_time": CUTOFF} for row in ELIGIBLE],
     "order": [{"candidates": supply(random.Random(seed)), "block_hash": f"{seed:064x}"} for seed in range(4)]
-    + [{"candidates": [], "block_hash": BLOCK}, {"candidates": [], "block_hash": "0x" + BLOCK}],
+    + [
+        {"candidates": [], "block_hash": BLOCK},
+        {"candidates": [], "block_hash": "0x" + BLOCK},
+        {"candidates": [], "block_hash": ""},
+    ],
     "fix": rounds(),
     "is_entry": [
         {"fields": fields}
@@ -514,7 +1107,75 @@ CASES = {
     "sample_offset": [
         {"block_hash": BLOCK, "project": "huggingface:some-org", "revision": COMMIT, "length": length}
         for length in (N - 1, N, N + 3, N + 4, 10 * N, 10**12)
+    ]
+    + [
+        {"block_hash": "", "project": "huggingface:some-org", "revision": COMMIT, "length": 2 * N},
+        {"block_hash": "0x" + BLOCK, "project": "huggingface:some-org", "revision": COMMIT, "length": 2 * N},
     ],
+    "job_limits": [
+        {"kind": kind, "new_bytes": new, "old_bytes": old}
+        for kind in ("pack", "unpack", "check")
+        for old, new in ((0, 0), (0, 1), (MIB - 1, 1), (MIB, 1), (P["max_task_bytes"] - MIB, MIB), (-1, 5))
+    ],
+    "cost": COST_CASES,
+    "result_row": RESULT_ROW_CASES,
+    "credit": [{"saving_ppm": s} for s in (0, 10_000, 45_000, 100_000, 250_000, 500_000, -1, 500_001)],
+    "shares": [
+        {"line": [], "round": 0},
+        {"line": [{"gains": [], "hotkey": None}], "round": 3},
+        *(
+            {
+                "line": [
+                    {"gains": [], "hotkey": None},
+                    {"gains": [[0, 46_043, P["decay_ppb"]]], "hotkey": HOTKEY},
+                    {"gains": [[3, 50_000, P["decay_ppb"]]], "hotkey": SECOND},
+                ],
+                "round": r,
+            }
+            for r in (3, 33, 5_000)
+        ),
+        {
+            "line": [
+                {"gains": [], "hotkey": None},
+                {"gains": [[0, 300_000, P["decay_ppb"]]], "hotkey": HOTKEY},
+            ],
+            "round": 0,
+        },
+    ],
+    "domain_shares": [
+        {
+            "line": [{"gains": [[0, RECORD["credit_ppm"], P["decay_ppb"]]], "hotkey": HOTKEY}],
+            "book": [RECORD, *more],
+            "domain": "native",
+            "round": day,
+            "ran": int(ran),
+        }
+        for day, ran, more in [
+            (DRY - 1, False, []),
+            (DRY, True, []),
+            (DRY, False, [RECORD | {"round": DRY + 1}]),
+            (DRY, True, [RECORD | {"round": DRY, "credit_ppm": 0}]),
+            (DRY, True, [RECORD | {"round": DRY}]),
+        ]
+    ],
+    "steer": [
+        {"preferences": {}, "previous": {}, "stakes": {"w1": 1_000}},
+        {"preferences": {"w1": {"native": 1_000_000}}, "previous": {}, "stakes": {"w1": 100, "w2": 900}},
+        {
+            "preferences": {"w1": {"native": 1_000_000}, "w2": {"native": 1_000_000}},
+            "previous": {},
+            "stakes": {"w1": 50, "w2": 50, "w3": 900},
+        },
+        {
+            "preferences": {"w1": {"android": 500_000, "native": 500_000, "weights": 500_000}},
+            "previous": {"android": 150_000, "native": 150_000, "weights": 0},
+            "stakes": {"w1": 1_000},
+        },
+        {"preferences": {"w1": {"unknown": 100}}, "previous": {}, "stakes": {"w1": 100}},
+    ],
+    "weights": WEIGHTS_CASES,
+    "to_u16": TO_U16_CASES,
+    "step": _histories(),
 }
 
 

@@ -1,3 +1,4 @@
+import hashlib
 import random
 
 import pytest
@@ -9,9 +10,10 @@ from spec.entries import (
     drand_time,
     enter,
     is_entry,
+    is_reveal,
     licensed,
     open_claim,
-    order,
+    place,
     round_of,
     season,
     starts,
@@ -96,7 +98,7 @@ def test_a_hotkey_needs_a_place_and_has_one_entry_per_season():
     good, early = sealed(CUTOFF_TIME + SEAL), sealed(CUTOFF_TIME)
     refused("C_UNREGISTERED", judged, good, registered=False)
     refused("C_SECOND", judged, good, entered=True)
-    # A second entry never uses up a test, so this reason comes first.
+    # A second entry is not counted in its season (`NO_ENTRY` in spec/records.py), so this reason comes first.
     refused("C_SECOND", judged, early, entered=True)
 
 
@@ -144,6 +146,73 @@ def test_a_claim_that_opens_after_the_last_moment_is_late_whatever_it_says():
     refused("C_LATE", opened, None, opens=CUTOFF_TIME + 3)
 
 
+# --- Hash-first mode (time_lock = 0, X12 fallback) ---
+
+HASH_FIRST = P | {"time_lock": 0}
+CLAIM_SHA = hashlib.sha256(CLAIM.encode()).hexdigest()
+COMMIT_HASH_TEXT = write_text("c", CLAIM_SHA)
+OPENING_CUTOFF = FIRST + P["sealed_rounds"] * P["round_blocks"]
+
+
+def test_hash_first_cutoff_accepts_only_one_claim_hash():
+    assert P["time_lock"] == 1
+    enter([raw(COMMIT_HASH_TEXT)], True, False, CUTOFF_TIME, BLOCK_SECONDS, HASH_FIRST)
+    refused("C_UNREGISTERED", enter, [raw(COMMIT_HASH_TEXT)], False, False, CUTOFF_TIME, BLOCK_SECONDS, HASH_FIRST)
+    refused("C_SECOND", enter, [raw(COMMIT_HASH_TEXT)], True, True, CUTOFF_TIME, BLOCK_SECONDS, HASH_FIRST)
+    refused("C_EARLY", enter, [raw(CLAIM)], True, False, CUTOFF_TIME, BLOCK_SECONDS, HASH_FIRST)
+    refused("C_VERSION", enter, [raw(f"n2c|{CLAIM_SHA}")], True, False, CUTOFF_TIME, BLOCK_SECONDS, HASH_FIRST)
+    for bad in (
+        [],
+        sealed(CUTOFF_TIME + SEAL),
+        [raw(COMMIT_HASH_TEXT)] * 2,
+        [raw(write_text("t", 1, HASH))],
+        [["raw", "ff", None]],
+    ):
+        refused("C_FORMAT", enter, bad, True, False, CUTOFF_TIME, BLOCK_SECONDS, HASH_FIRST)
+
+
+def test_hash_first_opening_checks_window_format_version_hash_and_hotkey():
+    def reveal(content, block=OPENING_CUTOFF, expected=CLAIM_SHA, who=HOTKEY):
+        return open_claim(
+            content,
+            0,
+            0,
+            who,
+            HASH_FIRST,
+            claim_hash=expected,
+            reveal_block=block,
+            opening_cutoff=OPENING_CUTOFF,
+        )
+
+    assert reveal(CLAIM.encode(), block=OPENING_CUTOFF) == ("r", "nw", HASH, HOTKEY, "https://example.org/codec/7")
+    assert reveal(CLAIM.encode(), block=OPENING_CUTOFF + P["open_blocks"])[0] == "r"
+
+    refused("C_EARLY", reveal, CLAIM.encode(), block=OPENING_CUTOFF - 1)
+    refused("C_LATE", reveal, CLAIM.encode(), block=OPENING_CUTOFF + P["open_blocks"] + 1)
+    refused("C_LATE", reveal, None, block=None)
+    refused("C_FORMAT", reveal, None, block=OPENING_CUTOFF)
+    refused("C_FORMAT", reveal, b"\xff", block=OPENING_CUTOFF)
+    refused("C_FORMAT", reveal, COMMIT_HASH_TEXT.encode(), block=OPENING_CUTOFF)
+    refused("C_VERSION", reveal, b"n2" + CLAIM.encode()[2:], block=OPENING_CUTOFF)
+    other_claim = write_text("r", "nw", HASH, HOTKEY, "https://example.org/codec/8").encode()
+    refused("C_MISMATCH", reveal, other_claim, block=OPENING_CUTOFF)
+    other_key_claim = write_text("r", "nw", HASH, OTHER, "https://example.org/codec/7")
+    refused(
+        "C_MISMATCH",
+        reveal,
+        other_key_claim.encode(),
+        block=OPENING_CUTOFF,
+        expected=hashlib.sha256(other_key_claim.encode()).hexdigest(),
+    )
+
+    assert is_reveal([raw(CLAIM)], CLAIM_SHA)
+    assert not is_reveal([raw(other_claim.decode())], CLAIM_SHA)
+    assert not is_reveal([raw(COMMIT_HASH_TEXT)], CLAIM_SHA)
+    assert not is_reveal(sealed(CUTOFF_TIME + SEAL), CLAIM_SHA)
+    assert not is_reveal([["raw", "not-hex!", None]], CLAIM_SHA)
+    assert not is_reveal([["raw", "ff", None]], CLAIM_SHA)
+
+
 # --- Licence of a bundle ---
 
 
@@ -181,17 +250,19 @@ def test_entries_come_in_the_order_of_their_commitments_and_ours_last():
     want = ["b", *sorted("ac", key=lambda k: tagged("tie", hashes[0], k)), "d", "team1", "team2"]
     for _ in range(10):
         random.shuffle(rows)
-        assert [r["hotkey"] for r in order(rows, hashes, ["team1", "team2"])] == want
+        rows.sort(key=lambda row: place(row, hashes[row["cutoff_round"]], ["team1", "team2"]))
+        assert [row["hotkey"] for row in rows] == want
 
 
 MIB = 1 << 20
 ROUND = {"native": 1700 * MIB, "android": 800 * MIB, "weights": 400 * MIB}
 
 
-def run(queue, *, running=(), holders=(), sealed_bytes=None, left=None, round_bytes=ROUND):
+def run(queue, *, running=(), holders=(), growing=(), sealed_bytes=None, round_bytes=ROUND):
+    """`holders` are the domains with a record holder beside the start line; in `growing` the one before it runs too."""
     past = {(e, d): (sealed_bytes or {}).get(e, 3 * ROUND[d]) for e, d in queue}
-    left = left or dict.fromkeys(ROUND, P["max_entries"])
-    return starts(queue, list(running), set(holders), round_bytes, past, left, P)
+    codecs = {d: 1 + (d in holders) + (d in growing) for d in ROUND}
+    return starts(queue, list(running), codecs, round_bytes, past, P)
 
 
 def test_everybody_starts_while_there_is_room():
@@ -213,6 +284,10 @@ def test_running_entries_and_holders_count_and_go_on():
     full = [(str(i), "weights") for i in range(fits - 1)]
     assert run([("a", "weights")], running=full, sealed_bytes={"a": 0}) == [("a", "weights")]
     assert run([("a", "weights")], running=full, sealed_bytes={"a": 0}, holders=["native"]) == []
+    # The holder of a small domain fits. The one before it, which runs while the holder's pay grows, is one too many.
+    fewer = full[: -ROUND["android"] // ROUND["weights"]]
+    assert run([("a", "weights")], running=fewer, sealed_bytes={"a": 0}, holders=["android"]) == [("a", "weights")]
+    assert run([("a", "weights")], running=fewer, sealed_bytes={"a": 0}, holders=["android"], growing=["android"]) == []
 
 
 def test_if_nothing_else_runs_the_first_starts_anyway():
@@ -225,12 +300,6 @@ def test_a_domain_without_tasks_starts_nobody():
     quiet = ROUND | {"android": 0}
     assert run([("a", "android"), ("b", "weights")], round_bytes=quiet) == [("b", "weights")]
     assert run([("a", "android")], round_bytes=quiet) == []
-
-
-def test_no_test_left_in_the_season():
-    queue = [("a", "weights"), ("b", "weights"), ("c", "android")]
-    assert run(queue, left=ROUND | {"weights": 1}) == [("a", "weights"), ("c", "android")]
-    assert run(queue[:2], left=ROUND | {"weights": 0}) == []
 
 
 def test_random_queues_keep_order_and_room():

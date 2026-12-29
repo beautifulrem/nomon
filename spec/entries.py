@@ -5,6 +5,8 @@ A field of a commitment is [kind, bytes in hex, drand round]. The kind is "raw",
 one has a round.
 """
 
+import hashlib
+
 from .codes import Refused
 from .formats import read_text, tagged
 from .params import names
@@ -51,6 +53,17 @@ def is_entry(fields: list) -> bool:
     return not letters or not letters <= {"l", "t", "s"}
 
 
+def is_reveal(fields: list, claim_hash: str) -> bool:
+    """Whether a raw commitment in hash-first mode is the reveal of `claim_hash` rather than a new entry."""
+    if len(fields) != 1 or fields[0][0] != "raw":
+        return False
+    try:
+        raw = bytes.fromhex(fields[0][1])
+        return hashlib.sha256(raw).hexdigest() == claim_hash and read_text(raw.decode())[0] == "r"
+    except ValueError:
+        return False
+
+
 def enter(
     fields: list, registered: bool, entered: bool, cutoff_time: int, block_seconds: int, p: dict[str, int]
 ) -> None:
@@ -59,29 +72,68 @@ def enter(
         raise Refused("C_UNREGISTERED")
     if entered:
         raise Refused("C_SECOND")
-    if len(fields) != 1 or fields[0][0] != "sealed":
-        raise Refused("C_FORMAT", "not one time-locked field")
-    if drand_time(fields[0][2]) < cutoff_time + p["sealed_rounds"] * p["round_blocks"] * block_seconds:
-        raise Refused("C_EARLY")
-
-
-def open_claim(content: bytes | None, drand_round: int, last_moment: int, hotkey: str) -> tuple:
-    """Fields of the claim in a seal, or a refusal. `content` is None if the round's signature does not open it.
-
-    `last_moment` is the time of the block `open_blocks` after the cutoff of the opening round.
-    """
-    if drand_time(drand_round) > last_moment:
-        raise Refused("C_LATE")
+    if p["time_lock"]:
+        if len(fields) != 1 or fields[0][0] != "sealed":
+            raise Refused("C_FORMAT", "not one time-locked field")
+        if drand_time(fields[0][2]) < cutoff_time + p["sealed_rounds"] * p["round_blocks"] * block_seconds:
+            raise Refused("C_EARLY")
+        return
+    if len(fields) != 1 or fields[0][0] != "raw":
+        raise Refused("C_FORMAT", "not one raw field")
     try:
-        text = (content or b"").decode()
+        kind = read_text(bytes.fromhex(fields[0][1]).decode())[0]
+    except UnicodeDecodeError:
+        raise Refused("C_FORMAT", "not a text") from None
+    if kind == "r":
+        raise Refused("C_EARLY", "claim is not sealed")
+    if kind != "c":
+        raise Refused("C_FORMAT", "not a claim hash")
+
+
+def _parse_claim(content: bytes | None, hotkey: str, claim_hash: str | None = None) -> tuple:
+    if content is None:
+        raise Refused("C_FORMAT", "not a text")
+    try:
+        text = content.decode()
     except UnicodeDecodeError:
         raise Refused("C_FORMAT", "not a text") from None
     claim = read_text(text)
     if claim[0] != "r":
         raise Refused("C_FORMAT", "not a claim")
+    if claim_hash is not None and hashlib.sha256(content).hexdigest() != claim_hash:
+        raise Refused("C_MISMATCH", "claim does not match the hash")
     if claim[3] != hotkey:
         raise Refused("C_MISMATCH", "names another hotkey")
     return claim
+
+
+def open_claim(
+    content: bytes | None,
+    drand_round: int,
+    last_moment: int,
+    hotkey: str,
+    p: dict[str, int] | None = None,
+    *,
+    claim_hash: str | None = None,
+    reveal_block: int | None = None,
+    opening_cutoff: int = 0,
+) -> tuple:
+    """Fields of an opened claim, whether time-locked or hash-first.
+
+    `content` is None if the round's signature does not open a seal or no reveal arrived. `last_moment` is the time of
+    the block `open_blocks` after the cutoff of the opening round.
+    """
+    if p is None or p["time_lock"]:
+        if drand_time(drand_round) > last_moment:
+            raise Refused("C_LATE")
+        return _parse_claim(content, hotkey)
+    if claim_hash is None:
+        raise ValueError("hash-first opening needs claim_hash")
+    if reveal_block is not None and reveal_block < opening_cutoff:
+        raise Refused("C_EARLY")
+    if reveal_block is None or reveal_block > opening_cutoff + p["open_blocks"]:
+        raise Refused("C_LATE")
+    return _parse_claim(content, hotkey, claim_hash)
 
 
 # --- Bundle ---
@@ -100,38 +152,32 @@ def licensed(licence: str, text_bytes: int | None) -> None:
 # --- Order and queue ---
 
 
-def order(rows: list[dict], cutoff_hashes: dict[int, str], team: list[str]) -> list[dict]:
-    """Rows of bundles.json in the order of their commitments. Our own come last, as networks.toml lists them."""
-
-    def key(row: dict) -> tuple:
-        hotkey = row["hotkey"]
-        ours = team.index(hotkey) + 1 if hotkey in team else 0
-        return ours, row["block"], tagged("tie", cutoff_hashes[row["cutoff_round"]], hotkey)
-
-    return sorted(rows, key=key)
+def place(row: dict, cutoff_hash: str, team: list[str]) -> list:
+    """Sorts rows of bundles.json in the order of their commitments. Our own come last, as networks.toml lists them."""
+    hotkey = row["hotkey"]
+    return [team.index(hotkey) + 1 if hotkey in team else 0, row["block"], tagged("tie", cutoff_hash, hotkey)]
 
 
 def starts(
     queue: list[tuple[str, str]],
     running: list[tuple[str, str]],
-    holders: set[str],
+    codecs: dict[str, int],
     round_bytes: dict[str, int],
     sealed_bytes: dict[tuple[str, str], int],
-    tests_left: dict[str, int],
     p: dict[str, int],
 ) -> list[tuple[str, str]]:
-    """Which waiting entries, each as (entry, domain), begin in this run. `queue` is in the order of `order`.
+    """Which waiting entries, each as (entry, domain), begin in this run. `queue` is in the order of `place`.
 
-    `holders` are the domains with a record holder beside the start line. `round_bytes` are old and new trees of this
-    round's tasks, `sealed_bytes` those of the rounds that an entry was sealed in. A domain without tasks starts nobody.
+    `codecs` counts those that run in a domain beside the entries: the start line, the holder, and sometimes the one
+    before it. `round_bytes` are old and new trees of this round's tasks, `sealed_bytes` those of the rounds that an
+    entry was sealed in. A domain without tasks starts nobody.
     """
-    left = dict(tests_left)
-    load = sum(size * (1 + (domain in holders)) for domain, size in round_bytes.items())
+    load = sum(size * codecs[domain] for domain, size in round_bytes.items())
     load += sum(round_bytes[domain] for _, domain in running)
     started, first = [], None
     closed = {domain for domain, size in round_bytes.items() if not size}
     for entry, domain in queue:
-        if domain in closed or not left[domain]:
+        if domain in closed:
             continue
         first = first or (entry, domain)
         more = round_bytes[domain] + sealed_bytes[entry, domain]
@@ -139,6 +185,5 @@ def starts(
             closed.add(domain)
             continue
         load += more
-        left[domain] -= 1
         started.append((entry, domain))
     return started if started or running or not first else [first]

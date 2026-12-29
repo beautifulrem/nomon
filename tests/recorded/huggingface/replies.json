@@ -1,0 +1,407 @@
+{
+ "list": [
+  {
+   "id": "example/gated",
+   "gated": "manual",
+   "lastModified": "2026-12-24T11:09:30.000Z",
+   "likes": 0,
+   "sha": "651c6e9f9eae617f375acec02c0e2e787ce41bd5",
+   "downloads": 31,
+   "tags": [
+    "transformers",
+    "safetensors",
+    "speecht5",
+    "text-to-audio",
+    "saraiki",
+    "text-to-speech",
+    "tts",
+    "speech-synthesis",
+    "low-resource-language",
+    "accessibility",
+    "skr",
+    "dataset:example/saraiki-s2s-dataset",
+    "base_model:microsoft/speecht5_tts",
+    "base_model:finetune:microsoft/speecht5_tts",
+    "license:cc-by-nc-4.0",
+    "endpoints_compatible",
+    "region:us"
+   ],
+   "createdAt": "2026-09-19T16:49:20.000Z"
+  },
+  {
+   "id": "example/adapter",
+   "gated": false,
+   "lastModified": "2026-12-24T11:08:36.000Z",
+   "likes": 0,
+   "sha": "c754257769c375d582bfa16efe13de5909e1c0a4",
+   "downloads": 0,
+   "tags": [
+    "transformers",
+    "safetensors",
+    "medical",
+    "biology",
+    "reasoning",
+    "stem",
+    "usmle",
+    "unsloth",
+    "lora",
+    "trl",
+    "en",
+    "dataset:example/ago-stem-biology-sft-v2",
+    "dataset:FreedomIntelligence/medical-o1-reasoning-SFT",
+    "base_model:unsloth/gpt-oss-20b-unsloth-bnb-4bit",
+    "base_model:adapter:unsloth/gpt-oss-20b-unsloth-bnb-4bit",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ],
+   "createdAt": "2026-10-23T18:43:58.000Z"
+  },
+  {
+   "id": "example/closed-licence",
+   "gated": false,
+   "lastModified": "2026-12-24T11:08:33.000Z",
+   "likes": 0,
+   "sha": "8853d5d833a5d5b40d5a16da5bfea5ea3e4de46e",
+   "downloads": 37,
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_5_text",
+    "text-generation",
+    "linear-attention",
+    "gated-deltanet",
+    "recurrent",
+    "distillation",
+    "chat",
+    "character",
+    "conversational",
+    "qwen3.5",
+    "puppygirl",
+    "en",
+    "base_model:example/wag-2b",
+    "base_model:finetune:example/wag-2b",
+    "license:other",
+    "endpoints_compatible",
+    "region:us"
+   ],
+   "createdAt": "2026-12-23T00:08:51.000Z"
+  },
+  {
+   "id": "example/no-licence",
+   "gated": false,
+   "lastModified": "2026-12-24T11:08:17.000Z",
+   "likes": 0,
+   "sha": "30a30ab47d4272621cecf5d1b9cfa19fcc54899c",
+   "downloads": 32,
+   "tags": [
+    "transformers",
+    "safetensors",
+    "modernbert",
+    "token-classification",
+    "ner",
+    "torah",
+    "judaism",
+    "jewish-texts",
+    "sefaria",
+    "en",
+    "base_model:Sefaria/BERURIA",
+    "base_model:finetune:Sefaria/BERURIA",
+    "endpoints_compatible",
+    "region:us"
+   ],
+   "createdAt": "2026-12-22T17:39:02.000Z"
+  },
+  {
+   "id": "example-two/FinAI",
+   "gated": false,
+   "lastModified": "2026-12-24T09:41:03.000Z",
+   "likes": 1,
+   "sha": "4fc7928914634b1230c37b4b129c00ad60ce9ef0",
+   "downloads": 0,
+   "tags": [
+    "transformers",
+    "safetensors",
+    "finance",
+    "continual-learning",
+    "qwen3",
+    "causal-lm",
+    "ewc",
+    "text-generation",
+    "en",
+    "dataset:example/Finance-Instruct-500k",
+    "dataset:HuggingFaceTB/smoltalk2",
+    "dataset:FinanceMTEB/FOMC",
+    "dataset:FinanceMTEB/FinSent",
+    "dataset:FinanceMTEB/financial_phrasebank",
+    "dataset:FinanceMTEB/FiQA_ABSA",
+    "dataset:FinanceMTEB/ESG",
+    "base_model:Qwen/Qwen3-0.6B-Base",
+    "base_model:finetune:Qwen/Qwen3-0.6B-Base",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us"
+   ],
+   "createdAt": "2026-04-05T23:12:28.000Z"
+  },
+  {
+   "id": "example-one/silas-embedding-0.6b",
+   "gated": false,
+   "lastModified": "2026-12-24T08:37:45.000Z",
+   "likes": 1,
+   "sha": "4cac693eb304f2c38c7d5bae159432a2d243cc15",
+   "downloads": 21,
+   "tags": [
+    "sentence-transformers",
+    "safetensors",
+    "qwen3",
+    "feature-extraction",
+    "text-embeddings",
+    "retrieval",
+    "rag",
+    "example-one",
+    "silas",
+    "base_model:Qwen/Qwen3-Embedding-0.6B",
+    "base_model:finetune:Qwen/Qwen3-Embedding-0.6B",
+    "license:apache-2.0",
+    "text-embeddings-inference",
+    "endpoints_compatible",
+    "region:us"
+   ],
+   "createdAt": "2026-08-12T10:45:29.000Z"
+  }
+ ],
+ "tree example-one/silas-embedding-0.6b": [
+  {
+   "type": "directory",
+   "oid": "66a76208ef1e9cd24b62d07423878e1e97141273",
+   "size": 0,
+   "path": "1_Pooling",
+   "lastCommit": {
+    "id": "8d7058c7cf93378a875e4952f16ca69058bf314a",
+    "date": "2026-08-13T09:18:28.000Z"
+   }
+  },
+  {
+   "type": "file",
+   "oid": "8534df4c8918837239f3074dc139c57c6f50b948",
+   "size": 1749,
+   "path": "README.md",
+   "lastCommit": {
+    "id": "4cac693eb304f2c38c7d5bae159432a2d243cc15",
+    "date": "2026-12-24T08:37:45.000Z"
+   }
+  },
+  {
+   "type": "file",
+   "oid": "97c645d683b67a91175d8c5cae5cc218f0f57643",
+   "size": 1191586112,
+   "lfs": {
+    "oid": "059dc71681cfd135dac151d6ac8c886c7caea547fd027de9529310aef96e1330",
+    "size": 1191586112,
+    "pointerSize": 135
+   },
+   "path": "model.safetensors",
+   "lastCommit": {
+    "id": "ec6ff8cd0ce53783ddf60e2a8ea38e8d1d5d0716",
+    "date": "2026-12-24T00:44:23.000Z"
+   }
+  }
+ ],
+ "model Qwen/Qwen3-Embedding-0.6B": {
+  "id": "Qwen/Qwen3-Embedding-0.6B",
+  "sha": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+  "tags": [
+   "sentence-transformers",
+   "safetensors",
+   "qwen3",
+   "text-generation",
+   "transformers",
+   "sentence-similarity",
+   "feature-extraction",
+   "text-embeddings-inference",
+   "arxiv:2506.05176",
+   "base_model:Qwen/Qwen3-0.6B-Base",
+   "base_model:finetune:Qwen/Qwen3-0.6B-Base",
+   "license:apache-2.0",
+   "endpoints_compatible",
+   "deploy:sagemaker",
+   "deploy:azure",
+   "region:us"
+  ],
+  "gated": false,
+  "lastModified": "2026-04-20T02:45:58.000Z",
+  "downloads": 4469764,
+  "likes": 1332,
+  "createdAt": "2025-06-03T14:25:32.000Z"
+ },
+ "tree Qwen/Qwen3-Embedding-0.6B": [
+  {
+   "type": "directory",
+   "oid": "c1a0f9435932929710736c491991f813ae1f2697",
+   "size": 0,
+   "path": "1_Pooling",
+   "lastCommit": {
+    "id": "b22da495047858cce924d27d76261e96be6febc0",
+    "date": "2025-06-06T05:43:53.000Z"
+   }
+  },
+  {
+   "type": "file",
+   "oid": "00a82ea60dfb1d8aed899c16e2b4f12673cd2f79",
+   "size": 17237,
+   "path": "README.md",
+   "lastCommit": {
+    "id": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+    "date": "2026-04-20T02:45:58.000Z"
+   }
+  },
+  {
+   "type": "file",
+   "oid": "9116264a405846ebfe4e95556b63b1ca07c892a0",
+   "size": 1191586416,
+   "lfs": {
+    "oid": "0437e45c94563b09e13cb7a64478fc406947a93cb34a7e05870fc8dcd48e23fd",
+    "size": 1191586416,
+    "pointerSize": 135
+   },
+   "path": "model.safetensors",
+   "lastCommit": {
+    "id": "99cabfa1346cbf4ac8b0e73079bb2e286cff3a1f",
+    "date": "2025-06-03T14:30:44.000Z"
+   }
+  }
+ ],
+ "account example-one": [
+  {
+   "id": "example-one/qfin",
+   "createdAt": "2026-05-23T04:08:25.000Z"
+  }
+ ],
+ "tree example-two/FinAI": [
+  {
+   "type": "directory",
+   "oid": "5b174397712b6204eb96256d924a91ade43f92cf",
+   "size": 0,
+   "path": "checkpoint",
+   "lastCommit": {
+    "id": "4fc7928914634b1230c37b4b129c00ad60ce9ef0",
+    "date": "2026-12-24T09:41:03.000Z"
+   }
+  },
+  {
+   "type": "directory",
+   "oid": "241fda731da1c94066cb997a6e270085b4563ff9",
+   "size": 0,
+   "path": "legacy",
+   "lastCommit": {
+    "id": "a719c8aab8c7ff407a72cb9e3a713bf2177a86b6",
+    "date": "2026-05-26T17:30:35.000Z"
+   }
+  },
+  {
+   "type": "directory",
+   "oid": "4379c2f8e8f36f8afaeb73c710877bdc5f884873",
+   "size": 0,
+   "path": "legacy/v5.1.0",
+   "lastCommit": {
+    "id": "a719c8aab8c7ff407a72cb9e3a713bf2177a86b6",
+    "date": "2026-05-26T17:30:35.000Z"
+   }
+  },
+  {
+   "type": "file",
+   "oid": "f912c9313862c6104fcea68ec4afb6ecfb76e763",
+   "size": 3872,
+   "path": "README.md",
+   "lastCommit": {
+    "id": "4a2802cf2dce349b0edbba05908fa2fe40a70d39",
+    "date": "2026-12-04T08:46:06.000Z"
+   }
+  },
+  {
+   "type": "file",
+   "oid": "b1451b2b7e0e84b8e05590486f9660d8ee252b5f",
+   "size": 2384234968,
+   "lfs": {
+    "oid": "25caf5cd32eeb710f9ff6b618c1878954eb619e82dfb80a18ee47faff5cb7eea",
+    "size": 2384234968,
+    "pointerSize": 135
+   },
+   "path": "checkpoint/model.safetensors",
+   "lastCommit": {
+    "id": "4fc7928914634b1230c37b4b129c00ad60ce9ef0",
+    "date": "2026-12-24T09:41:03.000Z"
+   }
+  },
+  {
+   "type": "file",
+   "oid": "cf37de683e3c270c06e357b140e745ed9907feb3",
+   "size": 988097824,
+   "lfs": {
+    "oid": "1c065dfd1a398e2c90e50ebcdb2b833d4f201843dec67f652356fd875b110bab",
+    "size": 988097824,
+    "pointerSize": 134
+   },
+   "path": "legacy/v5.1.0/model.safetensors",
+   "lastCommit": {
+    "id": "95951c094c484a186b68c311972921acbaf5a6b2",
+    "date": "2026-05-26T17:30:28.000Z"
+   }
+  }
+ ],
+ "model Qwen/Qwen3-0.6B-Base": {
+  "id": "Qwen/Qwen3-0.6B-Base",
+  "sha": "da87bfb608c14b7cf20ba1ce41287e8de496c0cd",
+  "tags": [
+   "transformers",
+   "safetensors",
+   "qwen3",
+   "text-generation",
+   "conversational",
+   "arxiv:2505.09388",
+   "license:apache-2.0",
+   "text-generation-inference",
+   "endpoints_compatible",
+   "region:us"
+  ],
+  "gated": false,
+  "lastModified": "2025-07-26T03:45:42.000Z",
+  "downloads": 515054,
+  "likes": 231,
+  "createdAt": "2025-04-28T05:09:54.000Z"
+ },
+ "tree Qwen/Qwen3-0.6B-Base": [
+  {
+   "type": "file",
+   "oid": "36876348676f6ec4efed9edccdf2cd1ea01e365f",
+   "size": 2973,
+   "path": "README.md",
+   "lastCommit": {
+    "id": "11214f7f3465775dcce23c3752ecea5a42ee0ddc",
+    "date": "2025-05-21T06:04:29.000Z"
+   }
+  },
+  {
+   "type": "file",
+   "oid": "a3d64c4f6cf2400d4fd37953c3bc8ade675fe97b",
+   "size": 1192135096,
+   "lfs": {
+    "oid": "cd2a512003e2f9f3cd3c32a9c3573f820bb28c940f73c57b1ddaa983d9223eba",
+    "size": 1192135096,
+    "pointerSize": 135
+   },
+   "path": "model.safetensors",
+   "lastCommit": {
+    "id": "da05741fc6420bf928f7e1eaacd5210b8a4c1b64",
+    "date": "2025-04-28T05:31:05.000Z"
+   }
+  }
+ ],
+ "account example-two": [
+  {
+   "id": "example-two/FinAI",
+   "createdAt": "2026-04-05T23:12:28.000Z"
+  }
+ ]
+}

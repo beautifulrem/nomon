@@ -1,0 +1,77 @@
+/* Offline try-it page: follows the stone/ink/shadow/night palette and >=16px body text. */
+:root {
+  --ink: #11152b;
+  --stone: #f6f4f2;
+  --shadow: #8ea3dc;
+  --night: #4a5b87;
+  --edge: clamp(20px, 3.2vw, 52px);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--stone);
+  color: var(--ink);
+  font: 400 clamp(16px, 1.15vw, 19px) / 1.5 system-ui, -apple-system, sans-serif;
+  padding: clamp(20px, 4vh, 48px) var(--edge) 64px;
+}
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1.5rem; margin-bottom: 2rem; }
+header a { color: var(--ink); text-decoration: none; font-weight: 600; }
+nav { display: flex; gap: 1.5rem; font-size: 0.95em; }
+nav a { color: var(--night); text-decoration: underline; text-underline-offset: 0.2em; }
+main { max-width: 48em; }
+h1 { font-size: clamp(32px, 4.5vw, 56px); font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 0.75rem; }
+h2 { font-size: 1.25em; font-weight: 600; margin: 1.5rem 0 0.5rem; }
+p + p { margin-top: 0.8em; }
+.notice {
+  border-left: 4px solid var(--shadow);
+  background: color-mix(in srgb, var(--shadow) 12%, var(--stone));
+  padding: 0.85em 1em;
+  margin: 1.25rem 0;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin: 1.25rem 0;
+}
+label { font-weight: 500; display: flex; align-items: center; gap: 0.4rem; }
+input[type="number"] {
+  width: 5.5em;
+  padding: 0.45em 0.6em;
+  font: inherit;
+  border: 2px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+}
+button {
+  padding: 0.55em 1em;
+  font: inherit;
+  font-weight: 600;
+  border: 2px solid var(--ink);
+  background: var(--ink);
+  color: var(--stone);
+  cursor: pointer;
+}
+button.secondary { background: transparent; color: var(--ink); }
+:is(a, button, input, pre):focus-visible { outline: 3px solid var(--night); outline-offset: 3px; }
+.result {
+  border: 2px solid var(--ink);
+  padding: 1rem;
+  margin-top: 1rem;
+  background: #fff;
+}
+.verdict { font-size: 1.2em; font-weight: 700; margin-bottom: 0.5rem; }
+.verdict.ok { color: #165b33; }
+.verdict.fail { color: #9c1f1f; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 1rem; font-size: 0.92em; }
+dt { color: var(--night); font-weight: 600; }
+dd, code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+pre {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  background: color-mix(in srgb, var(--ink) 5%, var(--stone));
+  border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  font-size: 0.85em;
+  white-space: pre-wrap;
+}
+.byte-flip { color: #9c1f1f; font-weight: 700; text-decoration: underline; }

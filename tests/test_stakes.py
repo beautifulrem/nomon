@@ -6,6 +6,7 @@ from typing import Any
 
 import pytest
 
+from nomon import chain as chain_module
 from nomon.chain import NOBODY, Chain
 from tests.test_chain import ALICE, BOB, GONE, NETWORK, NOW, Link, at, refused
 
@@ -49,9 +50,11 @@ class Stakes(Link):
                             "sender": sender,
                             "hash": "0x" + hashlib.blake2b(text.encode(), digest_size=32).hexdigest(),
                         },
-                        "extrinsic_idx": None if call is None else 1 + n,
+                        "extrinsic_idx": None
+                        if call is None
+                        else 1 + next(n for n, row in enumerate(sent) if row[2] is call),
                     }
-                    for n, (sender, text, call) in enumerate(sent)
+                    for sender, text, call in sent
                 ),
             ]
         return super().query(item, params, block)
@@ -111,6 +114,17 @@ def test_the_stake_of_one_account_needs_no_list_of_all(reader):
     assert reader.amounts(at(989), [ONE, THREE]) == {ONE: 150}
 
 
+def test_an_account_that_is_missing_in_the_answer_is_no_account_without_stake(reader, links, monkeypatch):
+    """The chain has a row for each account that it was asked about, also for one that holds nothing."""
+    monkeypatch.setattr(
+        Stakes,
+        "runtime",
+        lambda self, *args, whole=Stakes.runtime, **more: dict([*whole(self, *args, **more).items()][1:]),
+    )
+    with pytest.raises(ValueError, match="I_CHAIN: no stake of 1 accounts"):
+        reader.amounts(at(989), [ONE, THREE])
+
+
 def test_zero_total_with_residual_lock_is_omitted_from_amounts(reader, links):
     """Subtensor emits a row with total=0 when locked>0; amounts must still treat it as no stake."""
     for link in links.values():
@@ -158,7 +172,8 @@ def remark(text: str) -> dict:
 
 
 def test_a_remark_comes_with_the_account_that_sent_it(reader, links):
-    """Behind a proxy or a multisig, only the event names the account that the call was made for."""
+    """Behind a proxy or a multisig, only the event names the account that the call was made for, and that one counts.
+    Each call of a batch has an event of its own."""
     text = "nomon preference 1\nand more"
     signed = {"address": ONE, "call": remark(text)}
     proxy = {"call_module": "Proxy", "call_function": "proxy"}
@@ -167,10 +182,23 @@ def test_a_remark_comes_with_the_account_that_sent_it(reader, links):
         "call": proxy
         | {"call_args": [{"name": "real", "value": TWO}, {"name": "call", "value": remark("0x6869")}]},  # as the SDK
     }
+    batch = {"address": ONE, "call": {"call_args": [{"name": "calls", "value": [remark("one"), remark("two")]}]}}
     for link in links.values():
         link.remarks = [(995, ONE, text, signed), (995, TWO, "hi", behind), (996, ONE, "later", signed)]
-    assert reader.remarks(at(995)) == [(ONE, text), (TWO, "hi")]
+        link.remarks += [(995, ONE, "one", batch), (995, ONE, "two", batch)]
+    assert reader.remarks(at(995)) == [(ONE, text), (TWO, "hi"), (ONE, "one"), (ONE, "two")]
     assert reader.remarks(at(994)) == []
+
+
+def test_whether_a_block_has_a_remark(reader, links):
+    for link in links.values():
+        link.remarks = [(995, ONE, "hi", {"call": remark("hi")}), (996, ONE, "scheduled", None)]
+    assert [reader.has_remark(block) for block in (994, 995, 996)] == [False, True, False]
+    refused(reader.has_remark, 1_001)
+    links["b"].remarks = []
+    refused(reader.has_remark, 995)
+    links["b"].fork = 994
+    refused(reader.has_remark, 994)
 
 
 def test_a_remark_that_nobody_can_read_stops_no_reader(reader, links):
@@ -187,6 +215,18 @@ def test_a_remark_that_nobody_can_read_stops_no_reader(reader, links):
             (995, TWO, "found", deep),
         ]
     assert reader.remarks(at(995)) == [(TWO, "found")]
+
+
+def test_a_batch_full_of_remarks_is_searched_once(reader, links, monkeypatch):
+    """A block has room for ten thousand in one call. A search of the whole call for each would take minutes."""
+    texts = [f"remark {n}" for n in range(3_000)]
+    batch = {"address": ONE, "call": {"call_args": [{"name": "calls", "value": [remark(text) for text in texts]}]}}
+    searched, search = [], chain_module._arguments
+    monkeypatch.setattr(chain_module, "_arguments", lambda *args: (searched.append(1), search(*args))[1])
+    for link in links.values():
+        link.remarks = [(995, ONE, text, batch) for text in texts]
+    assert reader.remarks(at(995)) == [(ONE, text) for text in texts]
+    assert len(searched) == len(links)
 
 
 @pytest.mark.parametrize("broken", [lambda _block: None, lambda _block: SimpleNamespace(extrinsics=[])])

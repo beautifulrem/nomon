@@ -1,0 +1,606 @@
+{
+ "repo": {
+  "address": "https://f-droid.org/repo",
+  "timestamp": 1798048593533
+ },
+ "packages": {
+  "app.fedilab.nitterizeme": {
+   "metadata": {
+    "added": 1580515200000,
+    "lastUpdated": 1798043881378,
+    "license": "GPL-3.0-only",
+    "sourceCode": "https://codeberg.org/tom79/UntrackMe",
+    "webSite": "https://fedilab.app/wiki/nitterizeme/",
+    "issueTracker": "https://codeberg.org/tom79/UntrackMe/issues",
+    "changelog": "https://codeberg.org/tom79/UntrackMe/tags",
+    "preferredSigner": "e5ad8d803927135c47438d95d21989e2e8e8e8943fd2335a6450526b286b6393",
+    "name": {
+     "en-US": "UntrackMe"
+    },
+    "description": {
+     "en-US": "UntrackMe acts as your default browser to intercept links be"
+    }
+   },
+   "versions": {
+    "d2ff0a3238165ff98364b56c4a3079a55e38a674f139d0efb69a5a9b9d5e21d5": {
+     "added": 1798043881378,
+     "file": {
+      "name": "/app.fedilab.nitterizeme_38.apk",
+      "sha256": "d2ff0a3238165ff98364b56c4a3079a55e38a674f139d0efb69a5a9b9d5e21d5",
+      "size": 6500487
+     },
+     "manifest": {
+      "versionName": "2.3.0",
+      "versionCode": 38,
+      "usesSdk": {
+       "minSdkVersion": 23,
+       "targetSdkVersion": 36
+      },
+      "signer": {
+       "sha256": [
+        "e5ad8d803927135c47438d95d21989e2e8e8e8943fd2335a6450526b286b6393"
+       ]
+      }
+     }
+    },
+    "1df5e219adf96deb797992c1216e7053df1b080e18c68837b104c25dc949067e": {
+     "added": 1796918757904,
+     "file": {
+      "name": "/app.fedilab.nitterizeme_37.apk",
+      "sha256": "1df5e219adf96deb797992c1216e7053df1b080e18c68837b104c25dc949067e",
+      "size": 6492183
+     },
+     "manifest": {
+      "versionName": "2.2.0",
+      "versionCode": 37,
+      "usesSdk": {
+       "minSdkVersion": 23,
+       "targetSdkVersion": 36
+      },
+      "signer": {
+       "sha256": [
+        "e5ad8d803927135c47438d95d21989e2e8e8e8943fd2335a6450526b286b6393"
+       ]
+      }
+     }
+    },
+    "8cb5a63c46fb6adfd8461fab6f480363e3880e7fd767221dd27871e357b9144c": {
+     "added": 1795896848968,
+     "file": {
+      "name": "/app.fedilab.nitterizeme_36.apk",
+      "sha256": "8cb5a63c46fb6adfd8461fab6f480363e3880e7fd767221dd27871e357b9144c",
+      "size": 6492183
+     },
+     "manifest": {
+      "versionName": "2.1.0",
+      "versionCode": 36,
+      "usesSdk": {
+       "minSdkVersion": 23,
+       "targetSdkVersion": 36
+      },
+      "signer": {
+       "sha256": [
+        "e5ad8d803927135c47438d95d21989e2e8e8e8943fd2335a6450526b286b6393"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "app.fluffy": {
+   "metadata": {
+    "added": 1758365510000,
+    "lastUpdated": 1798043881378,
+    "license": "GPL-3.0-or-later",
+    "sourceCode": "https://github.com/mlm-games/fluffy",
+    "webSite": "https://github.com/mlm-games/fluffy",
+    "issueTracker": "https://github.com/mlm-games/fluffy/issues",
+    "changelog": "https://github.com/mlm-games/fluffy/blob/HEAD/CHANGELOG.md",
+    "preferredSigner": "4aed2f691df64a7b0fea25a6b8c80183c6dc520e049dac0178defa1d6472228f",
+    "name": {
+     "en-US": "Fluffy"
+    },
+    "description": {
+     "en-US": "Fluffy is a lightweight file manager for phones, tablets, an"
+    }
+   },
+   "versions": {
+    "c90fe06187024734d5734347f8c15fba906e275caf2a58d67e3297164688b3e4": {
+     "added": 1798043881378,
+     "file": {
+      "name": "/app.fluffy_1050.apk",
+      "sha256": "c90fe06187024734d5734347f8c15fba906e275caf2a58d67e3297164688b3e4",
+      "size": 9464343
+     },
+     "manifest": {
+      "nativecode": [
+       "arm64-v8a"
+      ],
+      "versionName": "4.7.4",
+      "versionCode": 1050,
+      "usesSdk": {
+       "minSdkVersion": 24,
+       "targetSdkVersion": 37
+      },
+      "signer": {
+       "sha256": [
+        "4aed2f691df64a7b0fea25a6b8c80183c6dc520e049dac0178defa1d6472228f"
+       ]
+      }
+     }
+    },
+    "9a5d68bea3d93b8ecbb983f5312f406d3483a5b3aa7135f53fc16d9c26b25bb4": {
+     "added": 1798043881378,
+     "file": {
+      "name": "/app.fluffy_1049.apk",
+      "sha256": "9a5d68bea3d93b8ecbb983f5312f406d3483a5b3aa7135f53fc16d9c26b25bb4",
+      "size": 9462432
+     },
+     "manifest": {
+      "nativecode": [
+       "armeabi-v7a"
+      ],
+      "versionName": "4.7.4",
+      "versionCode": 1049,
+      "usesSdk": {
+       "minSdkVersion": 24,
+       "targetSdkVersion": 37
+      },
+      "signer": {
+       "sha256": [
+        "4aed2f691df64a7b0fea25a6b8c80183c6dc520e049dac0178defa1d6472228f"
+       ]
+      }
+     }
+    },
+    "e977a20eb3dfda1c967ba1980df926b64f180e9b6e5b0eb821e2d41b29a77126": {
+     "added": 1798043881378,
+     "file": {
+      "name": "/app.fluffy_1048.apk",
+      "sha256": "e977a20eb3dfda1c967ba1980df926b64f180e9b6e5b0eb821e2d41b29a77126",
+      "size": 9463378
+     },
+     "manifest": {
+      "nativecode": [
+       "x86_64"
+      ],
+      "versionName": "4.7.4",
+      "versionCode": 1048,
+      "usesSdk": {
+       "minSdkVersion": 24,
+       "targetSdkVersion": 37
+      },
+      "signer": {
+       "sha256": [
+        "4aed2f691df64a7b0fea25a6b8c80183c6dc520e049dac0178defa1d6472228f"
+       ]
+      }
+     }
+    },
+    "3e11d551409e186aff83af450d2237a531fa3e416389711f48ab2e68f8c6823f": {
+     "added": 1798043881378,
+     "file": {
+      "name": "/app.fluffy_1047.apk",
+      "sha256": "3e11d551409e186aff83af450d2237a531fa3e416389711f48ab2e68f8c6823f",
+      "size": 9461941
+     },
+     "manifest": {
+      "nativecode": [
+       "x86"
+      ],
+      "versionName": "4.7.4",
+      "versionCode": 1047,
+      "usesSdk": {
+       "minSdkVersion": 24,
+       "targetSdkVersion": 37
+      },
+      "signer": {
+       "sha256": [
+        "4aed2f691df64a7b0fea25a6b8c80183c6dc520e049dac0178defa1d6472228f"
+       ]
+      }
+     }
+    },
+    "50d19625769f8b20844c0f9109dc112fd78559d2183ad06283bfdb7fdc9f6a51": {
+     "added": 1796918757904,
+     "file": {
+      "name": "/app.fluffy_1040.apk",
+      "sha256": "50d19625769f8b20844c0f9109dc112fd78559d2183ad06283bfdb7fdc9f6a51",
+      "size": 9463842
+     },
+     "manifest": {
+      "nativecode": [
+       "arm64-v8a"
+      ],
+      "versionName": "4.7.3",
+      "versionCode": 1040,
+      "usesSdk": {
+       "minSdkVersion": 24,
+       "targetSdkVersion": 37
+      },
+      "signer": {
+       "sha256": [
+        "4aed2f691df64a7b0fea25a6b8c80183c6dc520e049dac0178defa1d6472228f"
+       ]
+      }
+     }
+    },
+    "f47998f7729863294762a5b24c92c39e3116d9942c9dc3fa6fe1c6afa1024361": {
+     "added": 1796918757904,
+     "file": {
+      "name": "/app.fluffy_1039.apk",
+      "sha256": "f47998f7729863294762a5b24c92c39e3116d9942c9dc3fa6fe1c6afa1024361",
+      "size": 9461941
+     },
+     "manifest": {
+      "nativecode": [
+       "armeabi-v7a"
+      ],
+      "versionName": "4.7.3",
+      "versionCode": 1039,
+      "usesSdk": {
+       "minSdkVersion": 24,
+       "targetSdkVersion": 37
+      },
+      "signer": {
+       "sha256": [
+        "4aed2f691df64a7b0fea25a6b8c80183c6dc520e049dac0178defa1d6472228f"
+       ]
+      }
+     }
+    },
+    "792ad1232913246230d262db952ec2ee85726eb4960cdcc0c4a973a1e09e2cbf": {
+     "added": 1796918757904,
+     "file": {
+      "name": "/app.fluffy_1038.apk",
+      "sha256": "792ad1232913246230d262db952ec2ee85726eb4960cdcc0c4a973a1e09e2cbf",
+      "size": 9462881
+     },
+     "manifest": {
+      "nativecode": [
+       "x86_64"
+      ],
+      "versionName": "4.7.3",
+      "versionCode": 1038,
+      "usesSdk": {
+       "minSdkVersion": 24,
+       "targetSdkVersion": 37
+      },
+      "signer": {
+       "sha256": [
+        "4aed2f691df64a7b0fea25a6b8c80183c6dc520e049dac0178defa1d6472228f"
+       ]
+      }
+     }
+    },
+    "88f471a08c7e59485aedaffed93f8023b677fe96556c646d9d612eb4ae9fc3d8": {
+     "added": 1796918757904,
+     "file": {
+      "name": "/app.fluffy_1037.apk",
+      "sha256": "88f471a08c7e59485aedaffed93f8023b677fe96556c646d9d612eb4ae9fc3d8",
+      "size": 9461439
+     },
+     "manifest": {
+      "nativecode": [
+       "x86"
+      ],
+      "versionName": "4.7.3",
+      "versionCode": 1037,
+      "usesSdk": {
+       "minSdkVersion": 24,
+       "targetSdkVersion": 37
+      },
+      "signer": {
+       "sha256": [
+        "4aed2f691df64a7b0fea25a6b8c80183c6dc520e049dac0178defa1d6472228f"
+       ]
+      }
+     }
+    },
+    "8471894cf6a90e7d73e32193308171fe3bf2c4c34f3bbec1a549f455e8e5592e": {
+     "added": 1796654806107,
+     "file": {
+      "name": "/app.fluffy_1030.apk",
+      "sha256": "8471894cf6a90e7d73e32193308171fe3bf2c4c34f3bbec1a549f455e8e5592e",
+      "size": 9468195
+     },
+     "manifest": {
+      "nativecode": [
+       "arm64-v8a"
+      ],
+      "versionName": "4.7.2",
+      "versionCode": 1030,
+      "usesSdk": {
+       "minSdkVersion": 24,
+       "targetSdkVersion": 37
+      },
+      "signer": {
+       "sha256": [
+        "4aed2f691df64a7b0fea25a6b8c80183c6dc520e049dac0178defa1d6472228f"
+       ]
+      }
+     }
+    },
+    "d2b692804a13d4ba49a70aaaa4d25763808506a8c8397a3d35c69feaa9d452cc": {
+     "added": 1796654806107,
+     "file": {
+      "name": "/app.fluffy_1029.apk",
+      "sha256": "d2b692804a13d4ba49a70aaaa4d25763808506a8c8397a3d35c69feaa9d452cc",
+      "size": 9466290
+     },
+     "manifest": {
+      "nativecode": [
+       "armeabi-v7a"
+      ],
+      "versionName": "4.7.2",
+      "versionCode": 1029,
+      "usesSdk": {
+       "minSdkVersion": 24,
+       "targetSdkVersion": 37
+      },
+      "signer": {
+       "sha256": [
+        "4aed2f691df64a7b0fea25a6b8c80183c6dc520e049dac0178defa1d6472228f"
+       ]
+      }
+     }
+    },
+    "5f62e3fddc6642eeaf470c620525183da537b7b6ef23d573f4ec0a32afbfcb18": {
+     "added": 1796654806107,
+     "file": {
+      "name": "/app.fluffy_1028.apk",
+      "sha256": "5f62e3fddc6642eeaf470c620525183da537b7b6ef23d573f4ec0a32afbfcb18",
+      "size": 9467243
+     },
+     "manifest": {
+      "nativecode": [
+       "x86_64"
+      ],
+      "versionName": "4.7.2",
+      "versionCode": 1028,
+      "usesSdk": {
+       "minSdkVersion": 24,
+       "targetSdkVersion": 37
+      },
+      "signer": {
+       "sha256": [
+        "4aed2f691df64a7b0fea25a6b8c80183c6dc520e049dac0178defa1d6472228f"
+       ]
+      }
+     }
+    },
+    "7d13b721c743e3922567012ea264a0b3806de7ba673cab3cb8cbc7277cbf191c": {
+     "added": 1796654806107,
+     "file": {
+      "name": "/app.fluffy_1027.apk",
+      "sha256": "7d13b721c743e3922567012ea264a0b3806de7ba673cab3cb8cbc7277cbf191c",
+      "size": 9465798
+     },
+     "manifest": {
+      "nativecode": [
+       "x86"
+      ],
+      "versionName": "4.7.2",
+      "versionCode": 1027,
+      "usesSdk": {
+       "minSdkVersion": 24,
+       "targetSdkVersion": 37
+      },
+      "signer": {
+       "sha256": [
+        "4aed2f691df64a7b0fea25a6b8c80183c6dc520e049dac0178defa1d6472228f"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "com.aurora.store": {
+   "metadata": {
+    "added": 1555113600000,
+    "lastUpdated": 1797792614445,
+    "license": "GPL-3.0-or-later",
+    "sourceCode": "https://gitlab.com/AuroraOSS/AuroraStore",
+    "webSite": "http://auroraoss.com",
+    "issueTracker": "https://gitlab.com/AuroraOSS/AuroraStore/issues",
+    "changelog": "https://gitlab.com/AuroraOSS/AuroraStore/blob/HEAD/CHANGELOG",
+    "preferredSigner": "5c83c7672b929955dc0a1db89a5e6ae4389e2eae7ec939956041694e5815f532",
+    "name": {
+     "en-US": "Aurora Store"
+    },
+    "description": {
+     "en-US": "Aurora Store is an unofficial, FOSS client to Google Play wi"
+    }
+   },
+   "versions": {
+    "83ead2873f1615e4ac87eafcba80dfb3f8c3969849f05faf1bcebeb9c1be2267": {
+     "added": 1797792614445,
+     "file": {
+      "name": "/com.aurora.store_78.apk",
+      "sha256": "83ead2873f1615e4ac87eafcba80dfb3f8c3969849f05faf1bcebeb9c1be2267",
+      "size": 10000518
+     },
+     "manifest": {
+      "nativecode": [
+       "arm64-v8a",
+       "armeabi-v7a",
+       "x86",
+       "x86_64"
+      ],
+      "versionName": "4.8.6",
+      "versionCode": 78,
+      "usesSdk": {
+       "minSdkVersion": 23,
+       "targetSdkVersion": 37
+      },
+      "signer": {
+       "sha256": [
+        "5c83c7672b929955dc0a1db89a5e6ae4389e2eae7ec939956041694e5815f532"
+       ]
+      }
+     },
+     "releaseChannels": [
+      "Beta"
+     ]
+    },
+    "925f1ab362c0dab909df1329599fdcbe7b8f1191b07da4f5b270091416296c1d": {
+     "added": 1796412425585,
+     "file": {
+      "name": "/com.aurora.store_77.apk",
+      "sha256": "925f1ab362c0dab909df1329599fdcbe7b8f1191b07da4f5b270091416296c1d",
+      "size": 9950822
+     },
+     "manifest": {
+      "nativecode": [
+       "arm64-v8a",
+       "armeabi-v7a",
+       "x86",
+       "x86_64"
+      ],
+      "versionName": "4.8.5",
+      "versionCode": 77,
+      "usesSdk": {
+       "minSdkVersion": 23,
+       "targetSdkVersion": 37
+      },
+      "signer": {
+       "sha256": [
+        "5c83c7672b929955dc0a1db89a5e6ae4389e2eae7ec939956041694e5815f532"
+       ]
+      }
+     },
+     "releaseChannels": [
+      "Beta"
+     ]
+    },
+    "fd9c75d90d0f4a7c132b9b4a5a2cf1992a45e03b8d8ff988b7dcfbc0db2c4d11": {
+     "added": 1785492883879,
+     "file": {
+      "name": "/com.aurora.store_76.apk",
+      "sha256": "fd9c75d90d0f4a7c132b9b4a5a2cf1992a45e03b8d8ff988b7dcfbc0db2c4d11",
+      "size": 9360088
+     },
+     "manifest": {
+      "nativecode": [
+       "arm64-v8a",
+       "armeabi-v7a",
+       "x86",
+       "x86_64"
+      ],
+      "versionName": "4.8.4",
+      "versionCode": 76,
+      "usesSdk": {
+       "minSdkVersion": 23,
+       "targetSdkVersion": 37
+      },
+      "signer": {
+       "sha256": [
+        "5c83c7672b929955dc0a1db89a5e6ae4389e2eae7ec939956041694e5815f532"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "app.fayaz.otgmaster": {
+   "metadata": {
+    "added": 1784362608829,
+    "lastUpdated": 1798043881378,
+    "license": "GPL-3.0-or-later",
+    "sourceCode": "https://github.com/moylali/OTGMaster",
+    "webSite": "https://moylali.github.io/OTGMaster/",
+    "issueTracker": "https://github.com/moylali/OTGMaster/issues",
+    "preferredSigner": "fa2a19b4549dae6c8f71362a0d74be396beda870d9c6fee327ee290976388f3a",
+    "name": {
+     "en-US": "OTG Master"
+    },
+    "description": {
+     "en-US": "OTG Master lets you mount VeraCrypt, LUKS and BitLocker-encr"
+    }
+   },
+   "versions": {
+    "ae356f746d075712fdf40b794ca3ba4c31cac8b7a4a35693bfc35830754db571": {
+     "added": 1798043881378,
+     "file": {
+      "name": "/app.fayaz.otgmaster_54.apk",
+      "sha256": "ae356f746d075712fdf40b794ca3ba4c31cac8b7a4a35693bfc35830754db571",
+      "size": 12954436
+     },
+     "manifest": {
+      "nativecode": [
+       "arm64-v8a",
+       "armeabi-v7a",
+       "x86",
+       "x86_64"
+      ],
+      "versionName": "0.5.5",
+      "versionCode": 54,
+      "usesSdk": {
+       "minSdkVersion": 26,
+       "targetSdkVersion": 36
+      },
+      "signer": {
+       "sha256": [
+        "fa2a19b4549dae6c8f71362a0d74be396beda870d9c6fee327ee290976388f3a"
+       ]
+      }
+     }
+    },
+    "6aa05b9d257b8b2245baf7ce8492ced235500c17451f41257be5fcaeeea595e9": {
+     "added": 1795896848968,
+     "file": {
+      "name": "/app.fayaz.otgmaster_53.apk",
+      "sha256": "6aa05b9d257b8b2245baf7ce8492ced235500c17451f41257be5fcaeeea595e9",
+      "size": 11806812
+     },
+     "manifest": {
+      "nativecode": [
+       "arm64-v8a",
+       "armeabi-v7a",
+       "x86",
+       "x86_64"
+      ],
+      "versionName": "0.5.4",
+      "versionCode": 53,
+      "usesSdk": {
+       "minSdkVersion": 26,
+       "targetSdkVersion": 36
+      },
+      "signer": {
+       "sha256": [
+        "fa2a19b4549dae6c8f71362a0d74be396beda870d9c6fee327ee290976388f3a"
+       ]
+      }
+     }
+    },
+    "6b1ac9f57c1b4413bb10112ec3ef6cbcabea9b4ead42c2e6897cca721c0eecfb": {
+     "added": 1795449563495,
+     "file": {
+      "name": "/app.fayaz.otgmaster_52.apk",
+      "sha256": "6b1ac9f57c1b4413bb10112ec3ef6cbcabea9b4ead42c2e6897cca721c0eecfb",
+      "size": 12708362
+     },
+     "manifest": {
+      "nativecode": [
+       "arm64-v8a",
+       "armeabi-v7a",
+       "x86",
+       "x86_64"
+      ],
+      "versionName": "0.5.3",
+      "versionCode": 52,
+      "usesSdk": {
+       "minSdkVersion": 26,
+       "targetSdkVersion": 36
+      },
+      "signer": {
+       "sha256": [
+        "fa2a19b4549dae6c8f71362a0d74be396beda870d9c6fee327ee290976388f3a"
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

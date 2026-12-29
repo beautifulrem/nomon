@@ -1,0 +1,1259 @@
+{
+ "network": "finney",
+ "block": 9786307,
+ "hash": "0xf1df04a1c09c9fcdb08f7d2167f25d253a547e8fb6b0d0f90b331e318c821bc9",
+ "timestamp": 1798040136,
+ "subnets": {
+  "1": {
+   "total": 1377627928371990,
+   "rounding": 2141,
+   "tolerance": 4214,
+   "owner": 241652516953618,
+   "holders": 2350,
+   "largest": 179849399630141,
+   "unassigned": 0
+  },
+  "2": {
+   "total": 2905075161872799,
+   "rounding": 891,
+   "tolerance": 2522,
+   "owner": 1249260953086585,
+   "holders": 1555,
+   "largest": 227007484744622,
+   "unassigned": 0
+  },
+  "3": {
+   "total": 1655462115907209,
+   "rounding": 2409,
+   "tolerance": 5286,
+   "owner": 3414585761025,
+   "holders": 4115,
+   "largest": 336150093385081,
+   "unassigned": 0
+  },
+  "4": {
+   "total": 2795829390283694,
+   "rounding": 4551,
+   "tolerance": 9323,
+   "owner": 964997781546457,
+   "holders": 7513,
+   "largest": 221387063568560,
+   "unassigned": 0
+  },
+  "5": {
+   "total": 1783185471215281,
+   "rounding": 1385,
+   "tolerance": 4702,
+   "owner": 18702217218319,
+   "holders": 2366,
+   "largest": 346220850414055,
+   "unassigned": 0
+  },
+  "6": {
+   "total": 2633744935250904,
+   "rounding": 1326,
+   "tolerance": 3242,
+   "owner": 38351003938320,
+   "holders": 1917,
+   "largest": 653416302392701,
+   "unassigned": 0
+  },
+  "7": {
+   "total": 130151621873861,
+   "rounding": 65,
+   "tolerance": 934,
+   "owner": 49963369101375,
+   "holders": 363,
+   "largest": 45233932009597,
+   "unassigned": 0
+  },
+  "8": {
+   "total": 2859132624578053,
+   "rounding": 2916,
+   "tolerance": 6773,
+   "owner": 1037844811280602,
+   "holders": 4879,
+   "largest": 161756176865385,
+   "unassigned": 0
+  },
+  "9": {
+   "total": 2820618375248626,
+   "rounding": 3366,
+   "tolerance": 7067,
+   "owner": 145622687669858,
+   "holders": 5960,
+   "largest": 179179112443281,
+   "unassigned": 0
+  },
+  "10": {
+   "total": 1952029813801820,
+   "rounding": 1647,
+   "tolerance": 2825,
+   "owner": 32361645286544,
+   "holders": 2099,
+   "largest": 410398038603558,
+   "unassigned": 0
+  },
+  "11": {
+   "total": 2658636876541573,
+   "rounding": 1153,
+   "tolerance": 3082,
+   "owner": 516197606218799,
+   "holders": 2001,
+   "largest": 394408929611004,
+   "unassigned": 0
+  },
+  "12": {
+   "total": 962972676581359,
+   "rounding": 838,
+   "tolerance": 1829,
+   "owner": 1066037265383,
+   "holders": 1133,
+   "largest": 64143618616619,
+   "unassigned": 0
+  },
+  "13": {
+   "total": 1190123394035905,
+   "rounding": 1258,
+   "tolerance": 3460,
+   "owner": 243761256036988,
+   "holders": 2276,
+   "largest": 88702657062307,
+   "unassigned": 0
+  },
+  "14": {
+   "total": 983253857889302,
+   "rounding": 1399,
+   "tolerance": 3141,
+   "owner": 11350866060061,
+   "holders": 2379,
+   "largest": 239706890167705,
+   "unassigned": 0
+  },
+  "15": {
+   "total": 1011549978103577,
+   "rounding": 1150,
+   "tolerance": 3201,
+   "owner": 381089142794426,
+   "holders": 2154,
+   "largest": 107006409343121,
+   "unassigned": 0
+  },
+  "16": {
+   "total": 269676065776974,
+   "rounding": 63,
+   "tolerance": 190,
+   "owner": 73334752132941,
+   "holders": 79,
+   "largest": 67060951619238,
+   "unassigned": 0
+  },
+  "17": {
+   "total": 2039454039476137,
+   "rounding": 1115,
+   "tolerance": 2591,
+   "owner": 835339719413297,
+   "holders": 1922,
+   "largest": 221540163118087,
+   "unassigned": 0
+  },
+  "18": {
+   "total": 2720484057145628,
+   "rounding": 1021,
+   "tolerance": 2856,
+   "owner": 771916940381459,
+   "holders": 1755,
+   "largest": 553608823080064,
+   "unassigned": 0
+  },
+  "19": {
+   "total": 1539811413500887,
+   "rounding": 1523,
+   "tolerance": 3373,
+   "owner": 295368558641439,
+   "holders": 2596,
+   "largest": 208994243103039,
+   "unassigned": 0
+  },
+  "20": {
+   "total": 1696279254635052,
+   "rounding": 636,
+   "tolerance": 1613,
+   "owner": 1093705010147909,
+   "holders": 1042,
+   "largest": 94806289163163,
+   "unassigned": 0
+  },
+  "21": {
+   "total": 2987592636919533,
+   "rounding": 797,
+   "tolerance": 2422,
+   "owner": 1461319310969,
+   "holders": 1517,
+   "largest": 339557699444668,
+   "unassigned": 0
+  },
+  "22": {
+   "total": 2200745165708171,
+   "rounding": 729,
+   "tolerance": 2571,
+   "owner": 897510716593287,
+   "holders": 1385,
+   "largest": 360695424285871,
+   "unassigned": 0
+  },
+  "23": {
+   "total": 3086100807229403,
+   "rounding": 888,
+   "tolerance": 2335,
+   "owner": 31597139432265,
+   "holders": 1506,
+   "largest": 566632524326711,
+   "unassigned": 0
+  },
+  "24": {
+   "total": 4115563913848945,
+   "rounding": 3279,
+   "tolerance": 7751,
+   "owner": 49250442472002,
+   "holders": 2457,
+   "largest": 528450119079973,
+   "unassigned": 0
+  },
+  "25": {
+   "total": 2555214385658897,
+   "rounding": 887,
+   "tolerance": 2278,
+   "owner": 18083126421858,
+   "holders": 1682,
+   "largest": 585520233364675,
+   "unassigned": 0
+  },
+  "26": {
+   "total": 259527269888797,
+   "rounding": 119,
+   "tolerance": 259,
+   "owner": 53263665879348,
+   "holders": 145,
+   "largest": 70257992071680,
+   "unassigned": 0
+  },
+  "27": {
+   "total": 2048416723669424,
+   "rounding": 857,
+   "tolerance": 2073,
+   "owner": 1166379726401,
+   "holders": 1489,
+   "largest": 265507471555720,
+   "unassigned": 0
+  },
+  "28": {
+   "total": 3521399448018378,
+   "rounding": 1487,
+   "tolerance": 3837,
+   "owner": 261237106249754,
+   "holders": 2834,
+   "largest": 498327964620608,
+   "unassigned": 0
+  },
+  "29": {
+   "total": 2190132623060835,
+   "rounding": 1067,
+   "tolerance": 1523,
+   "owner": 1026793847628240,
+   "holders": 1004,
+   "largest": 912936029168102,
+   "unassigned": 0
+  },
+  "30": {
+   "total": 2800481863745295,
+   "rounding": 735,
+   "tolerance": 2016,
+   "owner": 1170628367693,
+   "holders": 1261,
+   "largest": 613401869329724,
+   "unassigned": 0
+  },
+  "31": {
+   "total": 1408630834900048,
+   "rounding": 561,
+   "tolerance": 1835,
+   "owner": 62121357966571,
+   "holders": 1191,
+   "largest": 664134380528134,
+   "unassigned": 0
+  },
+  "32": {
+   "total": 3716162555021546,
+   "rounding": 707,
+   "tolerance": 2668,
+   "owner": 1064353487771180,
+   "holders": 1265,
+   "largest": 270502074884465,
+   "unassigned": 0
+  },
+  "33": {
+   "total": 1343276214715106,
+   "rounding": 1987,
+   "tolerance": 3213,
+   "owner": 133751772821618,
+   "holders": 1696,
+   "largest": 326173062732533,
+   "unassigned": 0
+  },
+  "34": {
+   "total": 2355647308138193,
+   "rounding": 1504,
+   "tolerance": 3711,
+   "owner": 69426405105039,
+   "holders": 2642,
+   "largest": 270458685201629,
+   "unassigned": 0
+  },
+  "35": {
+   "total": 243376008563349,
+   "rounding": 140,
+   "tolerance": 391,
+   "owner": 16576358418163,
+   "holders": 223,
+   "largest": 58547837892164,
+   "unassigned": 0
+  },
+  "36": {
+   "total": 355681613409682,
+   "rounding": 113,
+   "tolerance": 306,
+   "owner": 74204352920753,
+   "holders": 185,
+   "largest": 66422463113454,
+   "unassigned": 0
+  },
+  "37": {
+   "total": 2340918100251954,
+   "rounding": 758,
+   "tolerance": 1956,
+   "owner": 636241887907819,
+   "holders": 1219,
+   "largest": 285945448718950,
+   "unassigned": 0
+  },
+  "38": {
+   "total": 1188607417943260,
+   "rounding": 714,
+   "tolerance": 1629,
+   "owner": 461364080512588,
+   "holders": 1197,
+   "largest": 127092802410196,
+   "unassigned": 0
+  },
+  "39": {
+   "total": 2668870369882394,
+   "rounding": 1029,
+   "tolerance": 2498,
+   "owner": 8126232264748,
+   "holders": 1764,
+   "largest": 272939496055684,
+   "unassigned": 0
+  },
+  "40": {
+   "total": 569470002040991,
+   "rounding": 488,
+   "tolerance": 1063,
+   "owner": 411659198404344,
+   "holders": 762,
+   "largest": 79650607393541,
+   "unassigned": 0
+  },
+  "41": {
+   "total": 2880848034327141,
+   "rounding": 1421,
+   "tolerance": 3760,
+   "owner": 551469386917596,
+   "holders": 2550,
+   "largest": 274366921634428,
+   "unassigned": 0
+  },
+  "42": {
+   "total": 2460520764219123,
+   "rounding": 899,
+   "tolerance": 2100,
+   "owner": 42827759207946,
+   "holders": 1486,
+   "largest": 337879483384119,
+   "unassigned": 0
+  },
+  "43": {
+   "total": 1632539698586015,
+   "rounding": 589,
+   "tolerance": 1394,
+   "owner": 831599999999,
+   "holders": 986,
+   "largest": 291647247753902,
+   "unassigned": 0
+  },
+  "44": {
+   "total": 3067449531681505,
+   "rounding": 3283,
+   "tolerance": 7238,
+   "owner": 48795694524006,
+   "holders": 5605,
+   "largest": 185017421393041,
+   "unassigned": 0
+  },
+  "45": {
+   "total": 1972799113604154,
+   "rounding": 724,
+   "tolerance": 2709,
+   "owner": 112016288092533,
+   "holders": 1549,
+   "largest": 971781342678081,
+   "unassigned": 0
+  },
+  "46": {
+   "total": 1978528289692055,
+   "rounding": 1222,
+   "tolerance": 3160,
+   "owner": 194770271417016,
+   "holders": 2322,
+   "largest": 266913130912915,
+   "unassigned": 6953701201
+  },
+  "47": {
+   "total": 188499760005352,
+   "rounding": 91,
+   "tolerance": 550,
+   "owner": 62810042899769,
+   "holders": 210,
+   "largest": 56653746216229,
+   "unassigned": 0
+  },
+  "48": {
+   "total": 3732904785092832,
+   "rounding": 991,
+   "tolerance": 2268,
+   "owner": 984734805033401,
+   "holders": 1676,
+   "largest": 918183322629144,
+   "unassigned": 0
+  },
+  "49": {
+   "total": 982627807232859,
+   "rounding": 719,
+   "tolerance": 1629,
+   "owner": 44352160330586,
+   "holders": 1184,
+   "largest": 253263382563314,
+   "unassigned": 0
+  },
+  "50": {
+   "total": 3305856757874785,
+   "rounding": 1308,
+   "tolerance": 4048,
+   "owner": 600571961213648,
+   "holders": 2538,
+   "largest": 259669917458656,
+   "unassigned": 0
+  },
+  "51": {
+   "total": 2794874002275080,
+   "rounding": 4158,
+   "tolerance": 9132,
+   "owner": 572585008915447,
+   "holders": 7104,
+   "largest": 321081614325646,
+   "unassigned": 0
+  },
+  "52": {
+   "total": 2199425332383311,
+   "rounding": 850,
+   "tolerance": 1878,
+   "owner": 511107365247806,
+   "holders": 1378,
+   "largest": 1027211086785653,
+   "unassigned": 0
+  },
+  "53": {
+   "total": 4300066784569841,
+   "rounding": 1977,
+   "tolerance": 4367,
+   "owner": 228230401345580,
+   "holders": 3538,
+   "largest": 1260192434119934,
+   "unassigned": 0
+  },
+  "54": {
+   "total": 3694014143103034,
+   "rounding": 1024,
+   "tolerance": 3299,
+   "owner": 1268327256635,
+   "holders": 1880,
+   "largest": 641003748513531,
+   "unassigned": 0
+  },
+  "55": {
+   "total": 2220171914255882,
+   "rounding": 988,
+   "tolerance": 2411,
+   "owner": 4783447462424,
+   "holders": 1715,
+   "largest": 331855139669270,
+   "unassigned": 0
+  },
+  "56": {
+   "total": 1840579630175678,
+   "rounding": 2425,
+   "tolerance": 5342,
+   "owner": 401856481629599,
+   "holders": 3986,
+   "largest": 265766721062234,
+   "unassigned": 0
+  },
+  "57": {
+   "total": 85807949477732,
+   "rounding": 63,
+   "tolerance": 162,
+   "owner": 28823241057333,
+   "holders": 55,
+   "largest": 33159877995117,
+   "unassigned": 0
+  },
+  "58": {
+   "total": 1007170901166780,
+   "rounding": 401,
+   "tolerance": 1137,
+   "owner": 332373922871604,
+   "holders": 782,
+   "largest": 77091924525565,
+   "unassigned": 0
+  },
+  "59": {
+   "total": 382574136429148,
+   "rounding": 96,
+   "tolerance": 246,
+   "owner": 153920309591238,
+   "holders": 125,
+   "largest": 139640196284090,
+   "unassigned": 0
+  },
+  "60": {
+   "total": 2998989130132739,
+   "rounding": 1025,
+   "tolerance": 2287,
+   "owner": 969431356124335,
+   "holders": 1720,
+   "largest": 438366315460824,
+   "unassigned": 0
+  },
+  "61": {
+   "total": 3543649664661303,
+   "rounding": 1352,
+   "tolerance": 3122,
+   "owner": 87711539899800,
+   "holders": 2144,
+   "largest": 762492826424363,
+   "unassigned": 0
+  },
+  "62": {
+   "total": 1916262868218409,
+   "rounding": 2754,
+   "tolerance": 7645,
+   "owner": 32453778282558,
+   "holders": 5117,
+   "largest": 185433934988214,
+   "unassigned": 0
+  },
+  "63": {
+   "total": 2753845591698175,
+   "rounding": 1008,
+   "tolerance": 2275,
+   "owner": 921655265851634,
+   "holders": 1638,
+   "largest": 598623159749057,
+   "unassigned": 0
+  },
+  "64": {
+   "total": 2552279308666071,
+   "rounding": 7708,
+   "tolerance": 15912,
+   "owner": 784222776541192,
+   "holders": 12363,
+   "largest": 131410338327235,
+   "unassigned": 0
+  },
+  "65": {
+   "total": 2148352532142883,
+   "rounding": 850,
+   "tolerance": 2495,
+   "owner": 8144379593442,
+   "holders": 1592,
+   "largest": 430047570813199,
+   "unassigned": 0
+  },
+  "66": {
+   "total": 3637487286691378,
+   "rounding": 1023,
+   "tolerance": 2566,
+   "owner": 386471657500996,
+   "holders": 1865,
+   "largest": 240113080134236,
+   "unassigned": 0
+  },
+  "67": {
+   "total": 923726793979230,
+   "rounding": 761,
+   "tolerance": 2312,
+   "owner": 552973129921907,
+   "holders": 1270,
+   "largest": 58655103629460,
+   "unassigned": 0
+  },
+  "68": {
+   "total": 2310088781741798,
+   "rounding": 2067,
+   "tolerance": 4513,
+   "owner": 31499744985899,
+   "holders": 3510,
+   "largest": 549306877583999,
+   "unassigned": 0
+  },
+  "69": {
+   "total": 1118689755739419,
+   "rounding": 527,
+   "tolerance": 1191,
+   "owner": 1288677503619,
+   "holders": 850,
+   "largest": 896974714259205,
+   "unassigned": 0
+  },
+  "70": {
+   "total": 239507860871591,
+   "rounding": 98,
+   "tolerance": 384,
+   "owner": 31097934740751,
+   "holders": 164,
+   "largest": 65640739540527,
+   "unassigned": 0
+  },
+  "71": {
+   "total": 3209823718042738,
+   "rounding": 1081,
+   "tolerance": 2488,
+   "owner": 123475937230987,
+   "holders": 1888,
+   "largest": 314977371887113,
+   "unassigned": 0
+  },
+  "72": {
+   "total": 1976715275953324,
+   "rounding": 657,
+   "tolerance": 1476,
+   "owner": 1131461060561556,
+   "holders": 1019,
+   "largest": 188851889665182,
+   "unassigned": 0
+  },
+  "73": {
+   "total": 1685641677837124,
+   "rounding": 600,
+   "tolerance": 1377,
+   "owner": 191518560851169,
+   "holders": 944,
+   "largest": 507258779581338,
+   "unassigned": 3538456893239
+  },
+  "74": {
+   "total": 3671656221045639,
+   "rounding": 774,
+   "tolerance": 1698,
+   "owner": 0,
+   "holders": 1211,
+   "largest": 630142284774906,
+   "unassigned": 0
+  },
+  "75": {
+   "total": 2845038529426263,
+   "rounding": 2207,
+   "tolerance": 5360,
+   "owner": 343886435217907,
+   "holders": 3932,
+   "largest": 229591881202718,
+   "unassigned": 0
+  },
+  "76": {
+   "total": 411830927088315,
+   "rounding": 94,
+   "tolerance": 301,
+   "owner": 239192695909146,
+   "holders": 127,
+   "largest": 103829666858514,
+   "unassigned": 0
+  },
+  "77": {
+   "total": 2923548697048574,
+   "rounding": 644,
+   "tolerance": 1490,
+   "owner": 2382333023218557,
+   "holders": 1035,
+   "largest": 207484129770993,
+   "unassigned": 0
+  },
+  "78": {
+   "total": 106825625948959,
+   "rounding": 62,
+   "tolerance": 167,
+   "owner": 56493922294770,
+   "holders": 61,
+   "largest": 37619290302825,
+   "unassigned": 0
+  },
+  "79": {
+   "total": 2720041198515895,
+   "rounding": 686,
+   "tolerance": 3811,
+   "owner": 1849265654695609,
+   "holders": 1467,
+   "largest": 140436076293728,
+   "unassigned": 0
+  },
+  "80": {
+   "total": 2074515545187250,
+   "rounding": 1047,
+   "tolerance": 2541,
+   "owner": 270494815123918,
+   "holders": 1938,
+   "largest": 307870309774812,
+   "unassigned": 0
+  },
+  "81": {
+   "total": 1382213098392896,
+   "rounding": 891,
+   "tolerance": 2461,
+   "owner": 106151067006368,
+   "holders": 1569,
+   "largest": 314369453196224,
+   "unassigned": 0
+  },
+  "82": {
+   "total": 473563285930226,
+   "rounding": 128,
+   "tolerance": 386,
+   "owner": 94134345013434,
+   "holders": 202,
+   "largest": 81670254713919,
+   "unassigned": 0
+  },
+  "83": {
+   "total": 2604710994772920,
+   "rounding": 564,
+   "tolerance": 3746,
+   "owner": 834653188272388,
+   "holders": 1094,
+   "largest": 346216107024559,
+   "unassigned": 0
+  },
+  "84": {
+   "total": 205962048642477,
+   "rounding": 109,
+   "tolerance": 256,
+   "owner": 39833185298250,
+   "holders": 138,
+   "largest": 45342666978252,
+   "unassigned": 0
+  },
+  "85": {
+   "total": 1918564096412309,
+   "rounding": 1201,
+   "tolerance": 2900,
+   "owner": 38162868551158,
+   "holders": 2205,
+   "largest": 183128155808049,
+   "unassigned": 0
+  },
+  "86": {
+   "total": 470699363544745,
+   "rounding": 77,
+   "tolerance": 218,
+   "owner": 67169806902248,
+   "holders": 100,
+   "largest": 207832869728333,
+   "unassigned": 0
+  },
+  "87": {
+   "total": 1313793444229947,
+   "rounding": 673,
+   "tolerance": 1464,
+   "owner": 260275063848411,
+   "holders": 1096,
+   "largest": 99303290055271,
+   "unassigned": 0
+  },
+  "88": {
+   "total": 3282194298744493,
+   "rounding": 845,
+   "tolerance": 3125,
+   "owner": 1156877264356732,
+   "holders": 1772,
+   "largest": 285132409604904,
+   "unassigned": 0
+  },
+  "89": {
+   "total": 2550888618279142,
+   "rounding": 559,
+   "tolerance": 2298,
+   "owner": 967164986719565,
+   "holders": 1266,
+   "largest": 636411361963007,
+   "unassigned": 0
+  },
+  "90": {
+   "total": 737616344265187,
+   "rounding": 387,
+   "tolerance": 868,
+   "owner": 241525286247519,
+   "holders": 659,
+   "largest": 85508936900113,
+   "unassigned": 0
+  },
+  "91": {
+   "total": 940192410392217,
+   "rounding": 766,
+   "tolerance": 1646,
+   "owner": 490733029792350,
+   "holders": 1234,
+   "largest": 59548893806258,
+   "unassigned": 0
+  },
+  "92": {
+   "total": 523450857657493,
+   "rounding": 445,
+   "tolerance": 1410,
+   "owner": 56031221924871,
+   "holders": 935,
+   "largest": 66223676056704,
+   "unassigned": 0
+  },
+  "93": {
+   "total": 2743928763806925,
+   "rounding": 1878,
+   "tolerance": 4086,
+   "owner": 944460684899841,
+   "holders": 3246,
+   "largest": 288829261091771,
+   "unassigned": 29153853
+  },
+  "94": {
+   "total": 1485167927258173,
+   "rounding": 630,
+   "tolerance": 1465,
+   "owner": 37788711670009,
+   "holders": 1075,
+   "largest": 127087101827158,
+   "unassigned": 0
+  },
+  "95": {
+   "total": 1419648347374371,
+   "rounding": 983,
+   "tolerance": 2160,
+   "owner": 597826714887168,
+   "holders": 1641,
+   "largest": 103118994272946,
+   "unassigned": 0
+  },
+  "96": {
+   "total": 505548319559023,
+   "rounding": 700,
+   "tolerance": 1645,
+   "owner": 72698611727949,
+   "holders": 1149,
+   "largest": 112849823327893,
+   "unassigned": 0
+  },
+  "97": {
+   "total": 440738516864589,
+   "rounding": 1088,
+   "tolerance": 2429,
+   "owner": 17344002486447,
+   "holders": 1901,
+   "largest": 125507229131915,
+   "unassigned": 0
+  },
+  "98": {
+   "total": 1571967059296641,
+   "rounding": 526,
+   "tolerance": 1256,
+   "owner": 1036431757884607,
+   "holders": 864,
+   "largest": 193265888581865,
+   "unassigned": 0
+  },
+  "99": {
+   "total": 274015928740652,
+   "rounding": 128,
+   "tolerance": 357,
+   "owner": 77543126750279,
+   "holders": 198,
+   "largest": 50564736004509,
+   "unassigned": 0
+  },
+  "100": {
+   "total": 1371315634342284,
+   "rounding": 806,
+   "tolerance": 1956,
+   "owner": 156220903762769,
+   "holders": 1396,
+   "largest": 236809261850423,
+   "unassigned": 0
+  },
+  "101": {
+   "total": 1858785486711042,
+   "rounding": 557,
+   "tolerance": 3543,
+   "owner": 1061451810297726,
+   "holders": 1066,
+   "largest": 125678286639327,
+   "unassigned": 0
+  },
+  "102": {
+   "total": 819015034636657,
+   "rounding": 777,
+   "tolerance": 2022,
+   "owner": 247950693944935,
+   "holders": 1342,
+   "largest": 72907624553464,
+   "unassigned": 0
+  },
+  "103": {
+   "total": 336024546720431,
+   "rounding": 93,
+   "tolerance": 253,
+   "owner": 101306513779567,
+   "holders": 133,
+   "largest": 78404090103621,
+   "unassigned": 0
+  },
+  "104": {
+   "total": 3249181798929407,
+   "rounding": 368,
+   "tolerance": 1223,
+   "owner": 260783264232009,
+   "holders": 628,
+   "largest": 1113059009022704,
+   "unassigned": 0
+  },
+  "105": {
+   "total": 1746497909485636,
+   "rounding": 1010,
+   "tolerance": 6753,
+   "owner": 10680158667166,
+   "holders": 3982,
+   "largest": 253303801102760,
+   "unassigned": 0
+  },
+  "106": {
+   "total": 1580086230530286,
+   "rounding": 744,
+   "tolerance": 1961,
+   "owner": 68760031355299,
+   "holders": 1352,
+   "largest": 247771951256285,
+   "unassigned": 0
+  },
+  "107": {
+   "total": 1031795329722767,
+   "rounding": 1296,
+   "tolerance": 3102,
+   "owner": 490354049077126,
+   "holders": 2449,
+   "largest": 67246944719737,
+   "unassigned": 0
+  },
+  "108": {
+   "total": 275441581698966,
+   "rounding": 117,
+   "tolerance": 296,
+   "owner": 135596111171797,
+   "holders": 165,
+   "largest": 86841075425308,
+   "unassigned": 0
+  },
+  "110": {
+   "total": 2720152328780710,
+   "rounding": 1095,
+   "tolerance": 2445,
+   "owner": 1445874562984,
+   "holders": 1984,
+   "largest": 331318314087750,
+   "unassigned": 0
+  },
+  "111": {
+   "total": 2781338497398242,
+   "rounding": 663,
+   "tolerance": 1813,
+   "owner": 211784331271072,
+   "holders": 1240,
+   "largest": 115671705702674,
+   "unassigned": 0
+  },
+  "112": {
+   "total": 2164060821092384,
+   "rounding": 707,
+   "tolerance": 1579,
+   "owner": 532081216775310,
+   "holders": 1166,
+   "largest": 184984907894112,
+   "unassigned": 256151847
+  },
+  "113": {
+   "total": 224982604538123,
+   "rounding": 103,
+   "tolerance": 301,
+   "owner": 64868116421669,
+   "holders": 130,
+   "largest": 59878896948230,
+   "unassigned": 0
+  },
+  "114": {
+   "total": 1373469550615662,
+   "rounding": 872,
+   "tolerance": 3362,
+   "owner": 491023549400412,
+   "holders": 1685,
+   "largest": 90460174689037,
+   "unassigned": 0
+  },
+  "115": {
+   "total": 772927285445708,
+   "rounding": 574,
+   "tolerance": 1295,
+   "owner": 98050655302423,
+   "holders": 924,
+   "largest": 92195775757304,
+   "unassigned": 0
+  },
+  "116": {
+   "total": 456186144453967,
+   "rounding": 256,
+   "tolerance": 556,
+   "owner": 137538123351912,
+   "holders": 400,
+   "largest": 78103828278496,
+   "unassigned": 0
+  },
+  "117": {
+   "total": 2134666564917994,
+   "rounding": 712,
+   "tolerance": 1758,
+   "owner": 138747976178076,
+   "holders": 1250,
+   "largest": 375022681218802,
+   "unassigned": 0
+  },
+  "118": {
+   "total": 1673193615124194,
+   "rounding": 952,
+   "tolerance": 2519,
+   "owner": 13093242143359,
+   "holders": 1809,
+   "largest": 96279961197573,
+   "unassigned": 0
+  },
+  "119": {
+   "total": 783164534322398,
+   "rounding": 601,
+   "tolerance": 1314,
+   "owner": 113436311426426,
+   "holders": 948,
+   "largest": 136319326406374,
+   "unassigned": 0
+  },
+  "120": {
+   "total": 1833498107468056,
+   "rounding": 2822,
+   "tolerance": 6810,
+   "owner": 46553966522395,
+   "holders": 4783,
+   "largest": 244545069689498,
+   "unassigned": 0
+  },
+  "121": {
+   "total": 1781597188755527,
+   "rounding": 694,
+   "tolerance": 1587,
+   "owner": 318052283764157,
+   "holders": 1151,
+   "largest": 659992244044705,
+   "unassigned": 0
+  },
+  "122": {
+   "total": 768399261488832,
+   "rounding": 515,
+   "tolerance": 1319,
+   "owner": 28583099594380,
+   "holders": 861,
+   "largest": 329911816827119,
+   "unassigned": 0
+  },
+  "123": {
+   "total": 1427092985190224,
+   "rounding": 776,
+   "tolerance": 2412,
+   "owner": 390431937723859,
+   "holders": 1404,
+   "largest": 168406693728209,
+   "unassigned": 0
+  },
+  "124": {
+   "total": 2448503811502962,
+   "rounding": 782,
+   "tolerance": 1930,
+   "owner": 390320699387046,
+   "holders": 1338,
+   "largest": 629176692211565,
+   "unassigned": 0
+  },
+  "125": {
+   "total": 1070161241561437,
+   "rounding": 603,
+   "tolerance": 1337,
+   "owner": 350617141348502,
+   "holders": 937,
+   "largest": 126020031085010,
+   "unassigned": 0
+  },
+  "126": {
+   "total": 966037615918830,
+   "rounding": 605,
+   "tolerance": 1685,
+   "owner": 647205430415284,
+   "holders": 1093,
+   "largest": 98608592388942,
+   "unassigned": 0
+  },
+  "127": {
+   "total": 1957455135282799,
+   "rounding": 678,
+   "tolerance": 1605,
+   "owner": 165036491066627,
+   "holders": 1172,
+   "largest": 436148103732813,
+   "unassigned": 0
+  },
+  "128": {
+   "total": 3324036601129197,
+   "rounding": 536,
+   "tolerance": 1325,
+   "owner": 936965083194840,
+   "holders": 887,
+   "largest": 494855114757796,
+   "unassigned": 0
+  },
+  "129": {
+   "total": 172139481576210,
+   "rounding": 78,
+   "tolerance": 216,
+   "owner": 40895633829641,
+   "holders": 96,
+   "largest": 40909695902291,
+   "unassigned": 0
+  },
+  "130": {
+   "total": 162410078565307,
+   "rounding": 82,
+   "tolerance": 203,
+   "owner": 46717663430453,
+   "holders": 93,
+   "largest": 35209921139369,
+   "unassigned": 0
+  },
+  "131": {
+   "total": 125175667514641,
+   "rounding": 79,
+   "tolerance": 204,
+   "owner": 41832440881499,
+   "holders": 90,
+   "largest": 35913299456651,
+   "unassigned": 0
+  },
+  "132": {
+   "total": 135730978803505,
+   "rounding": 86,
+   "tolerance": 529,
+   "owner": 23575029575911,
+   "holders": 213,
+   "largest": 32636031873334,
+   "unassigned": 0
+  },
+  "133": {
+   "total": 122420107923981,
+   "rounding": 70,
+   "tolerance": 232,
+   "owner": 37875354324225,
+   "holders": 99,
+   "largest": 27035981607181,
+   "unassigned": 0
+  },
+  "134": {
+   "total": 23481428930076,
+   "rounding": 59,
+   "tolerance": 175,
+   "owner": 6952812598413,
+   "holders": 69,
+   "largest": 6497277155680,
+   "unassigned": 0
+  },
+  "135": {
+   "total": 84762163433661,
+   "rounding": 82,
+   "tolerance": 211,
+   "owner": 43310661393119,
+   "holders": 101,
+   "largest": 23670288328275,
+   "unassigned": 0
+  },
+  "136": {
+   "total": 77003483482710,
+   "rounding": 80,
+   "tolerance": 210,
+   "owner": 21434474118552,
+   "holders": 100,
+   "largest": 22192783573353,
+   "unassigned": 0
+  },
+  "137": {
+   "total": 49679470810867,
+   "rounding": 67,
+   "tolerance": 183,
+   "owner": 8919511818444,
+   "holders": 67,
+   "largest": 19955138120689,
+   "unassigned": 0
+  },
+  "139": {
+   "total": 54849292561315,
+   "rounding": 70,
+   "tolerance": 183,
+   "owner": 23179537706782,
+   "holders": 72,
+   "largest": 13696363501994,
+   "unassigned": 0
+  },
+  "140": {
+   "total": 33541185782694,
+   "rounding": 57,
+   "tolerance": 169,
+   "owner": 23779315526757,
+   "holders": 60,
+   "largest": 4351499218786,
+   "unassigned": 0
+  },
+  "141": {
+   "total": 41185628731866,
+   "rounding": 54,
+   "tolerance": 159,
+   "owner": 29134406119803,
+   "holders": 51,
+   "largest": 7878229139230,
+   "unassigned": 0
+  }
+ }
+}

@@ -1,0 +1,26 @@
+# Every codec in Rust that becomes a Wasm module. All commands run in this folder.
+#
+#   cargo build --release --target wasm32-unknown-unknown    the modules
+#   cargo build --release                                    the same codecs as native programs
+#   cargo nextest run                                        the tests
+
+[workspace]
+# A copy of a folder beside the others is a member without any change here.
+members = ["*", "start/weights"]
+exclude = ["hostile", "start", "target"]
+resolver = "3"
+
+[workspace.package]
+version = "0.0.1"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+# Small modules, and the same bytes from every build. Level 3 makes the start line for weights three
+# times as large for 5% to 12% less fuel to pack and none to unpack; level "s" makes it smaller for 14%
+# to 24% more fuel (research/wasm-cost/weights, "Optimisation level").
+[profile.release]
+codegen-units = 1
+lto = "fat"
+opt-level = 2
+strip = true

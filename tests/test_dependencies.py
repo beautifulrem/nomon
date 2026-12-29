@@ -206,3 +206,11 @@ def test_our_licence_and_those_of_the_first_codecs_are_on_the_list():
         if not (allowed | ALSO_LINKED) & set(part.split(" or "))
     }
     assert unfit == set()
+
+
+def test_known_holes_are_looked_for_every_six_hours():
+    """SEC-05: a critical fix has 24 hours from the day on which the hole is known, so the look may not eat them up."""
+    workflow = (ROOT / ".github/workflows/advisories.yml").read_text()
+    (hours,) = re.findall(r'- cron: "\d+ \*/(\d+) \* \* \*"', workflow)
+    assert int(hours) <= 6
+    assert "run: deploy/check.sh dependencies" in workflow

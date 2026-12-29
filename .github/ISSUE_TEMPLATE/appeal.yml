@@ -1,0 +1,27 @@
+name: Appeal
+description: Your entry was refused, or a record of yours was ended, and you think that this is wrong.
+labels: [appeal]
+body:
+  - type: markdown
+    attributes:
+      value: The page "Rules and terms" describes the proposed way. It is not in force yet. If your proof is a hole that somebody could use, report it in private instead (SECURITY.md).
+  - type: input
+    id: entry
+    attributes:
+      label: Entry
+      description: Hotkey and block of its commitment.
+      placeholder: "5F…:8730011"
+    validations: { required: true }
+  - type: input
+    id: decision
+    attributes:
+      label: What you object to
+      description: Network, round, domain, and the reason code.
+      placeholder: testnet, round 17, native, X_HASH
+    validations: { required: true }
+  - type: textarea
+    id: proof
+    attributes:
+      label: Why it is wrong
+      description: What did you run, on which commit, and what came out? Name the hashes of the files.
+    validations: { required: true }

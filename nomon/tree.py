@@ -265,12 +265,19 @@ BEFORE = (b"L", b"K", b"LK", b"KL", b"x")
 SPARSE = (b"GNU.sparse.", b"SCHILY.realsize")
 
 
-def tar(chunks: Iterator[bytes], tree: Tree) -> None:
+def _layer_name(name: bytes) -> None:
+    if any(component.startswith(b".wh.") for component in name.split(b"/")):
+        raise bad("an OCI layer contains a whiteout")
+
+
+def tar(chunks: Iterator[bytes], tree: Tree, *, layer: bool = False) -> None:
     """Every form that readers of tar understand differently is refused. The content of each file goes to the spool."""
     stream = Stream(chunks, tree)
     if stream.ended():
         raise bad("an archive of zero bytes")
     for name, kind, size in _entries(stream):
+        if layer:
+            _layer_name(name)
         if kind in b"0\0":
             tree.file(name, size, partial(part, tree.spool, tree.spool.tell(), size))
             for piece in stream.content(size):
@@ -377,13 +384,15 @@ MEMBERS = [b"debian-binary", b"control.tar", b"data.tar"]
 VERSION = len(b"2.123456789\n")  # the longest first line of debian-binary that is read
 
 
-def release(file: BinaryIO, size: int, tree: Tree) -> None:
+def release(file: BinaryIO, size: int, tree: Tree, *, layer: bool = False) -> None:
     """A tar, compressed or not. The first bytes say which."""
     file.seek(0)
     first = file.read(len(XZ))
     packing = next((packing for packing, (start, _) in DECODERS.items() if first.startswith(start)), b"")
+    if layer and first.startswith((XZ, BZ2)):
+        raise bad("an OCI layer uses unsupported compression")
     chunks = part(file, 0, size)
-    tar(unpacked(chunks, *DECODERS[packing], tree, single=False) if packing else chunks, tree)
+    tar(unpacked(chunks, *DECODERS[packing], tree, single=False) if packing else chunks, tree, layer=layer)
 
 
 def deb(file: BinaryIO, size: int, tree: Tree) -> None:
@@ -544,7 +553,7 @@ def unpack(kind: str, package: Path, output: Path, limit: int, p: dict[str, int]
 
     `limit` is the most bytes that the stream may have, and `p` the constants of rules.toml for the network.
     """
-    readers = {"deb": deb, "wheel": archive, "apk": archive, "tar": release}
+    readers = {"deb": deb, "wheel": archive, "apk": archive, "tar": release, "layer": partial(release, layer=True)}
     if output.exists() and output.samefile(package):
         raise ValueError("the stream would be written over the package")
     try:

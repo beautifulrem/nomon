@@ -1,0 +1,498 @@
+{
+ "index": {
+  "meta": {
+   "_last-serial": 45652580,
+   "api-version": "1.4"
+  },
+  "projects": [
+   {
+    "_last-serial": 45651047,
+    "name": "motrixsim-core"
+   },
+   {
+    "_last-serial": 45648182,
+    "name": "economyapi"
+   },
+   {
+    "_last-serial": 45651003,
+    "name": "steerable-agent-runtime-native"
+   }
+  ]
+ },
+ "before": 45648021,
+ "pages": {
+  "motrixsim-core": {
+   "name": "motrixsim-core",
+   "meta": {
+    "_last-serial": 45651047,
+    "api-version": "1.4"
+   },
+   "files": [
+    {
+     "filename": "motrixsim_core-0.8.0-cp310-cp310-macosx_11_0_arm64.whl",
+     "size": 46793846,
+     "upload-time": "2026-05-22T09:31:38.789322Z",
+     "url": "https://files.pythonhosted.org/packages/7f/8c/2366d539d712f0ca0b6a4b7b089a538347ffda877efe5f92a39349079053/motrixsim_core-0.8.0-cp310-cp310-macosx_11_0_arm64.whl",
+     "yanked": false,
+     "hashes": {
+      "sha256": "f60da1fe9553f660f83c41307687ae6796260b2eb0d5815b402b198d2086cda6"
+     }
+    },
+    {
+     "filename": "motrixsim_core-1.0.0a2-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+     "size": 95275480,
+     "upload-time": "2026-11-18T11:47:04.564628Z",
+     "url": "https://files.pythonhosted.org/packages/7d/59/9a78fa42b6fb34ac86deef0541dc1e970709799eb4f0da3cc4f9d001e742/motrixsim_core-1.0.0a2-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+     "yanked": false,
+     "hashes": {
+      "sha256": "85c32c1131e085a9516c936a9a5f6daebc7eed6f496d7d2158e16ed45983700b"
+     }
+    },
+    {
+     "filename": "motrixsim_core-1.0.0-cp313-cp313-macosx_11_0_arm64.whl",
+     "size": 81848572,
+     "upload-time": "2026-11-19T04:53:45.841346Z",
+     "url": "https://files.pythonhosted.org/packages/fb/a5/172e620faec2a915127ac96a303dc308f220933202a18da81b9b7ace5040/motrixsim_core-1.0.0-cp313-cp313-macosx_11_0_arm64.whl",
+     "yanked": false,
+     "hashes": {
+      "sha256": "82fd6dfe1a7ef78922d1d47491b9ac4da407066ff03d2dd3ca70cb4adaef8584"
+     }
+    },
+    {
+     "filename": "motrixsim_core-1.0.0-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+     "size": 95273015,
+     "upload-time": "2026-11-19T04:55:47.909531Z",
+     "url": "https://files.pythonhosted.org/packages/54/6d/43ad2575cbfd4aba11d1ba57ffc68dfc6d0ed470f0ca5b8fdc40a950de85/motrixsim_core-1.0.0-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+     "yanked": false,
+     "hashes": {
+      "sha256": "33d801b3ff815a3185a0a9d960385dbea425a54e57889162026e6cf294d08247"
+     }
+    },
+    {
+     "filename": "motrixsim_core-1.0.0-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+     "size": 92136790,
+     "upload-time": "2026-11-19T05:01:40.292419Z",
+     "url": "https://files.pythonhosted.org/packages/db/16/288228c6c92ee9e6e46f70f6ccbdf6e6742f3f7294329567ef8b00e4800b/motrixsim_core-1.0.0-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+     "yanked": false,
+     "hashes": {
+      "sha256": "e28e9f85a93e88b2179ddb70cb598c0f5ab6b6b714e521f7f44b8a2e6115cadf"
+     }
+    },
+    {
+     "filename": "motrixsim_core-1.1.0-cp312-cp312-macosx_11_0_arm64.whl",
+     "size": 85804578,
+     "upload-time": "2026-12-23T15:29:36.849853Z",
+     "url": "https://files.pythonhosted.org/packages/a2/b5/16f9f136300985685fc10518dfb11af7fdbece0f08110ee606f277696ecf/motrixsim_core-1.1.0-cp312-cp312-macosx_11_0_arm64.whl",
+     "yanked": false,
+     "hashes": {
+      "sha256": "3dfa0785f29a3cf6d3f201dbb7d6e5a665282a089301bc7a0137aac6a9369152"
+     }
+    },
+    {
+     "filename": "motrixsim_core-1.1.0-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+     "size": 109577422,
+     "upload-time": "2026-12-23T15:20:28.401862Z",
+     "url": "https://files.pythonhosted.org/packages/f8/f6/dee9361586cef94fe408ec96675d24e35613f0fd7e6975fff892758901d9/motrixsim_core-1.1.0-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+     "yanked": false,
+     "hashes": {
+      "sha256": "86702b21cc8a5f4bc05b15e7e7e08e6f5b133ed8648a73cfe1c471ae817b42ac"
+     }
+    },
+    {
+     "filename": "motrixsim_core-1.1.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+     "size": 97127932,
+     "upload-time": "2026-12-23T15:24:20.388129Z",
+     "url": "https://files.pythonhosted.org/packages/b9/3d/430b72dec5d9df79442f65a2e8f8dd69495f4535fdabd4e717d65a16d37f/motrixsim_core-1.1.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+     "yanked": false,
+     "hashes": {
+      "sha256": "e5b500a53d4c2573bf2bc4bd751e8aaf7361f28f252e7a2df892c0e9e53b4ee3"
+     }
+    },
+    {
+     "filename": "motrixsim_core-1.1.0-cp313-cp313-macosx_11_0_arm64.whl",
+     "size": 85801262,
+     "upload-time": "2026-12-23T15:22:22.749886Z",
+     "url": "https://files.pythonhosted.org/packages/57/d2/8457b8d4eaf2a5b879dc90f686c2a715caf50edabbbbcd2b0f3e8a1a85bb/motrixsim_core-1.1.0-cp313-cp313-macosx_11_0_arm64.whl",
+     "yanked": false,
+     "hashes": {
+      "sha256": "d2672bcf0a0d54ec672221eedb3527d8914b7196af62008a954a114e77da8c31"
+     }
+    },
+    {
+     "filename": "motrixsim_core-1.1.0-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+     "size": 109570911,
+     "upload-time": "2026-12-23T15:25:59.590248Z",
+     "url": "https://files.pythonhosted.org/packages/85/19/e4f90b33c06d8b208b9cd04acf0fa55d1b00a88193c4238218f02badaab9/motrixsim_core-1.1.0-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+     "yanked": false,
+     "hashes": {
+      "sha256": "46b0ee8908c7913b9836f96e99bd375cea696b8246f298834749b8d534db0f4c"
+     }
+    },
+    {
+     "filename": "motrixsim_core-1.1.0-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+     "size": 97130775,
+     "upload-time": "2026-12-23T15:23:37.845312Z",
+     "url": "https://files.pythonhosted.org/packages/91/ab/56b2611a014d397ddedfaf1c7288861fa8ba47af4e1d42a80173426b00fd/motrixsim_core-1.1.0-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+     "yanked": false,
+     "hashes": {
+      "sha256": "2bb7dad3e050b0360c095892e4f090e68b4f455b60261f408c0db02f7e1c3083"
+     }
+    },
+    {
+     "filename": "motrixsim_core-1.1.1-cp312-cp312-macosx_11_0_arm64.whl",
+     "size": 85911894,
+     "upload-time": "2026-12-24T10:56:09.847897Z",
+     "url": "https://files.pythonhosted.org/packages/1c/90/11cda8fe54071b2d24b8823f9b2f35a9472827d4a12e77b92ad033e1f2be/motrixsim_core-1.1.1-cp312-cp312-macosx_11_0_arm64.whl",
+     "yanked": false,
+     "hashes": {
+      "sha256": "48388c91e32668f5ee775885797c23c1eb78b4d4e132889902b8ab6d34a1e65f"
+     }
+    },
+    {
+     "filename": "motrixsim_core-1.1.1-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+     "size": 109550972,
+     "upload-time": "2026-12-24T10:46:09.296071Z",
+     "url": "https://files.pythonhosted.org/packages/67/ba/7a6058403ab41e7333b913afc1b1e8cbd165765a382ae0a2cb7eea20d254/motrixsim_core-1.1.1-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+     "yanked": false,
+     "hashes": {
+      "sha256": "fb7f8dd750d6a93ce763f1de4be1daac955adf0f6f56f72a0fc012ee2d0fdec8"
+     }
+    },
+    {
+     "filename": "motrixsim_core-1.1.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+     "size": 97120943,
+     "upload-time": "2026-12-24T10:56:54.347255Z",
+     "url": "https://files.pythonhosted.org/packages/ee/38/d197febbda3ba08efe9c7447fb43762cd7c52e860ea7338411ebbf06530d/motrixsim_core-1.1.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+     "yanked": false,
+     "hashes": {
+      "sha256": "3ed35e77f4f01cdf1c42fa340cda019f10bec9cc86c40f451e3b9cd7b2cb4632"
+     }
+    },
+    {
+     "filename": "motrixsim_core-1.1.1-cp313-cp313-macosx_11_0_arm64.whl",
+     "size": 85907058,
+     "upload-time": "2026-12-24T10:52:09.433780Z",
+     "url": "https://files.pythonhosted.org/packages/83/69/c44e648be82dd0e75a7027ac76d2695213ac67a81827aeb44f5528b903ad/motrixsim_core-1.1.1-cp313-cp313-macosx_11_0_arm64.whl",
+     "yanked": false,
+     "hashes": {
+      "sha256": "6b3a26fda38f9014d8fa3c9e3a203a258927bdae363cee6e09289e1b998dcf02"
+     }
+    },
+    {
+     "filename": "motrixsim_core-1.1.1-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+     "size": 109552441,
+     "upload-time": "2026-12-24T10:54:45.962769Z",
+     "url": "https://files.pythonhosted.org/packages/4e/4f/2c69edace261aab82baf388aae805e7ae6af9fb99e5e70f61a2cdf0a5bf3/motrixsim_core-1.1.1-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+     "yanked": false,
+     "hashes": {
+      "sha256": "be754ee5f3eb7732c26c32ae3a43598f592700389a2d5a06b44a4882a2b83ccc"
+     }
+    },
+    {
+     "filename": "motrixsim_core-1.1.1-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+     "size": 97123177,
+     "upload-time": "2026-12-24T10:48:45.868002Z",
+     "url": "https://files.pythonhosted.org/packages/ff/9b/d6281b034c15fdf17458e48e7a4a3ba899b28262867d7cef30a0530e764c/motrixsim_core-1.1.1-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+     "yanked": false,
+     "hashes": {
+      "sha256": "718155c03be7b14e77f50f05fd1c75b16292d5108dddc33dd46ea298f9e355e3"
+     }
+    }
+   ]
+  },
+  "steerable-agent-runtime-native": {
+   "name": "steerable-agent-runtime-native",
+   "meta": {
+    "_last-serial": 45651003,
+    "api-version": "1.4"
+   },
+   "files": [
+    {
+     "filename": "steerable_agent_runtime_native-0.6.29-cp310-abi3-macosx_10_12_x86_64.whl",
+     "size": 567631,
+     "upload-time": "2026-09-20T15:22:19.248397Z",
+     "url": "https://files.pythonhosted.org/packages/15/db/ad0a1af104cd888a952eb3f25f370bf51fd668e80726000295eb92b88d03/steerable_agent_runtime_native-0.6.29-cp310-abi3-macosx_10_12_x86_64.whl",
+     "yanked": false,
+     "hashes": {
+      "sha256": "2e7c8a35295082e21abc8ff8d93da6944a2bc4a757c192ce9e9a3ba2fee34ef6"
+     }
+    },
+    {
+     "filename": "steerable_agent_runtime_native-0.6.36-cp310-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+     "size": 639017,
+     "upload-time": "2026-09-23T10:17:39.119933Z",
+     "url": "https://files.pythonhosted.org/packages/03/f3/11ef8a4f1bf4ec9840b41c82f09547ee14a4fbef4403265ccbea45d03a90/steerable_agent_runtime_native-0.6.36-cp310-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+     "yanked": true,
+     "hashes": {
+      "sha256": "76b6721f65d65300cb259799eb5397dd807bd4c05bf5d267b7b868aa5b1b2363"
+     }
+    },
+    {
+     "filename": "steerable_agent_runtime_native-1.0.19-cp310-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+     "size": 1499132,
+     "upload-time": "2026-12-23T01:33:31.842331Z",
+     "url": "https://files.pythonhosted.org/packages/e5/e4/4b44bc06777d86a20e6e55a7924d57895c1795183fd5185351b59d40dd57/steerable_agent_runtime_native-1.0.19-cp310-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+     "yanked": false,
+     "hashes": {
+      "sha256": "58dd5cff486608b4e2f24ff6030627cbb491270316fa1f7538675c203e9bdbd3"
+     }
+    },
+    {
+     "filename": "steerable_agent_runtime_native-1.0.19-cp310-abi3-musllinux_1_2_aarch64.whl",
+     "size": 1675772,
+     "upload-time": "2026-12-23T01:33:34.732891Z",
+     "url": "https://files.pythonhosted.org/packages/9e/65/46e92daa8f5dacfec8595cd5a294263aedb0ea93df38c3c4fef13633107c/steerable_agent_runtime_native-1.0.19-cp310-abi3-musllinux_1_2_aarch64.whl",
+     "yanked": false,
+     "hashes": {
+      "sha256": "0ce6a6545a0003e87b1e88b1e60efd3a0b7c25fd2c8a8928c6e9dbaacdbb0042"
+     }
+    },
+    {
+     "filename": "steerable_agent_runtime_native-1.0.19-cp310-abi3-win_amd64.whl",
+     "size": 1286294,
+     "upload-time": "2026-12-23T01:33:37.333781Z",
+     "url": "https://files.pythonhosted.org/packages/3d/ca/832094fe1bc910d8c60d7867b9419c6818dc49feb2d3297039bbd3fa6895/steerable_agent_runtime_native-1.0.19-cp310-abi3-win_amd64.whl",
+     "yanked": false,
+     "hashes": {
+      "sha256": "7889673f5aa345660312059330a5c5e6d167a5a2262641cb8955a762ec3cf23e"
+     }
+    },
+    {
+     "filename": "steerable_agent_runtime_native-1.0.20-cp310-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+     "size": 1499499,
+     "upload-time": "2026-12-24T10:55:33.769018Z",
+     "url": "https://files.pythonhosted.org/packages/74/a3/12e77e4faebbf7fed3959d2b71bd9edd55216546a24e98044ecad2adb7fc/steerable_agent_runtime_native-1.0.20-cp310-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+     "yanked": false,
+     "hashes": {
+      "sha256": "885befc0590cf2aa0d71469bf8a0d453b969648b7e92ebc34592fdf0c8146367"
+     }
+    },
+    {
+     "filename": "steerable_agent_runtime_native-1.0.20-cp310-abi3-musllinux_1_2_aarch64.whl",
+     "size": 1675108,
+     "upload-time": "2026-12-24T10:55:36.859250Z",
+     "url": "https://files.pythonhosted.org/packages/6b/6b/8da734bdf143c73583060e880bcadb390c515484ad6e6857019208bc2e57/steerable_agent_runtime_native-1.0.20-cp310-abi3-musllinux_1_2_aarch64.whl",
+     "yanked": false,
+     "hashes": {
+      "sha256": "e39e1847f45ae79da249ceec74acb8f4327d093c93f0fa90ecb6e2d032b5adf2"
+     }
+    },
+    {
+     "filename": "steerable_agent_runtime_native-1.0.20-cp310-abi3-win_amd64.whl",
+     "size": 1286336,
+     "upload-time": "2026-12-24T10:55:39.866099Z",
+     "url": "https://files.pythonhosted.org/packages/9f/29/baf2424e43b0ff1781bfcd502bb1ca5c0484ebeb407f69e7b4cdd81636b2/steerable_agent_runtime_native-1.0.20-cp310-abi3-win_amd64.whl",
+     "yanked": false,
+     "hashes": {
+      "sha256": "f45fa8a3c93cdf69b2ed9315b2c078b739386bd088f594ce25eb942936ce150b"
+     }
+    }
+   ]
+  },
+  "economyapi": {
+   "name": "economyapi",
+   "meta": {
+    "_last-serial": 45648182,
+    "api-version": "1.4"
+   },
+   "files": [
+    {
+     "filename": "economyapi-0.1.0-py3-none-any.whl",
+     "size": 53824,
+     "upload-time": "2026-12-24T06:01:07.697989Z",
+     "url": "https://files.pythonhosted.org/packages/31/9d/566c21b03fe7f881175c0d0a20928700c8eea3ee3b26f8c21c955fd36d78/economyapi-0.1.0-py3-none-any.whl",
+     "yanked": false,
+     "hashes": {
+      "sha256": "01a0b7deb7fa533cbf7478dc3f226c587d82e091f11ac529408fb80d5c436a27"
+     }
+    },
+    {
+     "filename": "economyapi-0.1.0.tar.gz",
+     "size": 45367,
+     "upload-time": "2026-12-24T06:01:08.895306Z",
+     "url": "https://files.pythonhosted.org/packages/4f/aa/139e1875737d5815515e51b6eb4a92ed147d32a11e13e87e847653f84537/economyapi-0.1.0.tar.gz",
+     "yanked": false,
+     "hashes": {
+      "sha256": "fe5b91d1aa097b086f1549dc6bd63a6d9a4e0fa544a5ec215a106305bd4c33d8"
+     }
+    },
+    {
+     "filename": "economyapi-0.1.1-py3-none-any.whl",
+     "size": 54001,
+     "upload-time": "2026-12-24T07:02:50.057854Z",
+     "url": "https://files.pythonhosted.org/packages/df/c8/05708a8ff5569be427aec9f2ba2dff15aaa7d8c5db93ae97f7db3489d75c/economyapi-0.1.1-py3-none-any.whl",
+     "yanked": false,
+     "hashes": {
+      "sha256": "989df2a79052b74c2df0c9c8e001d528de611aff4016fcb9f147b1709f66c428"
+     }
+    },
+    {
+     "filename": "economyapi-0.1.1.tar.gz",
+     "size": 45631,
+     "upload-time": "2026-12-24T07:02:51.100948Z",
+     "url": "https://files.pythonhosted.org/packages/c5/a5/3c6548e869a82bdde9d4c1acec93a027e27b61918e33121b67bc4306e6a4/economyapi-0.1.1.tar.gz",
+     "yanked": false,
+     "hashes": {
+      "sha256": "5965f45ab016e9cdbd6e680942dc3a2b4da71da6328311f4e9419f15cafb2dda"
+     }
+    },
+    {
+     "filename": "economyapi-0.1.2-py3-none-any.whl",
+     "size": 54586,
+     "upload-time": "2026-12-24T09:54:11.108844Z",
+     "url": "https://files.pythonhosted.org/packages/ab/7b/72d3648cd20dc378133a6f2a21e8de277cca57f56155e0f8b8616cd41eaf/economyapi-0.1.2-py3-none-any.whl",
+     "yanked": false,
+     "hashes": {
+      "sha256": "d4a601d409598570ed23300603dc20a9f2865b693d114932afcb92a776379281"
+     }
+    },
+    {
+     "filename": "economyapi-0.1.2.tar.gz",
+     "size": 46221,
+     "upload-time": "2026-12-24T09:54:12.073129Z",
+     "url": "https://files.pythonhosted.org/packages/75/a5/6bcf09dc0b0e7fa91374c228b56ed57e9699c453ea6c95e7e4cb60c05cb5/economyapi-0.1.2.tar.gz",
+     "yanked": false,
+     "hashes": {
+      "sha256": "0a7da64ae3eed658f805ae67a2c3f43d7ebeac80625fc8058d8b6ba899bb0be1"
+     }
+    }
+   ]
+  }
+ },
+ "releases": {
+  "motrixsim-core 1.1.1": {
+   "info": {
+    "name": "motrixsim-core",
+    "version": "1.1.1",
+    "license_expression": null,
+    "license": "Apache-2.0",
+    "classifiers": [
+     "License :: OSI Approved :: Apache Software License",
+     "Operating System :: Microsoft :: Windows",
+     "Operating System :: POSIX :: Linux",
+     "Programming Language :: Python :: 3.10",
+     "Programming Language :: Python :: 3.11",
+     "Programming Language :: Python :: 3.12",
+     "Programming Language :: Python :: 3.13",
+     "Programming Language :: Python :: Implementation :: CPython",
+     "Programming Language :: Python :: Implementation :: PyPy",
+     "Programming Language :: Rust"
+    ],
+    "home_page": null,
+    "project_urls": {
+     "documentation": "https://motrixsim.readthedocs.io",
+     "repository": "https://github.com/Motphys/motrixsim-docs"
+    }
+   },
+   "urls": [
+    {
+     "filename": "motrixsim_core-1.1.1-cp310-cp310-macosx_11_0_arm64.whl",
+     "upload_time_iso_8601": "2026-12-24T10:49:46.258918Z"
+    },
+    {
+     "filename": "motrixsim_core-1.1.1-cp310-cp310-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+     "upload_time_iso_8601": "2026-12-24T10:50:46.835941Z"
+    },
+    {
+     "filename": "motrixsim_core-1.1.1-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+     "upload_time_iso_8601": "2026-12-24T10:52:39.590415Z"
+    },
+    {
+     "filename": "motrixsim_core-1.1.1-cp310-cp310-win_amd64.whl",
+     "upload_time_iso_8601": "2026-12-24T10:46:39.526904Z"
+    },
+    {
+     "filename": "motrixsim_core-1.1.1-cp311-cp311-macosx_11_0_arm64.whl",
+     "upload_time_iso_8601": "2026-12-24T10:51:35.463541Z"
+    },
+    {
+     "filename": "motrixsim_core-1.1.1-cp311-cp311-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+     "upload_time_iso_8601": "2026-12-24T10:47:58.033911Z"
+    },
+    {
+     "filename": "motrixsim_core-1.1.1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+     "upload_time_iso_8601": "2026-12-24T10:45:19.418395Z"
+    },
+    {
+     "filename": "motrixsim_core-1.1.1-cp311-cp311-win_amd64.whl",
+     "upload_time_iso_8601": "2026-12-24T10:54:04.463085Z"
+    },
+    {
+     "filename": "motrixsim_core-1.1.1-cp312-cp312-macosx_11_0_arm64.whl",
+     "upload_time_iso_8601": "2026-12-24T10:56:09.847897Z"
+    },
+    {
+     "filename": "motrixsim_core-1.1.1-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+     "upload_time_iso_8601": "2026-12-24T10:46:09.296071Z"
+    },
+    {
+     "filename": "motrixsim_core-1.1.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+     "upload_time_iso_8601": "2026-12-24T10:56:54.347255Z"
+    },
+    {
+     "filename": "motrixsim_core-1.1.1-cp312-cp312-win_amd64.whl",
+     "upload_time_iso_8601": "2026-12-24T10:55:36.090528Z"
+    },
+    {
+     "filename": "motrixsim_core-1.1.1-cp313-cp313-macosx_11_0_arm64.whl",
+     "upload_time_iso_8601": "2026-12-24T10:52:09.433780Z"
+    },
+    {
+     "filename": "motrixsim_core-1.1.1-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+     "upload_time_iso_8601": "2026-12-24T10:54:45.962769Z"
+    },
+    {
+     "filename": "motrixsim_core-1.1.1-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+     "upload_time_iso_8601": "2026-12-24T10:48:45.868002Z"
+    },
+    {
+     "filename": "motrixsim_core-1.1.1-cp313-cp313-win_amd64.whl",
+     "upload_time_iso_8601": "2026-12-24T10:53:06.986683Z"
+    }
+   ]
+  },
+  "steerable-agent-runtime-native 1.0.20": {
+   "info": {
+    "name": "steerable-agent-runtime-native",
+    "version": "1.0.20",
+    "license_expression": null,
+    "license": null,
+    "classifiers": [
+     "License :: Other/Proprietary License"
+    ],
+    "home_page": null,
+    "project_urls": null
+   },
+   "urls": [
+    {
+     "filename": "steerable_agent_runtime_native-1.0.20-cp310-abi3-macosx_10_12_x86_64.whl",
+     "upload_time_iso_8601": "2026-12-24T10:55:30.513113Z"
+    },
+    {
+     "filename": "steerable_agent_runtime_native-1.0.20-cp310-abi3-macosx_11_0_arm64.whl",
+     "upload_time_iso_8601": "2026-12-24T10:55:32.135115Z"
+    },
+    {
+     "filename": "steerable_agent_runtime_native-1.0.20-cp310-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+     "upload_time_iso_8601": "2026-12-24T10:55:33.769018Z"
+    },
+    {
+     "filename": "steerable_agent_runtime_native-1.0.20-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+     "upload_time_iso_8601": "2026-12-24T10:55:35.316204Z"
+    },
+    {
+     "filename": "steerable_agent_runtime_native-1.0.20-cp310-abi3-musllinux_1_2_aarch64.whl",
+     "upload_time_iso_8601": "2026-12-24T10:55:36.859250Z"
+    },
+    {
+     "filename": "steerable_agent_runtime_native-1.0.20-cp310-abi3-musllinux_1_2_x86_64.whl",
+     "upload_time_iso_8601": "2026-12-24T10:55:38.323267Z"
+    },
+    {
+     "filename": "steerable_agent_runtime_native-1.0.20-cp310-abi3-win_amd64.whl",
+     "upload_time_iso_8601": "2026-12-24T10:55:39.866099Z"
+    }
+   ]
+  }
+ }
+}

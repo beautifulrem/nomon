@@ -42,10 +42,14 @@ def eligible(row: dict, cutoff_time: int, p: dict[str, int]) -> None:
         raise Refused("T_PROJECT", row["project"])
 
 
-def order(candidates: list[dict], block_hash: str) -> dict[str, list[dict]]:
-    """For each domain one candidate per project, in the order that the block hash draws."""
+def _check_block_hash(block_hash: str) -> None:
     if not isinstance(block_hash, str) or not re.fullmatch(HASH, block_hash):
         raise ValueError("no block hash, no draw")
+
+
+def order(candidates: list[dict], block_hash: str) -> dict[str, list[dict]]:
+    """For each domain one candidate per project, in the order that the block hash draws."""
+    _check_block_hash(block_hash)
 
     def draw(row: dict, *more: str) -> str:
         return tagged("select", block_hash, row["domain"], row["source"], row["project"], *more)
@@ -107,6 +111,7 @@ def fix(drawn: dict[str, list[dict]], outcomes: dict, cutoff_time: int, p: dict[
 
 def sample_offset(block_hash: str, project: str, revision: str, length: int, p: dict[str, int]) -> int:
     """Where the piece of AI weights begins, in two streams of `length` bytes."""
+    _check_block_hash(block_hash)
     places = length - p["sample_bytes"] + 1
     if places < 1:
         raise Refused("T_SIZE", project)

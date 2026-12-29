@@ -1,0 +1,155 @@
+{
+ "docs/quickstart.md": {
+  "day": "2026-12-28",
+  "rules": 1,
+  "runtime": 603,
+  "worked": [
+   "uv run --locked python -m nomon.bundle codecs/template n 5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY --dirty\noption=\nif [ \"$(uname)\" = Darwin ]; then option=--without-jail; fi\nfor name in atty getch process-alive; do\n  uv run --locked nomon score codecs/target/bundle/template tests/recorded/debian/librust-\"$name\"-dev_*_arm64.deb $option\ndone\n",
+   "uv run --locked pytest -q tests/test_first_texts.py::test_s3_quickstart_commands_run\n"
+  ]
+ },
+ "docs/concepts/delta-compression.md": {
+  "day": "2026-12-28",
+  "rules": 1,
+  "runtime": 603,
+  "worked": [
+   "uv run --locked python research/paper_numbers.py bars\n"
+  ]
+ },
+ "docs/mine/build-a-codec.md": {
+  "day": "2026-12-28",
+  "rules": 1,
+  "runtime": 603,
+  "worked": [
+   "cp -r codecs/template codecs/mine\nperl -pi -e 's/\\btemplate\\b/mine/g' codecs/mine/Cargo.toml codecs/mine/src/bin/*.rs codecs/mine/tests/*.rs\n",
+   "(cd codecs && cargo test -p mine)\n",
+   "uv run --locked python -m nomon.bundle codecs/mine n 5YourHotkey\n"
+  ]
+ },
+ "docs/mine/test-locally.md": {
+  "day": "2026-12-28",
+  "rules": 1,
+  "runtime": 603,
+  "worked": [
+   "uv run --locked nomon score codecs/target/bundle/mine old.deb new.deb\n"
+  ]
+ },
+ "kits/README.md": {
+  "day": "2026-12-28",
+  "rules": 1,
+  "runtime": 603,
+  "worked": [
+   "kits/score.sh rust\nkits/score.sh c\nkits/score.sh zig\n"
+  ]
+ },
+ "docs/validate/index.md": {
+  "day": "2026-12-28",
+  "rules": 1,
+  "runtime": 603,
+  "worked": [
+   "uv run --locked deploy/costs.py\n"
+  ]
+ },
+ "docs/validate/install.md": {
+  "day": "2026-12-28",
+  "rules": 1,
+  "runtime": 603,
+  "worked": [
+   "uv run --locked deploy/settings.py testnet\n"
+  ]
+ },
+ "docs/releases.md": {
+  "day": "2026-12-28",
+  "rules": 1,
+  "runtime": 603,
+  "worked": [
+   "uv run --no-project --no-config --python 3.14 python -I deploy/install.py install --release FOLDER --signers allowed_signers --digest DIGEST\n",
+   "uv run --no-project --no-config --python 3.14 python -I deploy/upgrade.py first --state upgrade.json --from-round N --release NEW --digest DIGEST\nupgrade.py compare --state upgrade.json ROUND_OF_THE_FIRST ROUND_OF_THE_SECOND\nupgrade.py next --state upgrade.json --release NEW\n"
+  ]
+ },
+ "docs/monitoring.md": {
+  "day": "2026-12-28",
+  "rules": 1,
+  "runtime": 603,
+  "worked": [
+   "uv run --locked python -m nomon.monitor testnet\n"
+  ]
+ },
+ "docs/validate/recompute.md": {
+  "day": "2026-12-28",
+  "rules": 1,
+  "runtime": 603,
+  "worked": [
+   "# 1. The rules give the published answers.\nuv run --locked vectors/make.py && git diff --exit-code vectors\n# 2. A second program, written in Go, gives the same answers, also for a chain of example rounds.\nmise exec -- uv run --locked pytest -q tests/test_checker.py\n# 3. The numbers and the PDF of the whitepaper come from the files that it names.\nmise exec -- uv run --locked python paper/build.py && git diff --exit-code paper\n",
+   "(cd runner && cargo build --release --locked)\nuv run --locked research/thin-line/recompute.py \"$TMPDIR/round-1\"\nuv run --locked research/thin-line/read_weights.py\n"
+  ]
+ },
+ "docs/use/data.md": {
+  "day": "2026-12-28",
+  "rules": 1,
+  "runtime": 603,
+  "worked": [
+   "uv run --locked python - <<'EOF'\nimport json, pathlib\nfor file in sorted(pathlib.Path(\"vectors\").glob(\"steer*.jsonl\")):\n    cases = [json.loads(line) for line in file.read_text().splitlines()]\n    print(file.stem, len(cases), \"cases, first:\", cases[0][\"id\"])\nEOF\n",
+   "uv run --locked python - <<'EOF'\nimport json, pathlib\nfolder = pathlib.Path(\"research/thin-line/round-1\")\ntasks = json.loads((folder / \"tasks.json\").read_text())[\"tasks\"]\nfor row in json.loads((folder / \"results.json\").read_text()):\n    print(row[\"entry\"], tasks[row[\"index\"]][\"project\"], row[\"code\"], row[\"cost\"], \"bytes\")\nEOF\n"
+  ]
+ },
+ "docs/spec/index.md": {
+  "day": "2026-12-28",
+  "rules": 1,
+  "runtime": 603,
+  "worked": [
+   "uv run --locked pytest -q tests/test_vectors.py::test_the_rules_still_give_the_published_answers\n"
+  ]
+ },
+ "docs/spec/weights.md": {
+  "day": "2026-12-28",
+  "rules": 1,
+  "runtime": 603,
+  "worked": [
+   "uv run --locked python research/paper_numbers.py X14\n"
+  ]
+ },
+ "docs/spec/domains/native.md": {
+  "day": "2026-12-28",
+  "rules": 1,
+  "runtime": 603,
+  "worked": [
+   "uv run --locked python -m nomon.tree testnet deb tests/recorded/debian/librust-atty-dev_0.2.14-4_arm64.deb \"$TMPDIR/new.tree\" 1000000\n"
+  ]
+ },
+ "docs/spec/domains/weights.md": {
+  "day": "2026-12-28",
+  "rules": 1,
+  "runtime": 603,
+  "worked": [
+   "uv run --locked python - <<'EOF'\nfrom spec.params import load\nfrom spec.tasks import sample_offset\n\nblock_hash = \"116975db5fd0d3685bdf7d929e72cb764d43e3696e4bb1280644d88019f357ba\"\nrevision = \"51dc9fa997e4f6dc5622629e76aea03316859384\"\nprint(sample_offset(block_hash, \"sn127\", revision, 9_078_523_392, load(\"testnet\")))\nEOF\n"
+  ]
+ },
+ "docs/wiki/native.md": {
+  "day": "2026-12-28",
+  "rules": 1,
+  "runtime": 603,
+  "worked": [
+   "uv run --locked python - <<'EOF'\nimport zlib\ntext = b\"\".join(b\"line %d of a file\\n\" % (n * n) for n in range(2000))\npacked = zlib.compress(text, 6)\nprint([level for level in range(10) if zlib.compress(zlib.decompress(packed), level) == packed])\nEOF\n"
+  ]
+ },
+ "docs/wiki/methods.md": {
+  "day": "2026-12-28",
+  "rules": 1,
+  "runtime": 603,
+  "worked": [
+   "uv run --locked python - <<'EOF'\nfrom difflib import SequenceMatcher\nold = b\"the quick brown fox jumps over the lazy dog\"\nnew = b\"the quick red fox jumps over the lazy dogs\"\nfor kind, a, b, c, d in SequenceMatcher(None, old, new, autojunk=False).get_opcodes():\n    print(f\"copy {b - a} from {a}\" if kind == \"equal\" else f\"new {new[c:d].decode()!r}\")\nEOF\n",
+   "uv run --locked python - <<'EOF'\ncallers = range(0, 4000, 4)\nold = [5000 - at for at in callers]\nnew = [5012 - at for at in callers]\nmoved = 12\nprint(\"changed calls:\", sum(a != b for a, b in zip(old, new)))\nprint(\"after the move is known:\", sum(a + moved != b for a, b in zip(old, new)))\nEOF\n",
+   "uv run --locked python - <<'EOF'\nimport struct\ndef bits(number):\n    return struct.unpack(\">H\", struct.pack(\">f\", number)[:2])[0]\nbelow, above = bits(0.99609375), bits(1.0)\nprint(\"difference\", above - below, \"xor\", above ^ below)\nEOF\n",
+   "uv run --locked python - <<'EOF'\nimport math, random\nfrom collections import Counter\ndef cost(data):\n    return round(-sum(n * math.log2(n / len(data)) for n in Counter(data).values()) / 8)\ndraw = random.Random(1)\nnumbers = [15000 + draw.randrange(200) for _ in range(5000)]\nfront, back = bytes(n >> 8 for n in numbers), bytes(n & 255 for n in numbers)\nprint(\"mixed\", cost(front + back) // 100 * 100, \"apart\", (cost(front) + cost(back)) // 100 * 100)\nEOF\n"
+  ]
+ },
+ "docs/wiki/record-rule.md": {
+  "day": "2026-12-28",
+  "rules": 1,
+  "runtime": 603,
+  "worked": [
+   "uv run --locked python research/paper_numbers.py E2\n"
+  ]
+ }
+}

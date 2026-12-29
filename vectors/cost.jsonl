@@ -1,0 +1,10 @@
+{"fn":"cost","id":"cost-0","in":{"framing_bytes":0,"patch_bytes":100000,"unpacker_bytes":485700},"out":{"charged_bytes":4857,"cost":104857},"v":1}
+{"fn":"cost","id":"cost-1","in":{"framing_bytes":0,"patch_bytes":100000,"unpacker_bytes":485701},"out":{"charged_bytes":4858,"cost":104858},"v":1}
+{"fn":"cost","id":"cost-2","in":{"framing_bytes":340,"patch_bytes":100000,"unpacker_bytes":485701},"out":{"charged_bytes":4858,"cost":105198},"v":1}
+{"fn":"cost","id":"cost-3","in":{"framing_bytes":0,"patch_bytes":0,"unpacker_bytes":1},"out":{"charged_bytes":1,"cost":1},"v":1}
+{"fn":"cost","id":"cost-4","in":{"framing_bytes":0,"patch_bytes":500,"unpacker_bytes":100},"out":{"charged_bytes":1,"cost":501},"v":1}
+{"fn":"cost","id":"cost-5","in":{"framing_bytes":0,"patch_bytes":500,"unpacker_bytes":101},"out":{"charged_bytes":2,"cost":502},"v":1}
+{"error":"invalid","fn":"cost","id":"cost-6","in":{"framing_bytes":0,"patch_bytes":0,"unpacker_bytes":0},"v":1}
+{"error":"invalid","fn":"cost","id":"cost-7","in":{"framing_bytes":0,"patch_bytes":-1,"unpacker_bytes":100},"v":1}
+{"error":"invalid","fn":"cost","id":"cost-8","in":{"framing_bytes":-1,"patch_bytes":100,"unpacker_bytes":100},"v":1}
+{"error":"invalid","fn":"cost","id":"cost-9","in":{"framing_bytes":0,"patch_bytes":100,"unpacker_bytes":-1},"v":1}

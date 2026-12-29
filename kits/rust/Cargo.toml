@@ -1,0 +1,24 @@
+[workspace]
+resolver = "3"
+
+[package]
+name = "nomon-kit-rust"
+version = "0.0.1"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[[bin]]
+name = "nomon-kit-rust-pack"
+path = "src/bin/pack.rs"
+
+[[bin]]
+name = "nomon-kit-rust-unpack"
+path = "src/bin/unpack.rs"
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+opt-level = "s"
+panic = "abort"
+strip = true

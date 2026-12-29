@@ -1,0 +1,38 @@
+# Compares the committed owner settings file with the live testnet chain every night (GOV-02).
+# Read-only: no secret, no wallet and no `--apply` flag exist here. Owner transactions are signed outside CI.
+name: settings-check
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  testnet-settings:
+    name: compare testnet settings
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          version: 2026.12.4
+          sha256: "afd33f0ecd6682a1760541af388d3b3edb005b7b225193af87221cba0bc45128"
+          install_args: uv # the only tool this job needs
+          cache: false
+      - name: Compare committed settings with testnet
+        run: uv run --locked deploy/settings.py testnet

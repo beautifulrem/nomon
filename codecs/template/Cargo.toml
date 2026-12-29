@@ -1,0 +1,19 @@
+[package]
+name = "template"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# The two programs of the codec. Their names begin with the name of the package, because all codecs of this workspace
+# are built into one folder.
+[[bin]]
+name = "template-pack"
+path = "src/bin/pack.rs"
+
+[[bin]]
+name = "template-unpack"
+path = "src/bin/unpack.rs"
+
+[dependencies]
+nomon-guest = { path = "../guest" }

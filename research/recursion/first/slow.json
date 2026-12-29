@@ -1,0 +1,140 @@
+[
+ {
+  "codec": "android",
+  "kind": "pack",
+  "pairs": [
+   "apk-com.berdik.letmedowngrade",
+   "apk-com.monstera.harbor",
+   "apk-com.smartpack.packagemanager"
+  ],
+  "plain_cpu_ms": 4522,
+  "ratios": [
+   1.1016770699948402,
+   0.9232621281026553,
+   1.0467915430448125,
+   1.0149242374142464,
+   1.0283946578962997,
+   0.9747786756660338,
+   0.9153084804941206
+  ],
+  "median": 1.0149242374142464,
+  "run_median": 1.013395847287341,
+  "fuel": 1.0126912769427483,
+  "instructions": 1.0340408069862899
+ },
+ {
+  "codec": "android",
+  "kind": "unpack",
+  "pairs": [
+   "apk-com.berdik.letmedowngrade",
+   "apk-com.monstera.harbor",
+   "apk-com.smartpack.packagemanager"
+  ],
+  "plain_cpu_ms": 842,
+  "ratios": [
+   0.9413626462711794,
+   1.2346778812976271,
+   1.0078034075321176,
+   1.0018588089837839,
+   1.1053309002488176,
+   0.9923666905207588,
+   0.8992791929238478
+  ],
+  "median": 1.0018588089837839,
+  "run_median": 0.8063492063492064,
+  "fuel": 1.0153986637232815,
+  "instructions": 1.0964088448986693
+ },
+ {
+  "codec": "template",
+  "kind": "pack",
+  "pairs": [
+   "ai_finetune-mistralai_Mistral-7B-Instruct-v0.1",
+   "ai_step-EleutherAI_pythia-14m_step143000",
+   "ai_step-HuggingFaceTB_SmolLM2-135M-intermediate-checkpoints_step-1680000"
+  ],
+  "plain_cpu_ms": 4601,
+  "ratios": [
+   1.039556683764519,
+   0.881056896354917,
+   0.8612589955457766,
+   1.001369313934194,
+   1.0025936220052676,
+   1.1228261700292141,
+   0.8567268559895644
+  ],
+  "median": 1.001369313934194,
+  "run_median": 1.0982318271119842,
+  "fuel": 1.006190262005834,
+  "instructions": 0.9855689148525077
+ },
+ {
+  "codec": "template",
+  "kind": "unpack",
+  "pairs": [
+   "ai_finetune-mistralai_Mistral-7B-Instruct-v0.1",
+   "ai_step-EleutherAI_pythia-14m_step143000",
+   "ai_step-HuggingFaceTB_SmolLM2-135M-intermediate-checkpoints_step-1680000"
+  ],
+  "plain_cpu_ms": 3179,
+  "ratios": [
+   1.0778185408833694,
+   1.0335550509313232,
+   1.007292118452702,
+   0.9179944480991431,
+   0.9672226320303647,
+   0.8314487339321501,
+   1.1380976871839636
+  ],
+  "median": 1.007292118452702,
+  "run_median": 1.0396725440806045,
+  "fuel": 1.000000374800426,
+  "instructions": 1.0006921822292165
+ },
+ {
+  "codec": "weights",
+  "kind": "pack",
+  "pairs": [
+   "ai_finetune-mistralai_Mistral-7B-Instruct-v0.1",
+   "ai_step-EleutherAI_pythia-14m_step143000",
+   "ai_step-HuggingFaceTB_SmolLM2-135M-intermediate-checkpoints_step-1680000"
+  ],
+  "plain_cpu_ms": 3205,
+  "ratios": [
+   0.958772851535829,
+   0.9979645991918374,
+   0.7616068277460887,
+   1.0623444608856916,
+   0.973482049178436,
+   0.9157628092941713,
+   0.9135744469254992
+  ],
+  "median": 0.958772851535829,
+  "run_median": 0.9932675044883303,
+  "fuel": 1.0188098654759996,
+  "instructions": 1.0208199334427737
+ },
+ {
+  "codec": "weights",
+  "kind": "unpack",
+  "pairs": [
+   "ai_finetune-mistralai_Mistral-7B-Instruct-v0.1",
+   "ai_step-EleutherAI_pythia-14m_step143000",
+   "ai_step-HuggingFaceTB_SmolLM2-135M-intermediate-checkpoints_step-1680000"
+  ],
+  "plain_cpu_ms": 1942,
+  "ratios": [
+   0.9813986248224819,
+   1.023349415256764,
+   1.038340318896931,
+   1.0413471877358926,
+   0.9954168936652095,
+   0.9346914195027742,
+   0.9726145717944811
+  ],
+  "median": 0.9954168936652095,
+  "run_median": 0.8137254901960784,
+  "fuel": 1.0076872709552176,
+  "instructions": 1.0105671204996955
+ }
+]

@@ -1,0 +1,10 @@
+{
+  "network": "testnet",
+  "study": {
+    "native": {"headroom_ppm": 109000, "value_ppm": 350000, "supply": 48},
+    "android": {"headroom_ppm": 113000, "value_ppm": 400000, "supply": 13},
+    "weights": {"headroom_ppm": 482000, "value_ppm": 250000, "supply": 29}
+  },
+  "preferences": [],
+  "rounds": []
+}

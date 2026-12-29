@@ -1,0 +1,69 @@
+{
+ "netuid": 772,
+ "reads": [
+  {
+   "coldkeys": [
+    0,
+    0,
+    0
+   ],
+   "endpoint": "wss://test.finney.opentensor.ai:443",
+   "seconds": [
+    107,
+    114,
+    106
+   ],
+   "stakes_sha256": "5d7b354b13b2b6d7eee954e12ec585d31b05680c1319f1f68a092e02840e87c6"
+  },
+  {
+   "coldkeys": [
+    0,
+    0,
+    0
+   ],
+   "endpoint": "wss://test.chain.opentensor.ai:443",
+   "seconds": [
+    103,
+    105,
+    119
+   ],
+   "stakes_sha256": "5d7b354b13b2b6d7eee954e12ec585d31b05680c1319f1f68a092e02840e87c6"
+  }
+ ],
+ "stakers": 0,
+ "stakes": {
+  "blocks": [
+   [
+    8719899,
+    "7d46825d1362a9101dcaafa3fa12185d2feb9f459e6ae3f63e58dedcdd948536"
+   ],
+   [
+    8727099,
+    "ce53a5e6896b46e5c88be82b44771b5fa94473a2ad148b349cb34ac7db1b07bb"
+   ],
+   [
+    8734299,
+    "463aa4b8dce16f09b7c71b5c1dd5ec1687d57a6795caca01e0c64db834cd39f2"
+   ]
+  ],
+  "claims": {
+   "android": 0,
+   "native": 0,
+   "weights": 0
+  },
+  "excluded": [
+   "5Co6gNHbE5ESb6NfcDMUnFjNNQJE7bvrzfvK25QVvJsL2BKd",
+   "5DFwbqZ2Z8dXSCHVDdXoAF5z3WV52khR4KBqPGfzcLSVxpN9",
+   "5Fn4CMsjsKqDfU7KXA1Y9c9HecrHAP9VG1GvxcUBNCJ3HDMr"
+  ],
+  "rows": [],
+  "season": 0,
+  "support": {
+   "android": "0",
+   "native": "0",
+   "weights": "0"
+  },
+  "total": "0",
+  "v": 1
+ }
+}

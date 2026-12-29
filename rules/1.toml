@@ -1,0 +1,802 @@
+# Every constant of the protocol. Code, tests, documentation and the whitepaper read this file.
+#
+# status    measured  = from data in research/, on the outside world as it is today
+#           simulated = from a simulation on measured noise
+#           proposed  = reasoned, no measurement yet; the note says which run will supply it
+#           testnet   = confirmed on public testnet; the note names the round range
+# A network that needs its own value adds a key with the network's name next to `value`: testnet, localnet.
+# Offsets in blocks count from the cutoff of a round.
+
+[meta]
+version = 1 # raised with every change once a round has used this file; the file it replaces is then kept as rules/<version>.toml
+from_round = 0 # first round that uses this version
+scoring = 1 # raised only when a stored score would come out differently
+
+[param.max_entries]
+value = 128
+unit = "entries per season and domain; an entry has one stake for all its tests, also when the holder changes"
+status = "proposed"
+note = "128 is the most UIDs with two mechanisms (research/reports/05-chain.md). One entry per UID and season is an assumption: RQ-05"
+
+[param.season_error_ppm]
+value = 50_000
+unit = "ppm, probability"
+status = "proposed"
+note = "At most one season in twenty may see a false record in a domain. A policy choice"
+
+[param.margin_ppm]
+value = 10_000
+unit = "ppm of the record's cost"
+status = "simulated"
+note = "Smallest gain worth paying for. research/record-rule"
+
+[param.ladder_step_ppm]
+value = 5_000
+unit = "ppm of the record's cost"
+status = "proposed"
+note = "Resolution of the proven gain. Checked in phase 2 against the size of real records"
+
+[param.cap_ppm]
+value = 250_000
+unit = "ppm of the record's cost"
+status = "simulated"
+note = "Limit of what one task can count for. Best of 10%, 25% and 50% over the three domains. research/record-rule"
+
+[param.start_cap_ppm]
+value = 1_500_000
+unit = "ppm of natural-log gain over the start line; ceiling of the start-line credit bound"
+status = "simulated"
+note = "X3, research/record-rule/anchor.json. Covers cumulative multi-step gains up to 77.7% over the start line"
+
+[param.bets]
+value = [1, 2]
+unit = "bets on each task; the evidence is the mean of their wealth"
+status = "simulated"
+note = "X15, research/record-rule. A bet times (cap_ppm + the highest margin) must stay below 1, or one task could take everything"
+
+[param.tasks_per_round]
+value = 24
+unit = "tasks per domain, each from a different project"
+status = "simulated"
+note = "A 5% gain is noticed in 5 to 7 rounds, but only about 1% of it is proven then (research/record-rule). Validator cost at this number is still unmeasured: phase 2, E9"
+
+[param.full_gain_ppm]
+value = 100_000
+unit = "ppm of the record's cost"
+status = "proposed"
+note = "Live proven gain at which a domain pays its whole share. X4: at half of it, slices of a 20% gain earn 1.31 to 1.49 times the whole. Set again from phase 2 records"
+
+[param.standing_ppm]
+value = 20_000
+unit = "ppm of full_gain_ppm, counted for the holder of the record on top of its live gains"
+status = "simulated"
+note = "X4, research/reward-rules. With 2% doing nothing for 90 days earns 14% of a new 5% gain in native software; with 5% it earns 30%, and a quarter is allowed"
+
+[param.dry_rounds]
+value = 60
+unit = "calendar rounds without a newly credited record in the domain"
+status = "simulated"
+note = "D140, two mainnet seasons. The timing exception is measured in research/record-rule/tables.md"
+
+[param.dry_share_ppm]
+value = 500_000
+unit = "ppm of normal domain pay left during a drought"
+status = "simulated"
+note = "D140, keep half to reward maintenance. Burn the rest to avoid rewarding a rival domain"
+
+[param.decay_ppb]
+value = 977_159_968
+unit = "ppb per round"
+status = "proposed"
+note = "Half-life of 30 days at one round a day; another round length needs another value. Set again from the pace of testnet records"
+
+[param.max_unpacker_bytes]
+value = 4_194_304
+unit = "bytes"
+status = "measured"
+note = "X11: our unpackers have 247,851 bytes (native) and 12,412 bytes (weights), far below 4 MiB (research/wasm-cost/native, research/wasm-cost/weights)"
+
+[param.unpacker_share_ppm]
+value = 10_000
+unit = "ppm of the unpacker's compressed size, charged to every task"
+status = "proposed"
+note = "Assumes one unpacker serves 100 updates. Phase 1 reports how sensitive the ranking is to it"
+
+[param.steer_pool_ppm]
+value = 300_000
+unit = "ppm of miner emission"
+status = "proposed"
+note = "The owner's 70/30 rule. On chain: mechanism split [45875, 19660]"
+
+[param.domain_cap_ppm]
+value = 200_000
+unit = "ppm of miner emission"
+status = "proposed"
+note = "The most stake can add to one domain"
+
+[param.season_step_ppm]
+value = 50_000
+unit = "ppm of miner emission per season"
+status = "proposed"
+note = "The most one domain's steered share can move in a season"
+
+[param.half_support_ppm]
+value = 100_000
+unit = "ppm of the subnet's alpha stake, owner excluded"
+status = "measured"
+note = "Backing that earns half the cap. Compared with holders on 139 live subnets. research/steering"
+
+[param.round_blocks]
+value = 7_200
+localnet = 720
+unit = "blocks"
+status = "proposed"
+note = "One day. X9"
+
+[param.open_blocks]
+value = 1_800
+localnet = 180
+unit = "blocks after the cutoff"
+status = "proposed"
+note = "Until then an opened claim and its files must have arrived. X9"
+
+[param.list_block]
+value = 6_900
+localnet = 690
+unit = "blocks after the cutoff"
+status = "proposed"
+note = "Lists are closed"
+
+[param.list_deadline_block]
+value = 7_100
+localnet = 710
+unit = "blocks after the cutoff"
+status = "proposed"
+note = "Last block in which the hashes of the lists count; the draw is at round_blocks. Later or never: the round is void"
+
+[param.start_block]
+value = 7_500
+localnet = 750
+unit = "blocks after the cutoff"
+status = "proposed"
+note = "tasks.json is fixed; runs begin"
+
+[param.plan_block]
+value = 10_800
+localnet = 1_080
+unit = "blocks after the cutoff"
+status = "proposed"
+note = "The registered hotkeys for the plan are read here. Also the target for publication"
+
+[param.publish_block]
+value = 13_500
+localnet = 1_350
+unit = "blocks after the cutoff"
+status = "proposed"
+note = "Latest end of the exchange of results"
+
+[param.season_rounds]
+value = 30
+testnet = 3
+localnet = 3
+unit = "rounds"
+status = "proposed"
+note = "Season of round r is r // season_rounds. Three on testnet, so that two changes of preference fit before the submission"
+
+[param.reveal_reserve_blocks]
+value = 600
+localnet = 60
+unit = "blocks"
+status = "proposed"
+note = "Added to the time lock for a wrong guess of the time of the cutoff. X12"
+
+[param.time_lock]
+value = 1
+unit = "1 time-locked claim on chain, 0 hash at the cutoff and the claim itself after the seal"
+status = "proposed"
+note = "X12, research/time-lock: 7 of 7 seals opened on time so far; decided on 2026-12-28"
+
+[param.sealed_rounds]
+value = 3
+unit = "rounds"
+status = "simulated"
+note = "X2, research/reward-rules: with 3% of the noise shared a follower gets at most 3.4% of the pay. Four and five rounds cost honest later entries pay"
+
+[param.term_rounds]
+value = 20
+unit = "rounds in which the domain ran and the entry was scored, sealed ones included"
+status = "proposed"
+note = "Fallback of X9"
+
+[param.growth_rounds]
+value = 20
+unit = "rounds after a record in which its proven gain, and so its pay, can still grow"
+status = "simulated"
+note = "X1, research/reward-rules. The holder before it runs beside it for as long"
+
+[param.wait_rounds]
+value = 3
+unit = "rounds after the first pass"
+status = "simulated"
+note = "X2, research/reward-rules. The longest that a record waits for an earlier entry whose code the winner's author could have read"
+
+[param.max_run_bytes]
+value = 18_874_368_000
+unit = "bytes of old plus new tree in one run, counted once for every codec that reads them"
+status = "measured"
+note = "18,000 MiB. X11: a codec that burns all its fuel takes 2.1 to 8.0 s per MiB on our server, so a run of the dearest domain alone takes its two cores 20.0 hours, within the 20-hour round budget (research/wasm-cost/rules.py). Decides how many entries start in a run"
+
+[param.screen_tasks]
+value = 6
+unit = "tasks at the start of a round"
+status = "proposed"
+note = "Fallback of X10"
+
+[param.screen_wealth_ppm]
+value = 500_000
+unit = "ppm of the starting wealth, at the lowest margin"
+status = "proposed"
+note = "Below it the rest of the round is skipped for the entry. X10"
+
+[param.project_min_days]
+value = 90
+unit = "days"
+status = "proposed"
+note = "X13"
+
+[param.young_project_days]
+value = 365
+unit = "days"
+status = "proposed"
+note = "X13"
+
+[param.young_projects_max]
+value = 2
+unit = "tasks per domain and round from young projects"
+status = "proposed"
+note = "X13"
+
+[param.source_max]
+value = 12
+unit = "tasks per domain and round from one source, in a domain with at least source_max_from sources"
+status = "proposed"
+note = "X8"
+
+[param.source_max_from]
+value = 3
+unit = "sources that the rules list for the domain"
+status = "proposed"
+note = "With two sources the limit would make a domain insufficient whenever one of them is quiet. X8"
+
+[param.sample_bytes]
+value = 8_388_608
+unit = "bytes of each side of a task in AI weights"
+status = "measured"
+note = "Independent pieces of this size cost 0.2% more on a whole model. research/weight-steps"
+
+[param.max_task_bytes]
+value = 1_073_741_824
+unit = "bytes, old plus new tree"
+status = "proposed"
+note = "Largest pair in the domain study: 774 MiB"
+
+[param.large_task_bytes]
+value = 268_435_456
+unit = "bytes, old plus new tree"
+status = "proposed"
+note = "At most one task above it per round, all domains together. X9"
+
+[param.max_package_overhead_bytes]
+value = 134_217_728
+unit = "bytes of one package that are not content: headers, directories, padding, zeros at the end"
+status = "proposed"
+note = "128 MiB. A tar header, a member of a .deb and a compressed stream each count 512 bytes, so a package has at most 262,144 of them"
+
+[param.max_window_log]
+value = 27
+unit = "power of two, in bytes, of the largest window or dictionary that compressed data may ask for"
+status = "proposed"
+note = "128 MiB, where the zstd decoder itself stops unless told otherwise. xz -9 asks for 64 MiB"
+
+[param.max_tar_extension_bytes]
+value = 1_048_576
+unit = "bytes of one extension header of a tar: a long name of GNU tar or a pax header"
+status = "proposed"
+note = "A path has at most 1,024 bytes. The rest is room for the other records of pax, which are not read"
+
+[param.guest_memory_bytes]
+value = 1_073_741_824
+unit = "bytes"
+status = "measured"
+note = "Two jobs fit into the server. X11: our engine for native software needs 473 MiB at most on the pairs of the study (research/wasm-cost/native)"
+
+[param.fuel_pack_fixed]
+value = 792_000_000_000
+unit = "fuel for one job that packs, whatever its size"
+status = "measured"
+note = "X11: larger of native (792.8B over 78 pairs, set by derailed_k9s; 304B without it) and weights (9.2B over 102 8 MiB tasks), giving every pair at least 1.50x its need (research/wasm-cost/rules.py)"
+
+[param.fuel_pack_per_mib]
+value = 1_820_000_000
+unit = "fuel for each MiB of old plus new tree, rounded up, beside the fixed part"
+status = "measured"
+note = "X11: larger of native (1.814B/MiB over 78 pairs) and weights (1.084B/MiB over 102 8 MiB tasks), 1.5 times all fuel divided by all MiB (research/wasm-cost/rules.py)"
+
+[param.fuel_unpack_fixed]
+value = 19_200_000_000
+unit = "fuel for one job that unpacks, whatever its size"
+status = "measured"
+note = "X11: larger of native (19.21B over 78 pairs, set by biomejs_biome; 15.6B without it) and weights (7.88B over 102 8 MiB tasks, set by allenai_OLMo-2-0425-1B) (research/wasm-cost/rules.py)"
+
+[param.fuel_unpack_per_mib]
+value = 370_000_000
+unit = "fuel for each MiB of old plus new tree, rounded up, beside the fixed part"
+status = "measured"
+note = "X11: larger of native (135.4M/MiB over 78 pairs) and weights (369.7M/MiB over 102 8 MiB tasks: 48 study pairs plus 54 weight-factor tasks), rounded up so both start lines pass with >= 1.5x reserve (research/wasm-cost/rules.py)"
+
+[param.min_fuel_per_second]
+value = 2_200_000_000
+unit = "fuel per second of the slowest machine that a round allows for; after that a job ends with I_TIMEOUT"
+status = "measured"
+note = "A third of the 6.6 billion of our server, the slower of our machines (X11, research/wasm-cost/native)"
+
+[param.max_packer_bytes]
+value = 16_777_216
+unit = "bytes"
+status = "measured"
+note = "X11: twice our largest module, never less than this. The largest has 954,186 bytes, so this floor decides (research/wasm-cost/native)"
+
+[param.max_functions]
+value = 20_000
+unit = "functions in one module"
+status = "measured"
+note = "X11: ours have 436 and 19. A module with this many compiles in 4.3 s on our server (research/runner, 0 and 10 parameters)"
+
+[param.max_locals]
+value = 1_000
+unit = "locals in one function, parameters included"
+status = "measured"
+note = "X11: ours have 80 at most. The dearest module with this many in every function compiles in 14 s on our server (research/runner, 998 locals)"
+
+[param.max_table_entries]
+value = 10_000
+unit = "entries of the one table that is allowed"
+status = "measured"
+note = "X11: ours have 32 and none. 1,000 segments that each fill such a table take 0.5 s on our server (research/runner, fullest table)"
+
+[param.max_items]
+value = 1_000
+unit = "entries in each other section of a module"
+status = "measured"
+note = "X11: ours have 12 at most. As many types with 1,000 values each compile in 4.9 s on our server, as many entries in another section in 0.1 s (research/runner, most types to most exports)"
+
+[param.max_function_weight]
+value = 400_000
+unit = "bytes + width * steps + dear operators + values that calls move, of one function (docs/engine.md, section 3)"
+status = "measured"
+note = "X11 and research/runner: all 492 single-operator and pair functions at this weight compile within 1.9 s, 7.6 MB code and 582 MiB peak on our server"
+
+[param.max_module_weight]
+value = 10_000_000
+unit = "sum over all functions"
+status = "measured"
+note = "X11 and research/runner: all 114 dearest modules at this weight compile within 42 s and run with a 1 GiB guest under 1,246 MiB on our server and 1,151 MiB on arm64 Linux"
+
+[param.weight_beside]
+value = 32
+unit = "values of a function beside its locals and its operand stack"
+status = "measured"
+note = "research/runner: calibrated across the 114 dearest modules under the 1,408 MiB jail cap"
+
+[param.weight_entry]
+value = 8
+unit = "steps of a function before its first operator; weight of a value that a call hands over or gets back"
+status = "measured"
+note = "research/runner: calibrated across the 114 dearest modules; 25 multi-value call modules compile within 5.0 s and 102 MiB peak on our server"
+
+[param.weight_library]
+value = 4
+unit = "steps of an operator that the runtime serves: call_indirect, ref.func, and every operator on tables, memory size and whole ranges of memory"
+status = "measured"
+note = "research/runner: calibrated across the 114 dearest modules under the 1,408 MiB jail cap"
+
+[param.weight_dear]
+value = 24
+unit = "weight of an operator that becomes many instructions of the processor, beside its bytes"
+status = "measured"
+note = "research/runner: calibrated over all 396 operators and 96 conversion pairs; all 72 dear operators keep every function under 2.4 s, 8 MiB code and 640 MiB"
+
+[param.max_stack_bytes]
+value = 1_048_576
+unit = "bytes"
+status = "proposed"
+note = "X6"
+
+[param.max_compile_seconds]
+value = 240
+unit = "seconds; I_TIMEOUT after that"
+status = "measured"
+note = "research/runner: four times the slowest compilation (60 s beside other work, 42 s alone) of all 114 dearest modules within the weight limits on our server"
+
+[param.max_manifest_bytes]
+value = 65_536
+unit = "bytes"
+status = "proposed"
+note = "Also the limit for LICENSE. The longest common licence, GPL-3.0, has 35,149 bytes"
+
+[param.max_redirects]
+value = 3
+unit = "redirects of one download, or of one question to a source"
+status = "proposed"
+note = "GitHub and Hugging Face need one or two"
+
+[param.max_first_byte_seconds]
+value = 60
+unit = "seconds from asking one address to the head of its reply"
+status = "proposed"
+note = "Name, connection and TLS included. Each redirect starts again"
+
+[param.max_bundle_seconds]
+value = 600
+unit = "seconds for the four files of a bundle together"
+status = "proposed"
+note = "35 kB/s are enough for the largest bundle"
+
+[param.max_preference_bytes]
+value = 4_096
+unit = "bytes"
+status = "proposed"
+note = "A preference has under 400"
+
+[param.max_round_file_bytes]
+value = 16_777_216
+unit = "bytes"
+status = "proposed"
+note = "128 entries with 96 tasks give about 6 MB of results"
+
+[param.max_record_item_seconds]
+value = 172_800
+unit = "seconds since a source named an item"
+status = "proposed"
+note = "An item that still fails then is given up, and the run names it: a page that is broken for good must not be asked for ever. Two days, so that a source that is down for a day loses nothing, and because the cache of PyPI may show the page of a project for a day as it was before a change"
+
+[param.max_record_failures]
+value = 10
+unit = "items of one source that fail one after the other"
+status = "proposed"
+note = "Then the source itself is broken, and the run of its recorder ends as failed. An item that failed in an earlier run does not count while the source answers for another"
+
+[param.max_record_wait_seconds]
+value = 86_400
+unit = "seconds"
+status = "proposed"
+note = "The longest pause that a source can ask of a recorder, whatever its reply says"
+
+[param.max_record_bytes]
+value = 20_000_000_000
+unit = "bytes on disk for the records of all sources together"
+status = "proposed"
+note = "A third of the disk of our server. The records of the first six hours took 56 MB"
+
+[param.record_warn_ppm]
+value = 800_000
+unit = "ppm of the disk, and of max_record_bytes"
+status = "proposed"
+note = "From here on every run of a recorder says that the disk is filling"
+
+[param.record_stop_ppm]
+value = 900_000
+unit = "ppm of the disk, and of max_record_bytes"
+status = "proposed"
+note = "From here on no recorder starts a run"
+
+[param.record_quiet_warn_seconds]
+value = 21_600
+unit = "seconds since the last good run of a recorder"
+status = "proposed"
+note = "From here on the hourly check warns. The slowest source is asked every two hours"
+
+[param.record_quiet_alarm_seconds]
+value = 86_400
+unit = "seconds since the last good run of a recorder"
+status = "proposed"
+note = "From here on the check fails and somebody is woken: a day that nobody recorded cannot be fetched again"
+
+# Lists of names that the rules use.
+
+[list.subnets]
+value = ["sn127"]
+note = "Subnets whose miners supply tasks. Each is one source and one project (TSK-10)"
+
+[list.code_hosts]
+value = ["github.com", "gitlab.com", "codeberg.org", "bitbucket.org", "salsa.debian.org", "gitlab.freedesktop.org", "gitlab.gnome.org", "invent.kde.org", "framagit.org"]
+note = "Where an address names the project itself, so that one tool in Debian, PyPI and GitHub is one project. The hosts with the most packages; X8 shows which are missing"
+
+[list.licences]
+value = ["0BSD", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "MIT", "MPL-2.0", "Zlib"]
+note = "SPDX names that a submission may carry. All allow anybody to mirror, use and ship the winner, also inside closed products. RQ-17"
+
+[list.task_licences]
+value = [
+    "0BSD",
+    "AGPL-3.0-only",
+    "AGPL-3.0-or-later",
+    "Apache-2.0",
+    "Artistic-1.0-Perl",
+    "Artistic-2.0",
+    "BSD-2-Clause",
+    "BSD-2-Clause-Views",
+    "BSD-3-Clause",
+    "BSD-3-Clause-Open-MPI",
+    "BSD-Attribution-HPND-disclaimer",
+    "BSL-1.0",
+    "CC-BY-4.0",
+    "CC-BY-SA-4.0",
+    "CC0-1.0",
+    "CDLA-Permissive-2.0",
+    "EPL-2.0",
+    "EUPL-1.2",
+    "GPL-1.0-or-later",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "GPL-3.0-only",
+    "GPL-3.0-or-later",
+    "ISC",
+    "LGPL-2.0-only",
+    "LGPL-2.0-or-later",
+    "LGPL-2.1-only",
+    "LGPL-2.1-or-later",
+    "LGPL-3.0-only",
+    "LGPL-3.0-or-later",
+    "LPPL-1.3c",
+    "MIT",
+    "MIT-0",
+    "MPL-1.1",
+    "MPL-2.0",
+    "MulanPSL-2.0",
+    "NCSA",
+    "OFL-1.1",
+    "PSF-2.0",
+    "PostgreSQL",
+    "Python-2.0",
+    "Unicode-3.0",
+    "Unicode-DFS-2016",
+    "Unlicense",
+    "Vim",
+    "WTFPL",
+    "Zlib",
+    "bzip2-1.0.6",
+]
+note = "SPDX names of free and open licences that a package in native software or Android may carry (OSI, FSF, DFSG). Receipts publish hashes and official links only (D12, LAW-02)"
+
+[list.task_exceptions]
+value = [
+    "Autoconf-exception-2.0",
+    "Autoconf-exception-3.0",
+    "Bison-exception-2.2",
+    "Classpath-exception-2.0",
+    "FPC-exception-2.0",
+    "Font-exception-2.0",
+    "GCC-exception-2.0",
+    "GCC-exception-3.1",
+    "LLVM-exception",
+    "Linux-syscall-note",
+    "OCaml-LGPL-linking-exception",
+    "OpenSSL-exception",
+    "Qt-GPL-exception-1.0",
+]
+note = "SPDX WITH exceptions allowed alongside an open licence in task_licences"
+
+[list.task_closed_words]
+value = [
+    "commercial use requires permission",
+    "educational use only",
+    "for educational purposes only",
+    "functional source license",
+    "non-commercial",
+    "noncommercial",
+    "proprietary and confidential",
+    "proprietary license",
+]
+note = "Lower-case phrases whose presence in a licence text disqualifies a task package as non-open (D170)"
+
+[alias.task_licences]
+"0bsd" = "0BSD"
+"agpl-3" = "AGPL-3.0-only"
+"agpl-3+" = "AGPL-3.0-or-later"
+"agpl-3.0" = "AGPL-3.0-only"
+"agpl-3.0+" = "AGPL-3.0-or-later"
+"apache" = "Apache-2.0"
+"apache 2.0" = "Apache-2.0"
+"apache-2" = "Apache-2.0"
+"apache license" = "Apache-2.0"
+"apache license 2.0" = "Apache-2.0"
+"apache license, version 2.0" = "Apache-2.0"
+"apache license version 2.0" = "Apache-2.0"
+"apache software license" = "Apache-2.0"
+"artistic" = "Artistic-1.0-Perl"
+"artistic-1" = "Artistic-1.0-Perl"
+"artistic-2" = "Artistic-2.0"
+"artistic license" = "Artistic-1.0-Perl"
+"artistic license 2.0" = "Artistic-2.0"
+"boost software license" = "BSL-1.0"
+"boost software license 1.0 (bsl-1.0)" = "BSL-1.0"
+"bsd" = "BSD-3-Clause"
+"bsd (3-clause)" = "BSD-3-Clause"
+"bsd 2-clause" = "BSD-2-Clause"
+"bsd 2-clause license" = "BSD-2-Clause"
+"bsd-2" = "BSD-2-Clause"
+"bsd-2-clause" = "BSD-2-Clause"
+"bsd 3-clause" = "BSD-3-Clause"
+"bsd 3-clause license" = "BSD-3-Clause"
+"bsd-3" = "BSD-3-Clause"
+"bsd-3-clause" = "BSD-3-Clause"
+"bsd license" = "BSD-3-Clause"
+"bsl-1" = "BSL-1.0"
+"cc0" = "CC0-1.0"
+"cc0 1.0 universal (cc0 1.0) public domain dedication" = "CC0-1.0"
+"creative commons attribution 4.0 international" = "CC-BY-4.0"
+"creative commons attribution share alike 4.0 international" = "CC-BY-SA-4.0"
+"do what the fuck you want to public license" = "WTFPL"
+"eclipse public license 2.0 (epl-2.0)" = "EPL-2.0"
+"european union public licence 1.2" = "EUPL-1.2"
+"european union public licence 1.2 (eupl 1.2)" = "EUPL-1.2"
+"expat" = "MIT"
+"freebsd" = "BSD-2-Clause"
+"gnu affero general public license v3" = "AGPL-3.0-only"
+"gnu affero general public license v3 or later (agplv3+)" = "AGPL-3.0-or-later"
+"gnu general public license" = "GPL-2.0-or-later"
+"gnu general public license v2 (gplv2)" = "GPL-2.0-only"
+"gnu general public license v2 or later (gplv2+)" = "GPL-2.0-or-later"
+"gnu general public license v3" = "GPL-3.0-only"
+"gnu general public license v3 (gplv3)" = "GPL-3.0-only"
+"gnu general public license v3 or later (gplv3+)" = "GPL-3.0-or-later"
+"gnu lesser general public license v2 (lgplv2)" = "LGPL-2.0-only"
+"gnu lesser general public license v2 or later (lgplv2+)" = "LGPL-2.0-or-later"
+"gnu lesser general public license v2.1 (lgplv2.1)" = "LGPL-2.1-only"
+"gnu lesser general public license v2.1 or later (lgplv2.1+)" = "LGPL-2.1-or-later"
+"gnu lesser general public license v3 (lgplv3)" = "LGPL-3.0-only"
+"gnu lesser general public license v3 or later (lgplv3+)" = "LGPL-3.0-or-later"
+"gnu library or lesser general public license (lgpl)" = "LGPL-2.1-or-later"
+"gpl" = "GPL-2.0-or-later"
+"gpl+" = "GPL-2.0-or-later"
+"gpl-1" = "GPL-1.0-or-later"
+"gpl-1+" = "GPL-1.0-or-later"
+"gpl-2" = "GPL-2.0-only"
+"gpl-2+" = "GPL-2.0-or-later"
+"gpl-2.0" = "GPL-2.0-only"
+"gpl-2.0+" = "GPL-2.0-or-later"
+"gpl-3" = "GPL-3.0-only"
+"gpl-3+" = "GPL-3.0-or-later"
+"gpl-3.0" = "GPL-3.0-only"
+"gpl-3.0+" = "GPL-3.0-or-later"
+"gplv2" = "GPL-2.0-only"
+"gplv2+" = "GPL-2.0-or-later"
+"gplv3" = "GPL-3.0-only"
+"gplv3+" = "GPL-3.0-or-later"
+"isc license" = "ISC"
+"isc license (iscl)" = "ISC"
+"lgpl" = "LGPL-2.1-or-later"
+"lgpl-2" = "LGPL-2.0-only"
+"lgpl-2+" = "LGPL-2.0-or-later"
+"lgpl-2.0" = "LGPL-2.0-only"
+"lgpl-2.0+" = "LGPL-2.0-or-later"
+"lgpl-2.1" = "LGPL-2.1-only"
+"lgpl-2.1+" = "LGPL-2.1-or-later"
+"lgpl-3" = "LGPL-3.0-only"
+"lgpl-3+" = "LGPL-3.0-or-later"
+"lgpl-3.0" = "LGPL-3.0-only"
+"lgpl-3.0+" = "LGPL-3.0-or-later"
+"mit license" = "MIT"
+"modified bsd" = "BSD-3-Clause"
+"mozilla public license 1.1 (mpl 1.1)" = "MPL-1.1"
+"mozilla public license 2.0" = "MPL-2.0"
+"mozilla public license 2.0 (mpl 2.0)" = "MPL-2.0"
+"mpl-2" = "MPL-2.0"
+"new bsd" = "BSD-3-Clause"
+"perl" = "Artistic-1.0-Perl"
+"psf" = "PSF-2.0"
+"psf-2" = "PSF-2.0"
+"public domain" = "Unlicense"
+"public-domain" = "Unlicense"
+"python" = "PSF-2.0"
+"python software foundation license" = "PSF-2.0"
+"sil open font license 1.1" = "OFL-1.1"
+"simplified bsd" = "BSD-2-Clause"
+"simplified bsd license" = "BSD-2-Clause"
+"the mit license" = "MIT"
+"the unlicense" = "Unlicense"
+"the unlicense (unlicense)" = "Unlicense"
+"university of illinois/ncsa open source license" = "NCSA"
+"zero-clause bsd" = "0BSD"
+"zero-clause bsd (0bsd)" = "0BSD"
+"zlib/libpng license" = "Zlib"
+
+[alias.task_exceptions]
+"autoconf exception" = "Autoconf-exception-2.0"
+"bison exception" = "Bison-exception-2.2"
+"classpath exception" = "Classpath-exception-2.0"
+"font exception" = "Font-exception-2.0"
+"gcc runtime library exception" = "GCC-exception-3.1"
+"llvm-exception" = "LLVM-exception"
+"openssl exception" = "OpenSSL-exception"
+
+[alias.task_texts]
+"permission is hereby granted, free of charge, to any person obtaining a copy" = "MIT"
+"permission to use, copy, modify, and/or distribute this software for any purpose" = "ISC"
+"apache license + version 2.0" = "Apache-2.0"
+"mozilla public license + version 2.0" = "MPL-2.0"
+"boost software license - version 1.0" = "BSL-1.0"
+"this is free and unencumbered software released into the public domain" = "Unlicense"
+"redistribution and use in source and binary forms, with or without + neither the name" = "BSD-3-Clause"
+"redistribution and use in source and binary forms, with or without + endorse or promote" = "BSD-3-Clause"
+"redistribution and use in source and binary forms, with or without" = "BSD-2-Clause"
+"gnu general public license + either version 3 + any later version" = "GPL-3.0-or-later"
+"gnu general public license + version 3 of the license, or + any later version" = "GPL-3.0-or-later"
+"gnu general public license + version 3, or + any later version" = "GPL-3.0-or-later"
+"gnu general public license + version 3" = "GPL-3.0-only"
+"gnu general public license + either version 2 + any later version" = "GPL-2.0-or-later"
+"gnu general public license + version 2 of the license, or + any later version" = "GPL-2.0-or-later"
+"gnu general public license + version 2, or + any later version" = "GPL-2.0-or-later"
+"gnu general public license + version 2" = "GPL-2.0-only"
+"gnu lesser general public license + either version 2.1 + any later version" = "LGPL-2.1-or-later"
+"gnu lesser general public license + version 2.1 of the license, or + any later version" = "LGPL-2.1-or-later"
+"gnu lesser general public license + version 2.1, or + any later version" = "LGPL-2.1-or-later"
+"gnu lesser general public license + version 2.1" = "LGPL-2.1-only"
+"gnu lesser general public license + either version 3 + any later version" = "LGPL-3.0-or-later"
+"gnu lesser general public license + version 3 of the license, or + any later version" = "LGPL-3.0-or-later"
+"gnu lesser general public license + version 3, or + any later version" = "LGPL-3.0-or-later"
+"gnu lesser general public license + version 3" = "LGPL-3.0-only"
+"gnu affero general public license + either version 3 + any later version" = "AGPL-3.0-or-later"
+"gnu affero general public license + version 3 of the license, or + any later version" = "AGPL-3.0-or-later"
+"gnu affero general public license + version 3, or + any later version" = "AGPL-3.0-or-later"
+"gnu affero general public license + version 3" = "AGPL-3.0-only"
+"/usr/share/common-licenses/apache-2.0" = "Apache-2.0"
+"/usr/share/common-licenses/gpl-3 + any later version" = "GPL-3.0-or-later"
+"/usr/share/common-licenses/gpl-3" = "GPL-3.0-only"
+"/usr/share/common-licenses/gpl-2 + any later version" = "GPL-2.0-or-later"
+"/usr/share/common-licenses/gpl-2" = "GPL-2.0-only"
+"/usr/share/common-licenses/gpl-1" = "GPL-1.0-or-later"
+"/usr/share/common-licenses/lgpl-3 + any later version" = "LGPL-3.0-or-later"
+"/usr/share/common-licenses/lgpl-3" = "LGPL-3.0-only"
+"/usr/share/common-licenses/lgpl-2.1 + any later version" = "LGPL-2.1-or-later"
+"/usr/share/common-licenses/lgpl-2.1" = "LGPL-2.1-only"
+"/usr/share/common-licenses/lgpl-2 + any later version" = "LGPL-2.0-or-later"
+"/usr/share/common-licenses/lgpl-2" = "LGPL-2.0-only"
+"/usr/share/common-licenses/agpl-3 + any later version" = "AGPL-3.0-or-later"
+"/usr/share/common-licenses/agpl-3" = "AGPL-3.0-only"
+"/usr/share/common-licenses/artistic" = "Artistic-1.0-Perl"
+"/usr/share/common-licenses/bsd" = "BSD-3-Clause"
+"/usr/share/common-licenses/cc0-1.0" = "CC0-1.0"
+"/usr/share/common-licenses/mpl-2.0" = "MPL-2.0"
+"/usr/share/common-licenses/mpl-1.1" = "MPL-1.1"
+"/usr/share/common-licenses/gpl" = "GPL-2.0-or-later"
+"/usr/share/common-licenses/lgpl" = "LGPL-2.1-or-later"
+
+[list.weights_licences]
+value = ["apache-2.0", "mit", "bsd-3-clause", "cc0-1.0", "cc-by-4.0"]
+note = "What the page of a model at Hugging Face may declare, on both sides of a task, in the spelling of the pages. The open list of research/domain-study"
+
+# What a listed subnet fixes for the tasks that its miners supply. `since` is the age of the one project that it is.
+
+[subnet.sn127]
+since = 1_750_790_000
+parents = { d3-lite = ["Qwen/Qwen3.5-0.8B", "2fc06364715b967f1860aea9cf38778875588b17"], d3-mini = ["Qwen/Qwen3.5-4B", "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a"], d3-flash = ["Qwen/Qwen3.5-9B", "c202236235762e1c871ad0ccb60c8ee5ba337b9a"], d3 = ["Qwen/Qwen3.8-27B", "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0"] }
+note = "`since`: NetworkRegisteredAt of subnet 127, block 5,848,837 of 2025-06-24. `parents`: for each pool of the subnet the repository and revision that every model of the pool is compared with"
+
+# Base weights and sources. A source that is not listed supplies nothing. The weights: research/domain-study. A change needs an improvement proposal, except for the fixed rule for a domain that runs dry (INC-11).
+
+[domain.native]
+weight_ppm = 350_000
+sources = ["debian", "pypi", "github"]
+about = "Executables and libraries, with the packages around them: browsers, command-line tools, Debian packages, Python wheels with native code, container layers"
+
+[domain.android]
+weight_ppm = 400_000
+sources = ["fdroid"]
+about = "Android apps: bytecode, resources and native libraries"
+
+[domain.weights]
+weight_ppm = 250_000
+sources = ["huggingface", "sn127"]
+about = "AI model weights: fine-tunes against their base, and consecutive training checkpoints"

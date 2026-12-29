@@ -1,0 +1,260 @@
+{
+  "groups": [
+    {
+      "name": "nomon",
+      "rules": [
+        {
+          "alert": "NomonWeightsLate",
+          "expr": "nomon_weight_age_blocks > 720",
+          "for": "5m",
+          "labels": {
+            "severity": "warn"
+          },
+          "annotations": {
+            "summary": "The last weights are more than two tempos old",
+            "runbook": "Weights are old"
+          }
+        },
+        {
+          "alert": "NomonWeightsMissing",
+          "expr": "nomon_weight_age_blocks > 1440",
+          "for": "5m",
+          "labels": {
+            "severity": "page"
+          },
+          "annotations": {
+            "summary": "The last weights are more than four tempos old",
+            "runbook": "Weights are old"
+          }
+        },
+        {
+          "alert": "NomonChainSlow",
+          "expr": "nomon_chain_head_age_seconds > 120",
+          "for": "5m",
+          "labels": {
+            "severity": "warn"
+          },
+          "annotations": {
+            "summary": "The newest final block is more than two minutes old",
+            "runbook": "Chain halted or upgraded"
+          }
+        },
+        {
+          "alert": "NomonChainSilent",
+          "expr": "nomon_chain_head_age_seconds > 600",
+          "for": "5m",
+          "labels": {
+            "severity": "page"
+          },
+          "annotations": {
+            "summary": "No endpoint shows a final block of the last ten minutes",
+            "runbook": "Chain halted or upgraded"
+          }
+        },
+        {
+          "alert": "NomonEndpointMissing",
+          "expr": "nomon_endpoints_ok < 2",
+          "for": "15m",
+          "labels": {
+            "severity": "warn"
+          },
+          "annotations": {
+            "summary": "Fewer than two endpoints of the chain answer and move on",
+            "runbook": "An endpoint fails, or two differ"
+          }
+        },
+        {
+          "alert": "NomonEndpointsDiffer",
+          "expr": "nomon_endpoints_agree == 0",
+          "for": "2m",
+          "labels": {
+            "severity": "page"
+          },
+          "annotations": {
+            "summary": "Two endpoints tell different things about one final block",
+            "runbook": "An endpoint fails, or two differ"
+          }
+        },
+        {
+          "alert": "NomonRoundSlow",
+          "expr": "nomon_round_open_age_blocks > 13650",
+          "for": "5m",
+          "labels": {
+            "severity": "warn"
+          },
+          "annotations": {
+            "summary": "A round is not finished 21.5 hours after its draw",
+            "runbook": "Round late"
+          }
+        },
+        {
+          "alert": "NomonRoundLate",
+          "expr": "nomon_round_open_age_blocks > 14100",
+          "for": "5m",
+          "labels": {
+            "severity": "page"
+          },
+          "annotations": {
+            "summary": "A round is not finished 23 hours after its draw",
+            "runbook": "Round late"
+          }
+        },
+        {
+          "alert": "NomonRoundLost",
+          "expr": "delta(nomon_rounds{state=~\"void|missed\"}[1h]) > 0",
+          "labels": {
+            "severity": "warn"
+          },
+          "annotations": {
+            "summary": "A round ended without a result{{ range query \"nomon_round_lost_host\" }}: {{ .Labels.host }} did not give a file of the draw, status {{ .Labels.status }}{{ end }}",
+            "runbook": "Round late"
+          }
+        },
+        {
+          "alert": "NomonHostFailures",
+          "expr": "sum(increase(nomon_jobs_total{code=~\"I_.*\"}[1d])) / sum(increase(nomon_jobs_total[1d])) > 0.02",
+          "for": "10m",
+          "labels": {
+            "severity": "warn"
+          },
+          "annotations": {
+            "summary": "More than 2% of the runs failed because of our machine",
+            "runbook": "Our machine fails jobs"
+          }
+        },
+        {
+          "alert": "NomonHostFailing",
+          "expr": "sum(increase(nomon_jobs_total{code=~\"I_.*\"}[1d])) / sum(increase(nomon_jobs_total[1d])) > 0.1",
+          "for": "10m",
+          "labels": {
+            "severity": "page"
+          },
+          "annotations": {
+            "summary": "More than 10% of the runs failed because of our machine",
+            "runbook": "Our machine fails jobs"
+          }
+        },
+        {
+          "alert": "NomonNotUnderstood",
+          "expr": "sum(increase(nomon_not_understood_total{code=\"not_understood\"}[1d])) > 0",
+          "for": "0m",
+          "labels": {
+            "severity": "warn"
+          },
+          "annotations": {
+            "summary": "Our reader stumbled at one place over three or more packages of a round",
+            "runbook": "A source is not understood"
+          }
+        },
+        {
+          "alert": "NomonNothingUnderstood",
+          "expr": "sum(increase(nomon_not_understood_total{code=\"nothing_understood\"}[1d])) > 0",
+          "for": "0m",
+          "labels": {
+            "severity": "page"
+          },
+          "annotations": {
+            "summary": "Our reader stumbled over all that a source had for a round",
+            "runbook": "A source is not understood"
+          }
+        },
+        {
+          "alert": "NomonDiskLow",
+          "expr": "nomon_disk_free_ratio < 0.2",
+          "for": "10m",
+          "labels": {
+            "severity": "warn"
+          },
+          "annotations": {
+            "summary": "Less than 20% of the disk is free",
+            "runbook": "Disk is full"
+          }
+        },
+        {
+          "alert": "NomonDiskFull",
+          "expr": "nomon_disk_free_ratio < 0.1",
+          "for": "10m",
+          "labels": {
+            "severity": "page"
+          },
+          "annotations": {
+            "summary": "Less than 10% of the disk is free",
+            "runbook": "Disk is full"
+          }
+        },
+        {
+          "alert": "NomonKernelOld",
+          "expr": "nomon_kernel_current == 0",
+          "for": "1h",
+          "labels": {
+            "severity": "warn"
+          },
+          "annotations": {
+            "summary": "A newer kernel is installed and does not run: restart the machine",
+            "runbook": "A critical hole in Wasmtime or the kernel"
+          }
+        },
+        {
+          "alert": "NomonKernelOverdue",
+          "expr": "nomon_kernel_current == 0",
+          "for": "20h",
+          "labels": {
+            "severity": "page"
+          },
+          "annotations": {
+            "summary": "The newer kernel waits for 20 hours, and the limit is 24",
+            "runbook": "A critical hole in Wasmtime or the kernel"
+          }
+        },
+        {
+          "alert": "NomonRecorderQuiet",
+          "expr": "nomon_source_last_ok_seconds > 21600",
+          "for": "5m",
+          "labels": {
+            "severity": "warn"
+          },
+          "annotations": {
+            "summary": "A source had no good run for six hours",
+            "runbook": "A recorder is quiet"
+          }
+        },
+        {
+          "alert": "NomonRecorderSilent",
+          "expr": "nomon_source_last_ok_seconds > 86400",
+          "for": "5m",
+          "labels": {
+            "severity": "page"
+          },
+          "annotations": {
+            "summary": "A source had no good run for a day",
+            "runbook": "A recorder is quiet"
+          }
+        },
+        {
+          "alert": "NomonMetricsOld",
+          "expr": "time() - nomon_metrics_time_seconds > 600 or absent(nomon_metrics_time_seconds)",
+          "for": "5m",
+          "labels": {
+            "severity": "page"
+          },
+          "annotations": {
+            "summary": "Nobody has written the metrics for ten minutes",
+            "runbook": "The metrics stand still"
+          }
+        },
+        {
+          "alert": "NomonRecorderWatchOld",
+          "expr": "time() - nomon_watch_time_seconds > 7200",
+          "for": "5m",
+          "labels": {
+            "severity": "warn"
+          },
+          "annotations": {
+            "summary": "The check of the recorders has not run for two hours",
+            "runbook": "The metrics stand still"
+          }
+        }
+      ]
+    }
+  ]
+}

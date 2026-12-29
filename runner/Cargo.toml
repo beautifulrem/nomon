@@ -1,0 +1,33 @@
+[package]
+name = "nomon-runner"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "Apache-2.0"
+description = "Runs one codec module under exact limits"
+publish = false
+
+# Every version is exact: the runner decides scores, and its hash is part of a round.
+[dependencies]
+libc = "=0.2.192"
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+sha2 = "=0.10.9"
+wasmtime = { version = "=48.0.12", default-features = false, features = [
+    "cranelift",
+    "reexport-wasmparser",
+    "runtime",
+    "std",
+] }
+zstd = { version = "=0.14.6", default-features = false }
+
+[dev-dependencies]
+wat = { version = "=1.264.0", default-features = false }
+
+[profile.release]
+overflow-checks = true
+strip = true
+
+# The compiler inside is too slow for tests without optimisation.
+[profile.dev.package."*"]
+opt-level = 2

@@ -1,0 +1,117 @@
+Package: libeccodes-data
+Source: eccodes
+Version: 2.50.2-5
+Architecture: all
+Homepage: https://confluence.ecmwf.int/spaces/ECC/pages/25107922/ecCodes+Home
+Filename: pool/main/e/eccodes/libeccodes-data_2.50.2-5_all.deb
+Size: 1903624
+SHA256: 215a1dcb08d15b6b4350f3c97317cab44a63e8a4bf76ef2953392c45e1703c69
+
+Package: libeccodes-dev
+Source: eccodes
+Version: 2.50.2-5
+Architecture: arm64
+Homepage: https://confluence.ecmwf.int/spaces/ECC/pages/25107922/ecCodes+Home
+Tag: devel::library, role::devel-lib
+Filename: pool/main/e/eccodes/libeccodes-dev_2.50.2-5_arm64.deb
+Size: 938920
+SHA256: 94dbf9a99648ca504a7789390c776addfd90a6ef7bed3cc8873ad03ff008783a
+
+Package: libeccodes-doc
+Source: eccodes
+Version: 2.50.2-5
+Architecture: all
+Homepage: https://confluence.ecmwf.int/spaces/ECC/pages/25107922/ecCodes+Home
+Filename: pool/main/e/eccodes/libeccodes-doc_2.50.2-5_all.deb
+Size: 136208
+SHA256: 2a53a8bb27c7b9cb3f35dfaefc6170173f8ebcc09542c47fc49f6a3fefd56e90
+
+Package: libeccodes-tools
+Source: eccodes
+Version: 2.50.2-5
+Architecture: arm64
+Homepage: https://confluence.ecmwf.int/spaces/ECC/pages/25107922/ecCodes+Home
+Filename: pool/main/e/eccodes/libeccodes-tools_2.50.2-5_arm64.deb
+Size: 166916
+SHA256: d6eef3a3adec21f958fa953112cddd78f3968023e0a17ab98a354dfcb6ba04b9
+
+Package: libeccodes0
+Source: eccodes
+Version: 2.50.2-5
+Architecture: arm64
+Homepage: https://confluence.ecmwf.int/spaces/ECC/pages/25107922/ecCodes+Home
+Tag: role::shared-lib
+Filename: pool/main/e/eccodes/libeccodes0_2.50.2-5_arm64.deb
+Size: 830920
+SHA256: 9aa2070270f73a38d089cf0c82e62cd78ae91fa437332f35e9e2073537800c86
+
+Package: python3-gtfparse
+Source: python-gtfparse
+Version: 3.3.2+ds-1
+Architecture: all
+Homepage: https://github.com/openvax/gtfparse
+Filename: pool/main/p/python-gtfparse/python3-gtfparse_3.3.2+ds-1_all.deb
+Size: 21036
+SHA256: 636133055af8e8676f1610335de35803cb98200e25440c5aa0b416714fb3848f
+
+Package: python3-unicodedata2
+Source: python-unicodedata2 (17.0.1+ds-1)
+Version: 17.0.1+ds-1+b2
+Architecture: arm64
+Homepage: https://github.com/fonttools/unicodedata2
+Filename: pool/main/p/python-unicodedata2/python3-unicodedata2_17.0.1+ds-1+b2_arm64.deb
+Size: 324556
+SHA256: 9a6ac0d765b66052b16245d39c847710318ec089775e424ef4bfe3a7afceec34
+
+Package: rtl-ais
+Source: rtl-ais (0.3+git20240507+ds-3)
+Version: 0.3+git20240507+ds-3+b1
+Architecture: arm64
+Homepage: https://github.com/dgiardini/rtl-ais
+Filename: pool/main/r/rtl-ais/rtl-ais_0.3+git20240507+ds-3+b1_arm64.deb
+Size: 18164
+SHA256: 01e5dda78cd7ae358e862dc443ca37f247d1cbdd31ba01579243917a8a6b1a25
+
+Package: gtkmorph-example
+Source: xmorph
+Version: 1:20150712-7
+Architecture: all
+Homepage: https://xmorph.sourceforge.net/
+Tag: devel::examples, interface::graphical, interface::x11, role::app-data,
+ role::program, uitoolkit::gtk, use::editing, works-with::image,
+ works-with::image:raster, x11::application
+Filename: pool/main/x/xmorph/gtkmorph-example_20150712-7_all.deb
+Size: 288588
+SHA256: 1c600bf28d8dbe8fa529f503c48a558e9e5ab87f9e1166c8d068db184a47d5af
+
+Package: libmorph
+Source: xmorph
+Version: 1:20150712-7
+Architecture: arm64
+Homepage: https://xmorph.sourceforge.net/
+Tag: role::shared-lib
+Filename: pool/main/x/xmorph/libmorph_20150712-7_arm64.deb
+Size: 85136
+SHA256: a816f48eca1c084454c1e9b0885b9726ed3d86e3c321fe241a4b5c4fd0a4bd3d
+
+Package: libmorph-dev
+Source: xmorph
+Version: 1:20150712-7
+Architecture: arm64
+Homepage: https://xmorph.sourceforge.net/
+Tag: devel::lang:c, devel::library, implemented-in::c, role::devel-lib,
+ role::program, works-with::image, works-with::image:raster
+Filename: pool/main/x/xmorph/libmorph-dev_20150712-7_arm64.deb
+Size: 63840
+SHA256: 21a9b507722fe83b20aaee5018c0ce882f1000bd14f83c821d2a22b20005f2e4
+
+Package: xmorph
+Version: 1:20150712-7
+Architecture: arm64
+Homepage: https://xmorph.sourceforge.net/
+Tag: implemented-in::c, interface::graphical, interface::x11, role::program,
+ scope::application, uitoolkit::athena, use::editing, works-with::image,
+ works-with::image:raster, x11::application
+Filename: pool/main/x/xmorph/xmorph_20150712-7_arm64.deb
+Size: 43080
+SHA256: 02de8ff639a50b74aa11254e04ce228a9cf7e5c9d05c9409b7ec925167cb4a93

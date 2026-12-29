@@ -1,0 +1,8 @@
+{"fn":"credit","id":"credit-0","in":{"saving_ppm":0},"out":0,"v":1}
+{"fn":"credit","id":"credit-1","in":{"saving_ppm":10000},"out":10050,"v":1}
+{"fn":"credit","id":"credit-2","in":{"saving_ppm":45000},"out":46043,"v":1}
+{"fn":"credit","id":"credit-3","in":{"saving_ppm":100000},"out":105360,"v":1}
+{"fn":"credit","id":"credit-4","in":{"saving_ppm":250000},"out":287682,"v":1}
+{"fn":"credit","id":"credit-5","in":{"saving_ppm":500000},"out":693147,"v":1}
+{"error":"invalid","fn":"credit","id":"credit-6","in":{"saving_ppm":-1},"v":1}
+{"error":"invalid","fn":"credit","id":"credit-7","in":{"saving_ppm":500001},"v":1}

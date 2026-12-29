@@ -1,0 +1,268 @@
+# The studies behind the rules, and the ideas that failed. The wiki page "Experiments and failures" is made from this
+# file by deploy/pages.py. Every folder of research/ with a study has an entry.
+# rerun: "tested" a test repeats a part of it; "script" one command repeats it; "machines" it needs the two machines or
+# the chain that it was measured on; "stopped" it was not finished.
+
+[study.domain-study]
+question = "How many domains, and how much for each?"
+method = "173 of 199 pairs of real versions measured, 13 kinds of data, 14 methods"
+result = "Three domains. The shares are a choice that is hard to regret, not a measurement"
+day = 2026-12-23
+rerun = "script"
+page = "docs/concepts/domains.md"
+
+[study.record-rule]
+question = "When is a new codec really better, and what do attacks bring?"
+method = "Simulated seasons with the noise of real pairs"
+result = "A betting test. At 3% shared noise none of 60,000 single codecs without a gain passed, and 1 of 2,000 seasons with 128 such entries had a false record in native software"
+day = 2026-12-26
+rerun = "tested"
+page = "docs/wiki/record-rule.md"
+
+[study.reward-rules]
+question = "When is a gain paid, who comes first, and what does a holder owe?"
+method = "Simulated contests of miners who copy, wait and fail on purpose"
+result = "Pay grows with the proof, the earlier entry goes first, the first failure ends a record"
+day = 2026-12-25
+rerun = "tested"
+page = "docs/proposals.md"
+
+[study.weight-steps]
+question = "Would other subnets save anything if they sent models as patches?"
+method = "17 pairs of public models of six subnets, one whole model checked against its hash on chain"
+result = "A fine-tune shrinks to about 26% to 32%, a small training step to 1% to 4%, a large one not at all"
+day = 2026-12-24
+rerun = "script"
+page = "docs/subnets.md"
+
+[study.weight-factors]
+question = "How much would several mixed predictions and factors of low rank save?"
+method = "Estimated bits for 38 tasks, with floating point and without a decoder"
+result = "About 4% for mixing. Most of the rest came from three fine-tunes"
+day = 2026-12-24
+rerun = "stopped"
+page = "docs/wiki/weights.md"
+
+[study.wasm-cost]
+question = "What does a codec cost once it runs as a WebAssembly module?"
+method = "The start lines as native programs and as modules, over the pairs of the domain study"
+result = "The limits of fuel and memory in rules.toml"
+day = 2026-12-25
+rerun = "machines"
+page = "docs/spec/sandbox.md"
+
+[study.runner]
+question = "What may a stranger's module cost before it runs?"
+method = "Modules built to burden the compiler, on two processors and two releases of the engine"
+result = "A limit for the weight of a function. One such module had taken 104 seconds to compile"
+day = 2026-12-25
+rerun = "machines"
+page = "docs/spec/sandbox.md"
+
+[study.jail]
+question = "Which jail of the operating system fits around the runner?"
+method = "bubblewrap and podman with real codecs and hostile modules on x86-64 and arm64"
+result = "bubblewrap in a scope of systemd, with a list of allowed system calls"
+day = 2026-12-26
+rerun = "machines"
+page = "docs/spec/sandbox.md"
+
+[study.score]
+question = "Does a miner at home get the score of a round?"
+method = "Two real updates on three computers, and clean builds of the codecs"
+result = "The same bytes and the same fuel everywhere"
+day = 2026-12-26
+rerun = "machines"
+page = "docs/mine/test-locally.md"
+
+[study.time-lock]
+question = "Can an entry stay sealed for days and open on time?"
+method = "Block times of 94 days, and seals on testnet"
+result = "Open until its last seals have been read"
+day = 2026-12-25
+rerun = "machines"
+page = "docs/spec/submission.md"
+
+[study.native-sources]
+question = "Do two machines draw the same tasks from the same list?"
+method = "Recorded lists of Debian, PyPI and GitHub with real blocks"
+result = "The same tasks on macOS arm64 and Linux x86-64"
+day = 2026-12-26
+rerun = "machines"
+page = "docs/spec/question-selection.md"
+
+[study.package-forms]
+question = "Which odd forms of a package are safe to read?"
+method = "Eight built archives and six readers, and a count over real packages"
+result = "Readers disagree, so a form that they read differently is refused"
+day = 2026-12-25
+rerun = "tested"
+page = "docs/spec/domains/native.md"
+
+[study.invented-projects]
+question = "What do projects that somebody invents for the draw achieve?"
+method = "1,000 simulated terms for each number, age and source of such projects"
+result = "Young projects won nothing. Five old publishers of models won almost always"
+day = 2026-12-25
+rerun = "tested"
+page = "docs/wiki/attacks.md"
+
+[study.steering]
+question = "How much could real holders of stake move?"
+method = "Stake of the subnets of mainnet at one final block"
+result = "In the median subnet one key holds more than half, so a cap is needed"
+day = 2026-12-23
+rerun = "machines"
+page = "docs/concepts/steering.md"
+
+[study.money]
+question = "Does our formula for the payout match the chain?"
+method = "Ten epochs of a testnet subnet, replayed from recorded state"
+result = "Every amount matched to the last unit"
+day = 2026-12-26
+rerun = "tested"
+page = "docs/concepts/emission.md"
+
+[study.mutants]
+question = "Which rules of the package reader does no test hold?"
+method = "Every statement removed once, and the tests run each time"
+result = "Gaps found and closed for this one file. The rest of the code has not been done"
+day = 2026-12-26
+rerun = "script"
+page = "docs/spec/domains/native.md"
+
+[study.benchmarks]
+question = "How do our start lines compare with public tools on known releases?"
+method = "Two pairs of releases and 8 MiB of one model, each with five public tools"
+result = "Ours is smallest for the model. HDiffPatch is smallest for snapd, and zstd for bootc, which is source code"
+day = 2026-12-27
+rerun = "script"
+page = "docs/subnets.md"
+
+[study.nomon-patch]
+question = "Does a whole model of 9 GB come back, and do several old versions help?"
+method = "One model submitted to SN127 on two processors, and 20 submitted models with one or up to six old versions"
+result = "The same patch on both processors, 24.76% of the model. Several old versions made the median patch 66% smaller"
+day = 2026-12-26
+rerun = "script"
+page = "docs/subnets.md"
+
+[study.round]
+question = "Do two validators judge a recorded day alike, and in time?"
+method = "Three sealed entries and 24 updates of one recorded day on a disposable chain, then a replay on a second processor"
+result = "The same files byte for byte, and results 306 blocks before the deadline. Two trials before it had failed on the clock"
+day = 2026-12-27
+rerun = "machines"
+page = "docs/concepts/round.md"
+
+[study.thin-line]
+question = "Does one real update go the whole way, from the download to weights that the chain gives back?"
+method = "One Debian package on testnet 772, with our own start codec and an empty book of records"
+result = "Yes. Both vectors came back equal and burned everything. It proves no improvement, and only we have repeated it"
+day = 2026-12-27
+rerun = "script"
+page = "docs/validate/recompute.md"
+
+[study.weights-sources]
+question = "Do two machines read the same tasks for AI weights?"
+method = "Pieces of 8 MiB from public models of Hugging Face and SN127"
+result = "The same bytes on macOS arm64 and Linux x86-64"
+day = 2026-12-25
+rerun = "script"
+page = "docs/spec/question-selection.md"
+
+[study.weights-supply]
+question = "Has AI weights enough tasks for a round every day?"
+method = "Every model of four recorded days fetched for three seeds, at up to four places"
+result = "No. A day has 10 to 16 of the 24 tasks. Three days with four places have 30 to 32"
+day = 2026-12-28
+rerun = "tested"
+page = "docs/wiki/weights.md"
+
+[study.term-and-screening]
+question = "How long may an entry run, and does screening after 6 tasks delay real gains?"
+method = "20,000 simulated histories in each cell with the noise of real pairs, and real tools as entries for the cost"
+result = "Screening delays the median proof by at most one round and saves 42% to 70% of the tasks. Ten rounds prove a 5% gain but rarely a 3% one, so the term stays at 20 rounds"
+day = 2026-12-28
+rerun = "script"
+page = "docs/mine/index.md"
+
+[study.two-jobs]
+question = "How much slower is a job while a second one runs on the same server?"
+method = "One job alone and the same job twice at once, three times in turn, with a pair of native software and an Android pair"
+result = "1.65 times. Two cores are not twice one core for a codec, so version 2 of the rules counts the load of a run in another way"
+day = 2026-12-28
+rerun = "machines"
+page = "docs/spec/sandbox.md"
+
+[study.recursion]
+question = "Does deep recursion end at the same depth on every processor?"
+method = "Seven modules that call themselves, on arm64 and x86-64, with the runner of a round"
+result = "No. One module ended after 21,836 calls on one processor and after 32,757 on the other. A count of the calls would make it equal, but costs one of our codecs about 10% of its time, so there is none"
+day = 2026-12-29
+rerun = "machines"
+page = "docs/spec/sandbox.md"
+
+[study.size]
+question = "Does a full round fit on small machines, and what do all public tools leave?"
+method = "A round of 390 small jobs in parts, a file above 4 GiB, and nine public tools on five forms of an update"
+result = "Two machines give the bytes of one. Two jobs at once on the two cores of our server take 1.60 times as long each, and more workers are not decided. On our own tree of files Zucchini, HDiffPatch and zstd beat our start line"
+day = 2026-12-29
+rerun = "machines"
+page = "docs/wiki/tools.md"
+
+[study.fuzzing]
+question = "Can bytes from a stranger crash the programs that read them before the jail?"
+method = "Coverage-guided fuzzing of four parsers, each tried first with a planted crash"
+result = "Every planted crash is found, and no other is known. The 24 hours on the present fuzzer are still to run"
+day = 2026-12-28
+rerun = "tested"
+page = "docs/spec/sandbox.md"
+
+[[failure]]
+idea = "Two percent better for three rounds in a row wins"
+what = "A codec without any gain took the record in 10.8% of the simulated seasons for native software, and in 69.2% when tasks shared 30% of their noise"
+instead = "The betting test"
+study = "record-rule"
+
+[[failure]]
+idea = "Leave out a task that failed through no fault of the miner"
+what = "A codec without a gain that fails on purpose whenever it would lose took the record every time"
+instead = "Run it again. If it still fails, it counts against the challenger"
+study = "record-rule"
+
+[[failure]]
+idea = "Open code from the first day"
+what = "A follower who read the code and added 2% passed first in 83% of the runs, one round later"
+instead = "Three sealed rounds, and the earlier entry goes first"
+study = "record-rule"
+
+[[failure]]
+idea = "More and larger bets find small gains faster"
+what = "At 30% shared noise they let three to five times as many codecs without a gain through in two domains"
+instead = "Two bets, 1 and 2"
+study = "record-rule"
+
+[[failure]]
+idea = "When a record fails, start again from the codec before"
+what = "An author who let a weaker codec of their own win in between was paid 2.1 to 2.2 times"
+instead = "What was paid once is credited to nobody again"
+study = "record-rule"
+
+[[failure]]
+idea = "Mix four predictions with a fixed distribution for AI weights"
+what = "The estimate was larger than the start line: 112.4% of the bytes of all changed tasks"
+instead = "A distribution that is learned on the way"
+study = "weight-factors"
+
+[[failure]]
+idea = "Pay for tables, source code and packages of scripts as well"
+what = "General tools already leave 0.4% to 3% of the download of most of them, and nothing special beats them"
+instead = "Three domains"
+study = "domain-study"
+
+[[failure]]
+idea = "Our engine for programs also serves Android apps"
+what = "It lost to HDiffPatch there"
+instead = "A domain and a start line of their own"
+study = "domain-study"

@@ -1,0 +1,33 @@
+{
+  "challenger_scores": {
+    "X_TRAP": 6,
+    "ok": 12
+  },
+  "jailed_jobs": 164,
+  "jailed_scores": 42,
+  "machine": "aarch64",
+  "probe_reports": 164,
+  "refused": {
+    "capabilities": 164,
+    "memory": 164,
+    "privileges": 164,
+    "process": 164,
+    "read": 164,
+    "seccomp": 164,
+    "socket": 164,
+    "swap": 164,
+    "threads": 164,
+    "user": 164,
+    "write": 164
+  },
+  "results_hash": "779e165c778aabe5cc9671058cfc58c8355397d5e3a949b00309e795aa3c2757",
+  "round": 3,
+  "round_hash": "59764582bb5fd01469b7467473e9820d8065528d0fb422efd8c2823f8615bf21",
+  "runner_sha256": "4fb0a2ed6c54298729efff5af50c938918d126499e53dff5bfc1cbac25662e25",
+  "system": "Linux",
+  "trial": "localnet",
+  "verified": {
+    "X_TRAP": 6,
+    "ok": 36
+  }
+}

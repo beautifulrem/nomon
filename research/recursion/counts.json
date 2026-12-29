@@ -1,0 +1,86 @@
+[
+ {
+  "module": "one local",
+  "count": "calls",
+  "aarch64-apple-darwin": 32755,
+  "x86_64-unknown-linux-gnu": 32758
+ },
+ {
+  "module": "one local",
+  "count": "frames",
+  "aarch64-apple-darwin": 98263,
+  "x86_64-unknown-linux-gnu": 98272
+ },
+ {
+  "module": "200 locals",
+  "count": "calls",
+  "aarch64-apple-darwin": 642,
+  "x86_64-unknown-linux-gnu": 642
+ },
+ {
+  "module": "200 locals",
+  "count": "frames",
+  "aarch64-apple-darwin": 129483,
+  "x86_64-unknown-linux-gnu": 129483
+ },
+ {
+  "module": "100 vectors",
+  "count": "calls",
+  "aarch64-apple-darwin": 642,
+  "x86_64-unknown-linux-gnu": 642
+ },
+ {
+  "module": "100 vectors",
+  "count": "frames",
+  "aarch64-apple-darwin": 65383,
+  "x86_64-unknown-linux-gnu": 65383
+ },
+ {
+  "module": "60 parameters",
+  "count": "calls",
+  "aarch64-apple-darwin": 1073,
+  "x86_64-unknown-linux-gnu": 1022
+ },
+ {
+  "module": "60 parameters",
+  "count": "frames",
+  "aarch64-apple-darwin": 66465,
+  "x86_64-unknown-linux-gnu": 63303
+ },
+ {
+  "module": "200 operands",
+  "count": "calls",
+  "aarch64-apple-darwin": 642,
+  "x86_64-unknown-linux-gnu": 642
+ },
+ {
+  "module": "200 operands",
+  "count": "frames",
+  "aarch64-apple-darwin": 1283,
+  "x86_64-unknown-linux-gnu": 1283
+ },
+ {
+  "module": "through a table",
+  "count": "calls",
+  "aarch64-apple-darwin": 21837,
+  "x86_64-unknown-linux-gnu": 21839
+ },
+ {
+  "module": "through a table",
+  "count": "frames",
+  "aarch64-apple-darwin": 65509,
+  "x86_64-unknown-linux-gnu": 65515
+ },
+ {
+  "module": "two in turn",
+  "count": "calls",
+  "aarch64-apple-darwin": 4518,
+  "x86_64-unknown-linux-gnu": 4519
+ },
+ {
+  "module": "two in turn",
+  "count": "frames",
+  "aarch64-apple-darwin": 124194,
+  "x86_64-unknown-linux-gnu": 124246
+ }
+]

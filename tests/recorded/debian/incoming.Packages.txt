@@ -1,0 +1,247 @@
+Package: ants
+Version: 2.6.5+dfsg-3
+Architecture: arm64
+Homepage: https://github.com/ANTsX/ANTs
+Tag: field::medicine:imaging, implemented-in::c++, interface::commandline,
+ role::program, science::calculation, scope::application,
+ works-with-format::TODO, works-with::file, works-with::image,
+ works-with::image:raster
+Filename: pool/main/a/ants/ants_2.6.5+dfsg-3_arm64.deb
+Size: 33372588
+SHA256: ac2e41e066a8ec99f26cc399959c1fbd315bf126e74a77a7136bef73abd542fe
+
+Package: ants-dbgsym
+Source: ants
+Version: 2.6.5+dfsg-3
+Architecture: arm64
+Filename: pool/main/a/ants/ants-dbgsym_2.6.5+dfsg-3_arm64.deb
+Size: 436879548
+SHA256: 5bb2a2f6ff7e120c987b9958123e6a353a9398ef10927bd349c816ead9149670
+
+Package: libeccodes-data
+Source: eccodes
+Version: 2.50.2-5
+Architecture: all
+Homepage: https://confluence.ecmwf.int/spaces/ECC/pages/25107922/ecCodes+Home
+Filename: pool/main/e/eccodes/libeccodes-data_2.50.2-5_all.deb
+Size: 1903624
+SHA256: 215a1dcb08d15b6b4350f3c97317cab44a63e8a4bf76ef2953392c45e1703c69
+
+Package: libeccodes-data
+Source: eccodes
+Version: 2.51.0-1
+Architecture: all
+Homepage: https://confluence.ecmwf.int/spaces/ECC/pages/25107922/ecCodes+Home
+Filename: pool/main/e/eccodes/libeccodes-data_2.51.0-1_all.deb
+Size: 1904464
+SHA256: 5df77bff5980dcbe71c471f1c5275ee39337a358fb72051852f43401a38a64cb
+
+Package: libeccodes-dev
+Source: eccodes
+Version: 2.50.2-5
+Architecture: arm64
+Homepage: https://confluence.ecmwf.int/spaces/ECC/pages/25107922/ecCodes+Home
+Tag: devel::library, role::devel-lib
+Filename: pool/main/e/eccodes/libeccodes-dev_2.50.2-5_arm64.deb
+Size: 938920
+SHA256: 94dbf9a99648ca504a7789390c776addfd90a6ef7bed3cc8873ad03ff008783a
+
+Package: libeccodes-dev
+Source: eccodes
+Version: 2.51.0-1
+Architecture: arm64
+Homepage: https://confluence.ecmwf.int/spaces/ECC/pages/25107922/ecCodes+Home
+Tag: devel::library, role::devel-lib
+Filename: pool/main/e/eccodes/libeccodes-dev_2.51.0-1_arm64.deb
+Size: 938044
+SHA256: 51b25baac289312d98227f3128d60fc68afff30f360edcc96be4c9f98e774a44
+
+Package: libeccodes-doc
+Source: eccodes
+Version: 2.50.2-5
+Architecture: all
+Homepage: https://confluence.ecmwf.int/spaces/ECC/pages/25107922/ecCodes+Home
+Filename: pool/main/e/eccodes/libeccodes-doc_2.50.2-5_all.deb
+Size: 136208
+SHA256: 2a53a8bb27c7b9cb3f35dfaefc6170173f8ebcc09542c47fc49f6a3fefd56e90
+
+Package: libeccodes-doc
+Source: eccodes
+Version: 2.51.0-1
+Architecture: all
+Homepage: https://confluence.ecmwf.int/spaces/ECC/pages/25107922/ecCodes+Home
+Filename: pool/main/e/eccodes/libeccodes-doc_2.51.0-1_all.deb
+Size: 136244
+SHA256: 6f602b04da34d5442afea4a40af121112886538c8157f9bd17a9fd5187e11437
+
+Package: libeccodes-tools
+Source: eccodes
+Version: 2.50.2-5
+Architecture: arm64
+Homepage: https://confluence.ecmwf.int/spaces/ECC/pages/25107922/ecCodes+Home
+Filename: pool/main/e/eccodes/libeccodes-tools_2.50.2-5_arm64.deb
+Size: 166916
+SHA256: d6eef3a3adec21f958fa953112cddd78f3968023e0a17ab98a354dfcb6ba04b9
+
+Package: libeccodes-tools
+Source: eccodes
+Version: 2.51.0-1
+Architecture: arm64
+Homepage: https://confluence.ecmwf.int/spaces/ECC/pages/25107922/ecCodes+Home
+Filename: pool/main/e/eccodes/libeccodes-tools_2.51.0-1_arm64.deb
+Size: 166528
+SHA256: c855d9c9c296dd8beb43890eda53a8ca24c5bfbc7673326b0bff37f18648821d
+
+Package: libeccodes-tools-dbgsym
+Source: eccodes
+Version: 2.50.2-5
+Architecture: arm64
+Filename: pool/main/e/eccodes/libeccodes-tools-dbgsym_2.50.2-5_arm64.deb
+Size: 2372612
+SHA256: 3d2b4744e096cfd0390d19de6da264edf5b9c23682ff8e865edb4cc84587a909
+
+Package: libeccodes-tools-dbgsym
+Source: eccodes
+Version: 2.51.0-1
+Architecture: arm64
+Filename: pool/main/e/eccodes/libeccodes-tools-dbgsym_2.51.0-1_arm64.deb
+Size: 2372804
+SHA256: 478a6e30c69d68b83159d25925dda5328245d83c29033389ade29f9f505cbbd2
+
+Package: libeccodes0
+Source: eccodes
+Version: 2.50.2-5
+Architecture: arm64
+Homepage: https://confluence.ecmwf.int/spaces/ECC/pages/25107922/ecCodes+Home
+Tag: role::shared-lib
+Filename: pool/main/e/eccodes/libeccodes0_2.50.2-5_arm64.deb
+Size: 830920
+SHA256: 9aa2070270f73a38d089cf0c82e62cd78ae91fa437332f35e9e2073537800c86
+
+Package: libeccodes0
+Source: eccodes
+Version: 2.51.0-1
+Architecture: arm64
+Homepage: https://confluence.ecmwf.int/spaces/ECC/pages/25107922/ecCodes+Home
+Tag: role::shared-lib
+Filename: pool/main/e/eccodes/libeccodes0_2.51.0-1_arm64.deb
+Size: 830932
+SHA256: 1375b66997cd372745e910fd5ec037a681da8e48d6a2cc5c7420fc147ea53033
+
+Package: libeccodes0-dbgsym
+Source: eccodes
+Version: 2.50.2-5
+Architecture: arm64
+Filename: pool/main/e/eccodes/libeccodes0-dbgsym_2.50.2-5_arm64.deb
+Size: 8482448
+SHA256: 78e5dec69dbb6568228e76905c41e0a52ddc89317d9434db7bd9f4caa49ce6e1
+
+Package: libeccodes0-dbgsym
+Source: eccodes
+Version: 2.51.0-1
+Architecture: arm64
+Filename: pool/main/e/eccodes/libeccodes0-dbgsym_2.51.0-1_arm64.deb
+Size: 8481812
+SHA256: 9f9afd96e5a06d183f3caf9955aed843fe361d23510b9097f2dda61828dcb3e7
+
+Package: python3-gtfparse
+Source: python-gtfparse
+Version: 3.4.7-1
+Architecture: all
+Homepage: https://github.com/openvax/gtfparse
+Filename: pool/main/p/python-gtfparse/python3-gtfparse_3.4.7-1_all.deb
+Size: 22532
+SHA256: 3cf0dc7530a6cd446f3a5686f3c4ecdbbd42083ece710bf7c42682f4b1fbc1fe
+
+Package: python3-unicodedata2
+Source: python-unicodedata2
+Version: 18.0.0+ds.2-1
+Architecture: arm64
+Homepage: https://github.com/fonttools/unicodedata2
+Filename: pool/main/p/python-unicodedata2/python3-unicodedata2_18.0.0+ds.2-1_arm64.deb
+Size: 330868
+SHA256: ca3e10b7b19b73dd91e8cd6817cec69ca7ad629f9dfcc88e61c0d5822262ee1d
+
+Package: python3-unicodedata2-dbgsym
+Source: python-unicodedata2
+Version: 18.0.0+ds.2-1
+Architecture: arm64
+Filename: pool/main/p/python-unicodedata2/python3-unicodedata2-dbgsym_18.0.0+ds.2-1_arm64.deb
+Size: 79672
+SHA256: 052a5e44133d204d766d8df9be5059eadf1e72c69dd01d65ba10ed72643e9d60
+
+Package: rtl-ais
+Version: 0.4-1
+Architecture: arm64
+Homepage: https://github.com/dgiardini/rtl-ais
+Filename: pool/main/r/rtl-ais/rtl-ais_0.4-1_arm64.deb
+Size: 19352
+SHA256: 2b598d7fa2c6827526f02a9511d16d77e576a52057e7bd8244576402c758f9f0
+
+Package: rtl-ais-dbgsym
+Source: rtl-ais
+Version: 0.4-1
+Architecture: arm64
+Filename: pool/main/r/rtl-ais/rtl-ais-dbgsym_0.4-1_arm64.deb
+Size: 44248
+SHA256: 16f5475ba0edb84f202da97d797b99fb99dcfb4f3c4a3a09fca5c1acfb1d9dbf
+
+Package: gtkmorph-example
+Source: xmorph
+Version: 1:20150712-8
+Architecture: all
+Homepage: https://xmorph.sourceforge.net/
+Tag: devel::examples, interface::graphical, interface::x11, role::app-data,
+ role::program, uitoolkit::gtk, use::editing, works-with::image,
+ works-with::image:raster, x11::application
+Filename: pool/main/x/xmorph/gtkmorph-example_20150712-8_all.deb
+Size: 289052
+SHA256: d7f997e6612ea59483ac7a88edc847d3cd5f5d73f6ea61431d6ecff752e51ff9
+
+Package: libmorph
+Source: xmorph
+Version: 1:20150712-8
+Architecture: arm64
+Homepage: https://xmorph.sourceforge.net/
+Tag: role::shared-lib
+Filename: pool/main/x/xmorph/libmorph_20150712-8_arm64.deb
+Size: 85168
+SHA256: 0484deee69fe27b54e50255dbe9f200a621b7f537dda491c3c99aa90e3bb9d70
+
+Package: libmorph-dbgsym
+Source: xmorph
+Version: 1:20150712-8
+Architecture: arm64
+Filename: pool/main/x/xmorph/libmorph-dbgsym_20150712-8_arm64.deb
+Size: 122996
+SHA256: 8c2aa4c2be9229caaf89b8c15e0b2596d4a07d12cad44cec5e98fc2897f4a6ee
+
+Package: libmorph-dev
+Source: xmorph
+Version: 1:20150712-8
+Architecture: arm64
+Homepage: https://xmorph.sourceforge.net/
+Tag: devel::lang:c, devel::library, implemented-in::c, role::devel-lib,
+ role::program, works-with::image, works-with::image:raster
+Filename: pool/main/x/xmorph/libmorph-dev_20150712-8_arm64.deb
+Size: 63884
+SHA256: d15ecb7bed8d2e58d49f4978e7d46bed6d8df0c3cc8b65fa2ab272ad51c8bfd6
+
+Package: xmorph
+Version: 1:20150712-8
+Architecture: arm64
+Homepage: https://xmorph.sourceforge.net/
+Tag: implemented-in::c, interface::graphical, interface::x11, role::program,
+ scope::application, uitoolkit::athena, use::editing, works-with::image,
+ works-with::image:raster, x11::application
+Filename: pool/main/x/xmorph/xmorph_20150712-8_arm64.deb
+Size: 43148
+SHA256: a6f8cb24247cd749ff5b90c154a43670154bcc3827169ef294c5f2773da479af
+
+Package: xmorph-dbgsym
+Source: xmorph
+Version: 1:20150712-8
+Architecture: arm64
+Filename: pool/main/x/xmorph/xmorph-dbgsym_20150712-8_arm64.deb
+Size: 80112
+SHA256: cb0a6ba9cb5d45a9a1412d99b7c5c03e992d50af6dcbec080f6ae3db88ee4e95

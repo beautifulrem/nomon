@@ -1,0 +1,18 @@
+{
+ "android pack, calls": 18,
+ "android pack, frames": 293,
+ "android unpack, calls": 16,
+ "android unpack, frames": 171,
+ "native pack, calls": 19,
+ "native pack, frames": 299,
+ "native unpack, calls": 17,
+ "native unpack, frames": 145,
+ "template pack, calls": 4,
+ "template pack, frames": 71,
+ "template unpack, calls": 2,
+ "template unpack, frames": 49,
+ "weights pack, calls": 4,
+ "weights pack, frames": 78,
+ "weights unpack, calls": 2,
+ "weights unpack, frames": 52
+}

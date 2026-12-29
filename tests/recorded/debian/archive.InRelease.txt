@@ -1,0 +1,21 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA256
+
+Origin: Debian
+Label: Debian
+Suite: unstable
+Codename: sid
+Changelogs: https://metadata.ftp-master.debian.org/changelogs/@CHANGEPATH@_changelog
+Date: Thu, 24 Dec 2026 08:15:53 UTC
+Valid-Until: Thu, 31 Dec 2026 08:15:53 UTC
+Acquire-By-Hash: yes
+No-Support-for-Architecture-all: Packages
+Architectures: all amd64 arm64 armhf i386 loong64 ppc64el riscv64 s390x
+Components: main contrib non-free-firmware non-free
+Description: Debian x.y Unstable - Not Released
+MD5Sum:
+ 34ae347a9f781f12d33573c0489fac37 10958160 main/binary-arm64/Packages.xz
+ a8286f4f339c5ab87eaf6ca667213e52 12391388 main/source/Sources.xz
+SHA256:
+ 80bc3a39994dd4dd804a384804306d154861a9b3187608e1a2463250947ec6c1 10958160 main/binary-arm64/Packages.xz
+ d991dc0272ae867b430b2319e66f04a7027a0489d0463f08b506f2d444f25848 12391388 main/source/Sources.xz

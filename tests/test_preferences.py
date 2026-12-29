@@ -11,7 +11,7 @@ import pytest
 from bittensor.sp_core import Keypair
 
 from nomon.chain import Block, Chain
-from nomon.preferences import Log, confirm, mining, season_file, snapshot, write
+from nomon.preferences import Log, confirm, mining, owners_then, season_file, snapshot, write
 from spec.codes import Refused
 from spec.formats import dump, load, read_preference
 from spec.params import PPM
@@ -34,7 +34,7 @@ SEASON = 3 * P["round_blocks"]
 
 
 def message(key: Keypair, block: int, network: dict = NETWORK, **shares: int) -> dict:
-    """What a staker hands in who asked `nomon prefer` for a text at this block."""
+    """A signed entry of a staker who asked `nomon prefer` for a text at this block."""
     return signed(key, write(network, P, block, shares))
 
 
@@ -44,6 +44,10 @@ def signed(key: Keypair, text: str) -> dict:
 
 def enter(log: Log, block: int, given: dict) -> dict:
     return log.add(block, given["coldkey"], given["text"], given["signature"])
+
+
+def take(log: Log, chain: Chain, block: int, given: dict) -> dict:
+    return log.take(chain, chain.block(block), given["coldkey"], given["text"], given["signature"])
 
 
 def refused(code: str, call, *args) -> None:
@@ -125,6 +129,7 @@ def test_a_wrong_signature_is_refused():
         given | {"text": more["text"]},  # signed something else
         given | {"signature": BOB.sign(given["text"].encode()).hex()},  # signed by somebody else
         given | {"signature": "00" * 64},
+        given | {"signature": given["signature"].upper()},
         given | {"coldkey": given["coldkey"][:-1] + "1"},  # no address at all
     ):
         refused("P_SIGNATURE", enter, log, FIRST, wrong)
@@ -134,14 +139,14 @@ def test_a_wrong_signature_is_refused():
 def test_non_42_ss58_encodings_are_refused():
     """Foreign SS58 prefixes that start with '5' must not replay signatures or bypass owner exclusion."""
     log, chain, given = Log(NETWORK, P), Ledger(FIRST + 10), message(ALICE, FIRST, native=PPM)
-    log.take(chain, chain.block(FIRST), given)
+    take(log, chain, FIRST, given)
     for prefix in (40, 41, 43, 44, 45, 48, 49):
         alias = Keypair(public_key=ALICE.public_key, ss58_format=prefix).ss58_address
-        refused("P_SIGNATURE", log.take, chain, chain.block(FIRST + 1), given | {"coldkey": alias})
+        refused("P_SIGNATURE", take, log, chain, FIRST + 1, given | {"coldkey": alias})
         refused("P_FORMAT", log.add, FIRST + 1, alias, given["text"], None)
     owner_alias = Keypair(public_key=OWNER.public_key, ss58_format=41).ss58_address
     owner_msg = message(OWNER, FIRST, weights=PPM)
-    refused("P_SIGNATURE", log.take, chain, chain.block(FIRST + 2), owner_msg | {"coldkey": owner_alias})
+    refused("P_SIGNATURE", take, log, chain, FIRST + 2, owner_msg | {"coldkey": owner_alias})
     assert len(log.entries) == 1
     assert [row["coldkey"] for row in season_file(log, 1, stored(1, {ALICE: 100, OWNER: 500}), {}, {})["rows"]] == [
         ALICE.ss58_address
@@ -153,6 +158,7 @@ def test_what_does_not_follow_the_form_or_the_rules_is_refused():
     for code, wrong in (
         ("P_FORMAT", text + "\n"),
         ("P_FORMAT", text.replace("nonce ", "nonce 0")),
+        ("P_FORMAT", f"{text}\ncoldkey {BOB.ss58_address}"),  # it speaks for whoever sent it, and for nobody else
         ("P_FORMAT", text + "\nfirmware 0" * P["max_preference_bytes"]),  # not read far enough to see the name
         ("P_DOMAIN", text.replace("weights", "firmware")),
         ("P_SHARES", text.replace("weights 0", "weights 1")),
@@ -257,29 +263,6 @@ class Ledger(Chain):
         return {who: alpha for who, alpha in self.held.get(at.number, {}).items() if who in coldkeys}
 
 
-def test_a_file_that_is_handed_in_becomes_an_entry_of_the_block_that_is_read():
-    log, chain = Log(NETWORK, P), Ledger(FIRST + 7)
-    assert log.take(chain, chain.head(), message(ALICE, FIRST, native=PPM))["block"] == FIRST + 7
-    refused("P_REPLAY", log.take, chain, chain.head(), message(ALICE, FIRST, native=PPM))
-
-
-def test_take_refuses_unsigned_or_malformed_signed_files():
-    """take() must never forge a remark when signature is None or admit non-canonical hex that crashes dump()."""
-    log, chain, given = Log(NETWORK, P), Ledger(FIRST + 7), message(ALICE, FIRST, native=PPM)
-    for bad in (
-        given | {"signature": None},
-        given | {"signature": " " + given["signature"].upper()},
-        given | {"signature": given["signature"].upper()},
-        given | {"v": 2},
-        given | {"extra": 1},
-        {"coldkey": ALICE.ss58_address, "text": given["text"]},
-        "not a dict",
-    ):
-        refused("P_FORMAT", log.take, chain, chain.head(), bad)
-    refused("P_SIGNATURE", enter, log, FIRST + 7, given | {"signature": " " + given["signature"].upper()})
-    assert log.entries == []
-
-
 def test_malformed_log_entries_are_refused_as_p_log():
     entries = history()
     for bad in (
@@ -296,19 +279,19 @@ def test_the_signature_of_a_hotkey_is_refused():
     """In the name of its coldkey it is a wrong signature, and in its own name it is a hotkey."""
     log, chain, given = Log(NETWORK, P), Ledger(), message(BOB, FIRST, native=PPM)
     chain.owned = {BOB.ss58_address: ALICE.ss58_address, CAROL.ss58_address: CAROL.ss58_address}
-    refused("P_SIGNATURE", log.take, chain, chain.head(), given | {"coldkey": ALICE.ss58_address})
-    refused("P_HOTKEY", log.take, chain, chain.head(), given)
+    refused("P_SIGNATURE", take, log, chain, chain.newest, given | {"coldkey": ALICE.ss58_address})
+    refused("P_HOTKEY", take, log, chain, chain.newest, given)
     assert log.entries == []
     unchecked = Log(NETWORK, P)
     enter(unchecked, FIRST, given)
     refused("P_HOTKEY", confirm, chain, unchecked)  # from a log that let it in
-    assert log.take(chain, chain.head(), message(CAROL, FIRST, native=PPM))  # one key for both, which is its own owner
+    assert take(log, chain, chain.newest, message(CAROL, FIRST, native=PPM))  # one key for both, which is its own owner
 
 
 def test_nobody_can_silence_a_staker_by_making_the_address_their_hotkey():
     log, chain = Log(NETWORK, P), Ledger()
     chain.owned, chain.held[FIRST] = {BOB.ss58_address: ALICE.ss58_address}, {BOB.ss58_address: 1}
-    log.take(chain, chain.head(), message(BOB, FIRST, native=PPM))
+    take(log, chain, chain.newest, message(BOB, FIRST, native=PPM))
     confirm(chain, log)
 
 
@@ -336,10 +319,29 @@ def test_a_remark_gets_a_preference_into_the_log_without_us():
     refused("P_LOG", confirm, chain, copy)  # a remark that nobody made
 
 
+def test_many_remarks_in_a_block_cost_two_questions(monkeypatch):
+    """A remark costs its sender next to nothing. With questions for each, a few thousand would hold up every reader."""
+    log, chain, asked = Log(NETWORK, P), Ledger(FIRST + 9), []
+    chain.owned = {ALICE.ss58_address: BOB.ss58_address, BOB.ss58_address: ALICE.ss58_address}
+    chain.held[FIRST + 5] = {ALICE.ss58_address: 1}
+    for name in ("owners", "amounts"):
+        answer = getattr(chain, name)
+        monkeypatch.setattr(chain, name, lambda *args, answer=answer: asked.append(args) or answer(*args))
+    texts = [(key, message(key, FIRST + n, native=n)["text"]) for n in range(4) for key in (ALICE, BOB)]
+    chain.sent = {
+        FIRST + 4: [(BOB.ss58_address, "hello")],
+        FIRST + 5: [(key.ss58_address, text) for key, text in texts],
+    }
+    assert log.take_remarks(chain, chain.block(FIRST + 4)) == asked == []
+    entered = log.take_remarks(chain, chain.block(FIRST + 5))
+    assert [entry["text"] for entry in entered] == [text for key, text in texts if key is ALICE]
+    assert len(asked) == 2
+
+
 def test_a_remark_that_comes_too_late_for_its_place_stops_who_keeps_the_log():
     """The log is in the order of its blocks. To pass such a remark over would be to lose it without a word."""
     log, chain = Log(NETWORK, P), Ledger(FIRST + 9)
-    log.take(chain, chain.head(), message(ALICE, FIRST))
+    take(log, chain, chain.newest, message(ALICE, FIRST))
     chain.sent[FIRST + 5] = [(BOB.ss58_address, message(BOB, FIRST)["text"])]
     refused("P_LOG", log.take_remarks, chain, chain.block(FIRST + 5))
 
@@ -374,7 +376,7 @@ def test_confirm_catches_censored_or_superseded_remarks():
 
     # 5. Honest keeper matches across the full range, and across a slice when earlier entries are fixed by `known`.
     honest = Log(NETWORK, P)
-    honest.take(chain, chain.block(FIRST), message(BOB, FIRST, weights=PPM))
+    take(honest, chain, FIRST, message(BOB, FIRST, weights=PPM))
     known = honest.last
     honest.take_remarks(chain, chain.block(FIRST + 5))
     confirm(chain, honest, range(FIRST, FIRST + 7))
@@ -385,7 +387,7 @@ def test_confirm_refuses_unconfirmed_entries_outside_audited_blocks():
     """An entry after `known` (or any entry when `known` is None) must lie inside `blocks` when `blocks` is given."""
     chain = Ledger(FIRST + 21_600)
     base = Log(NETWORK, P)
-    base.take(chain, chain.block(FIRST + 1), message(BOB, FIRST + 1, native=PPM))
+    take(base, chain, FIRST + 1, message(BOB, FIRST + 1, native=PPM))
     confirm(chain, base, range(FIRST, FIRST + 7_200))
     known = base.last
 
@@ -463,6 +465,21 @@ def test_the_file_of_a_season():
     }
     after = season_file(log, 2, stored(2, amounts), {}, content["claims"])
     assert after["claims"] == {"native": 100_000, "android": 100_000, "weights": 0}
+
+
+def test_a_coldkey_of_ours_that_came_later_changes_no_season_before_it():
+    """Somebody who checks an old round reads the networks.toml of today, which may name more of our coldkeys."""
+    before = NETWORK | {"coldkeys": []}
+    held = stored(1, {ALICE: 5, OWNER: 7})
+    table = season_file(Log(before, P), 1, held, {}, {})
+    assert owners_then(NETWORK, table) == {OWNER.ss58_address}
+    assert season_file(Log(NETWORK, P), 1, held, {}, {}, owners_then(NETWORK, table)) == table
+
+    # It held stake then, or the table leaves out an account that is not ours: the owners of today count.
+    ours = {OWNER.ss58_address, OURS.ss58_address}
+    richer = season_file(Log(before, P), 1, stored(1, {ALICE: 5, OURS: 7}), {}, {})
+    stranger = table | {"excluded": sorted((OWNER.ss58_address, BOB.ss58_address))}
+    assert [owners_then(NETWORK, other) for other in (richer, stranger)] == [ours, ours]
 
 
 def test_the_smallest_of_three_amounts_counts():

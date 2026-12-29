@@ -1,0 +1,44 @@
+# F-Droid, the main repository. The recorder obeys [ask] and does not start without the rest (LAW-01).
+domain = "android"
+read_on = 2026-12-26
+takes = "Of each app the newest stable version that runs on arm64 and has the key that new users get: address, size, hash, licence, source address"
+doubts = [
+    "There is no page with terms of use. The documents describe the interface and invite others to mirror it",
+    "An app that its developer signed may have been public at its developer earlier. The tag of its source is always earlier. Neither time is in the index",
+    "All versions of one index carry the same time `added`, about an hour before the index itself",
+]
+
+[ask]
+origins = ["https://f-droid.org"]
+every_minutes = 30 # one small signed file; the index of 80 MB only when it changed, every few days
+pause_ms = 1000
+most_requests = 4
+most_bytes = 150_000_000
+most_seconds = 300
+most_entry_bytes = 1_000_000 # of the signed entry, which had 1,937 on 2026-12-24
+
+[published]
+from = "`timestamp` of the signed entry whose index names the file, in milliseconds"
+
+[files]
+origins = ["https://f-droid.org/repo/"]
+waits_seconds = [5, 30, 120, 240] # before each new try when the host is busy or silent
+canaries = [ # two small files of the repository, 1,938 and 2,597 bytes on 2026-12-28. If one comes and an app does not, the fault is the app's
+    "https://f-droid.org/repo/entry.json",
+    "https://f-droid.org/repo/entry.jar",
+]
+store = "yes: the index and the apps, as every mirror does"
+pass_on = "yes"
+why = "Only free software is accepted, and all parts must be allowed to be passed on. The licence of each app is in the index"
+
+[[terms]]
+address = "https://f-droid.org/en/docs/All_our_APIs/"
+says = "entry.json (with index-v2.json and diff/<timestamp>.json difference files) is the documented interface; entry.jar is the signed form of entry.json"
+
+[[terms]]
+address = "https://f-droid.org/en/docs/Inclusion_Policy/"
+says = "All applications and their parts must be free software; assets must at least be allowed to be passed on"
+
+[[terms]]
+address = "https://f-droid.org/en/docs/Running_a_Mirror/"
+says = "Anybody may run a mirror; mirrors ask every few hours"

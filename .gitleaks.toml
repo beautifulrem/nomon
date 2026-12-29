@@ -19,9 +19,32 @@ regexes = [
 
 [[rules.allowlists]]
 description = "Version numbers of packages with four parts"
-paths = ['''^research/domain-study/results/pairs\.jsonl$''']
+paths = [
+    '''^research/domain-study/results/pairs\.jsonl$''',
+    '''^research/domain-study/sources\.jsonl$''',
+    '''^research/native-sources/results/tasks\.recorded-day-.*\.json$''',
+    '''^research/wasm-cost/android/dex_corpus\.jsonl$''',
+    '''^research/thin-line/round-1/candidates\.json$''',
+]
+
+[[rules.allowlists]]
+description = "netcdf4 1.7.5.1: one version number in the lock file, and nothing else there"
+condition = "AND"
+regexes = ['''^1\.7\.5\.1$''']
+paths = ['''^uv\.lock$''']
 
 [[rules]]
 id = "home-folder"
 description = "Path on somebody's computer"
 regex = '''(?:/Users|/Volumes|[A-Z]:\\Users)[/\\][\w.-]+'''
+
+# A recorded example has the public address of a coldkey after the word "coldkey". Only a whole address in these files is
+# let through; a seed or a key in them has another form.
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^5[1-9A-HJ-NP-Za-km-z]{47}$''']
+paths = ['''(?:^|/)rounds/[\w-]+/[\w-]+/stakes\.json$''', '''^tests/recorded/formats/(?:preferences|signed|stakes)-1\.json$''']

@@ -1,0 +1,46 @@
+# Hugging Face, AI models with a declared base. The recorder obeys [ask] and does not start without the rest (LAW-01).
+domain = "weights"
+read_on = 2026-12-26
+takes = "Of each open model that was tuned from one named open base: address, size and hash of the weight files on both sides, licences, the time of the commits, and the age of the account"
+doubts = [
+    "The licence is what the owner of the page declares. Nobody checks that they had the right to give it, or that the declared base is the true one",
+    "The date of a commit is set by the server when files are pushed through its interface, but a pushed git history can carry older dates. A date that is too late is not possible",
+    "A model that was private and became public does not move in the list, so we do not see it",
+]
+
+[ask]
+origins = ["https://huggingface.co"]
+every_minutes = 120
+pause_ms = 700 # below 500 requests in 5 minutes, which one address may send without an account
+most_requests = 900
+most_bytes = 60_000_000
+most_seconds = 120
+most_looks = 24 # distinct revisions kept for one waiting model: two days of two-hour runs
+
+[published]
+from = "`lastCommit.date` of the newest commit that touched a weight file"
+
+[files]
+origins = ["https://huggingface.co"]
+most_requests = 150 # for one model, so that each has 4 seconds within the limit of 600 for a bundle. A file takes two before the sample. Of the 46 projects of the recorded days, 43 need no more
+most_header_bytes = 67_108_864 # for the headers of both sides of one model together. The largest of 80 recorded models that we measured has 52.4 MiB, a mixture of experts
+waits_seconds = [5, 30, 120, 240] # before each new try when the Hub is busy, together longer than the 5 minutes that its limits count
+canaries = [ # two small models of the Hub's own staff. If one comes and a model does not, the fault is the model's. They must be weights: the Hub sends small text files itself, and weights from another host
+    "https://huggingface.co/hf-internal-testing/tiny-random-gpt2/resolve/71034c5d8bde858ff824298bdedc65515b97d2b9/model.safetensors",
+    "https://huggingface.co/optimum-intel-internal-testing/tiny-random-gpt2/resolve/060915e1a0a50f538f007fc2b32a0c6dbbbacf75/model.safetensors",
+]
+store = "yes, under the licence of each model"
+pass_on = "yes, under the licence of each model"
+why = "We take only models whose page declares apache-2.0, mit, bsd-3-clause, cc0-1.0 or cc-by-4.0, on both sides. Their notices must stay with the files; cc-by-4.0 also wants the author named"
+
+[[terms]]
+address = "https://huggingface.co/terms-of-service"
+says = "Whoever publishes a repository lets every user use, copy and pass on its content through the service; the licence of the repository itself comes first"
+
+[[terms]]
+address = "https://huggingface.co/docs/hub/rate-limits"
+says = "For one address without an account and 5 minutes: 500 requests to the interface, 3,000 for files, 100 pages. A reply with status 429 names the seconds to wait"
+
+[[terms]]
+address = "https://huggingface.co/.well-known/openapi.json"
+says = "The list of models and the file list with commits are documented; further pages come through the header Link"

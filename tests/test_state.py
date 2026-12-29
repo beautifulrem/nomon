@@ -3,9 +3,10 @@
 Whether the chain still says so is the proof of the claim `state` in claims.toml, which `deploy/check.sh claims` runs.
 """
 
+import json
 import re
 import tomllib
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -40,6 +41,7 @@ CHAIN = {
     ("SubtensorModule", "LastUpdate", 7 + 4_096): [0, 110, 120],
     ("SubtensorModule", "Weights", 7, 0): [(1, 65_535)],
     (150, "SubtensorModule", "Weights", 7, 0): [],
+    ("SubtensorModule", "SubnetOwnerHotkey", 7): "hot-0",
     ("SubtensorModule", "Keys", 7, 0): "hot-0",
     ("SubtensorModule", "Keys", 7, 1): "hot-1",
     ("SubtensorModule", "Keys", 7, 2): "hot-2",
@@ -59,6 +61,7 @@ READ = {
     "coldkeys": ["cold-a", "cold-b", "cold-b"],
     "split": [45_875, 19_660],
     "weights": [1, 0],
+    "burning": [0, 0],
     "weights_block": 190,
     "weights_time": datetime(2026, 12, 24, 15, 47, 48, tzinfo=UTC),
     "rounds": 0,
@@ -105,12 +108,31 @@ def test_two_endpoints_that_agree_give_the_state(capsys):
     assert [link.asked_at for link in made.values()] == [{None, 190, 200, 201}] * 2
 
 
+def test_the_mechanism_that_waited_longest_gives_the_age_of_the_weights():
+    """One mechanism that still gets weights does not hide that the other one stands still."""
+    both = CHAIN | {("SubtensorModule", "Weights", 7 + 4_096, 1): [(1, 65_535)]}
+    both |= {(110, "Timestamp", "Now"): 1_798_126_308_000}
+    connect, _ = links(both, None)
+    found = state.read("testnet", NETWORK, connect)
+    assert (found["weights"], found["weights_block"]) == ([1, 1], 110)
+    assert found["time"] - found["weights_time"] == timedelta(seconds=90 * 12)
+
+
 def test_a_subnet_that_is_not_there_reads_as_zero():
     bare = {key: CHAIN[key] for key in (("System", "BlockHash", 0), ("System", "ParentHash"), ("Timestamp", "Now"))}
     connect, _ = links(bare, None)
     found = state.read("testnet", NETWORK, connect)
     assert (found["registered"], found["emission"], found["uids"], found["weights"]) == (0, 0, 0, [])
     assert found["coldkeys"] == []
+
+
+@pytest.mark.parametrize(
+    ("row", "burning"), [([(0, 65_535)], [1, 0]), ([(0, 65_535), (1, 1)], [0, 0]), ([(1, 65_535)], [0, 0])]
+)
+def test_weights_burn_when_the_whole_row_goes_to_the_owner_of_the_subnet(row, burning):
+    connect, _ = links(CHAIN | {("SubtensorModule", "Weights", 7, 0): row}, None)
+    found = state.read("testnet", NETWORK, connect)
+    assert (found["weights"], found["burning"]) == ([1, 0], burning)
 
 
 MISSES = [f"no answer from wss://one, try {number} of 3: no route to host" for number in (1, 2, 3)]
@@ -198,6 +220,92 @@ def test_endpoints_that_differ_are_refused():
     connect, _ = links(CHAIN, CHAIN | {("SubtensorModule", "ValidatorPermit", 7): [True, True, False]})
     with pytest.raises(SystemExit, match="the endpoints differ"):
         state.read("testnet", NETWORK, connect)
+
+
+@pytest.mark.parametrize(
+    ("second", "refusal"),
+    [
+        ({("SubtensorModule", "ValidatorPermit", 7): [True, True, False]}, "the endpoints differ"),
+        ({("System", "BlockHash", 0): "0xbb"}, "wss://two is another chain"),
+    ],
+)
+def test_a_refused_answer_is_written_as_a_failed_reading(second, refusal, monkeypatch, tmp_path):
+    """The pages must not go on with the last good state as if nothing had happened."""
+    (tmp_path / "networks.toml").write_text(
+        f'[testnet]\ngenesis = "{NETWORK["genesis"]}"\nnetuid = 7\nendpoints = {json.dumps(NETWORK["endpoints"])}\n'
+    )
+    (tmp_path / "state.toml").write_text(state.text({"testnet": READ}))
+    monkeypatch.setattr(state, "ROOT", tmp_path)
+    monkeypatch.setattr(state, "connect", links(CHAIN, CHAIN | second)[0])
+    monkeypatch.setattr(state, "rounds", lambda name: {"rounds": 9, "records": 4})
+    before = datetime.now(UTC).replace(microsecond=0)
+    with pytest.raises(SystemExit, match=refusal):
+        state.run("testnet", write=True)
+    noted = tomllib.loads((tmp_path / "state.toml").read_text())["testnet"]
+    assert before <= noted.pop("failed") <= datetime.now(UTC)
+    assert noted == READ | {"rounds": 9, "records": 4}
+
+
+OTHER = state.text({"mainnet": READ})
+
+
+@pytest.mark.parametrize(
+    ("before", "beside"),
+    [
+        pytest.param(None, {}, id="no file"),
+        pytest.param("", {}, id="empty"),
+        pytest.param("[testnet\nblock = ", {}, id="broken"),
+        pytest.param(OTHER, {"mainnet": READ}, id="another network"),
+        pytest.param(state.text({"testnet": READ}).split("weights =")[0], {}, id="cut off"),
+    ],
+)
+def test_a_first_reading_that_fails_is_written_too(before, beside, monkeypatch, tmp_path):
+    (tmp_path / "networks.toml").write_text('[testnet]\ngenesis = "0xaa"\nnetuid = 7\nendpoints = ["wss://one"]\n')
+    if before is not None:
+        (tmp_path / "state.toml").write_text(before)
+    monkeypatch.setattr(state, "ROOT", tmp_path)
+    monkeypatch.setattr(state, "connect", links(None, None)[0])
+    monkeypatch.setattr(state, "rounds", lambda name: {"rounds": 9, "records": 4})
+    assert state.run("testnet", write=True) == state.NOT_CHECKED
+    tables = tomllib.loads((tmp_path / "state.toml").read_text())
+    noted = tables.pop("testnet")
+    assert isinstance(noted.pop("failed"), datetime) and noted == {"rounds": 9, "records": 4}
+    assert tables == beside
+
+
+def test_the_mark_of_a_failed_reading_is_no_fault_of_the_file(monkeypatch, tmp_path, capsys):
+    """The chain cannot contradict it, and what stands beside it is compared all the same: 0, and not "not checked"."""
+    (tmp_path / "networks.toml").write_text(
+        f'[testnet]\ngenesis = "{NETWORK["genesis"]}"\nnetuid = 7\nendpoints = {json.dumps(NETWORK["endpoints"])}\n'
+    )
+    monkeypatch.setattr(state, "ROOT", tmp_path)
+    monkeypatch.setattr(state, "connect", links(CHAIN, CHAIN)[0])
+    monkeypatch.setattr(state, "rounds", lambda name: {key: READ[key] for key in state.LOCAL})
+    marked = READ | {"failed": datetime(2026, 12, 25, tzinfo=UTC)}
+    (tmp_path / "state.toml").write_text(state.text({"testnet": marked}))
+    assert state.run("testnet") == 0
+    said = capsys.readouterr().out
+    assert "DIFF" not in said and "failed" in said
+    (tmp_path / "state.toml").write_text(state.text({"testnet": marked | {"uids": 99}}))
+    assert state.run("testnet") == 1, "a wrong value beside it is still found"
+    assert [line.split()[1] for line in capsys.readouterr().out.splitlines() if line.startswith("DIFF")] == ["uids"]
+
+
+def test_a_broken_file_is_no_check(monkeypatch, tmp_path, capsys):
+    (tmp_path / "networks.toml").write_text('[testnet]\ngenesis = "0xaa"\nnetuid = 7\nendpoints = ["wss://one"]\n')
+    (tmp_path / "state.toml").write_text("[testnet")
+    monkeypatch.setattr(state, "ROOT", tmp_path)
+    assert state.run("testnet") == 1
+    assert "state.toml cannot be read" in capsys.readouterr().out
+    assert (tmp_path / "state.toml").read_text() == "[testnet"
+
+
+def test_weights_that_were_set_once_drift_only_when_there_are_newer_ones():
+    once = READ | {"weights_block": min(state.SET_ONCE)}
+    tomorrow = once | {"block": 9_000_000, "time": datetime(2026, 12, 25, 15, 49, 48, tzinfo=UTC)}
+    assert state.differences(once, once, tomorrow) == ([], [])
+    newer = tomorrow | {"weights_block": 8_999_999, "weights_time": tomorrow["time"]}
+    assert state.differences(once, once, newer) == ([], ["weights_block", "weights_time"])
 
 
 def test_the_file_holds_what_was_read():
@@ -417,6 +525,21 @@ def test_write_refreshes_state_toml_in_a_temporary_repository(tmp_path, monkeypa
     capsys.readouterr()
     assert state.run("testnet", write=False) == 0
 
+    # A reading that fails leaves its time, and only the next answer takes it away. The round files are read all the same.
+    rounds = state.rounds
+    monkeypatch.setattr(state, "connect", links(None, None)[0])
+    monkeypatch.setattr(state, "rounds", lambda name: {"rounds": 9, "records": 4})
+    before = datetime.now(UTC).replace(microsecond=0)
+    assert state.run("testnet", write=True) == 75
+    noted = tomllib.loads((tmp_path / "state.toml").read_text())["testnet"]
+    assert before <= noted.pop("failed") <= datetime.now(UTC)
+    assert noted == expected | {"rounds": 9, "records": 4}
+    monkeypatch.setattr(state, "connect", connect)
+    monkeypatch.setattr(state, "rounds", rounds)
+    assert state.run("testnet", write=False) == 1
+    assert state.run("testnet", write=True) == 0
+    assert tomllib.loads((tmp_path / "state.toml").read_text())["testnet"] == expected
+
 
 def test_malformed_or_incomplete_round_folders_give_a_clear_diagnostic(tmp_path, monkeypatch, capsys):
     connect, _ = links(CHAIN, CHAIN)
@@ -508,10 +631,18 @@ def test_a_snapshot_before_registration_or_with_a_forged_time_fails(tmp_path, mo
         "weights_time": 0,
     }
     (tmp_path / "state.toml").write_text(state.text({"testnet": at_150}))
-    assert state.run("testnet") == 1
+    assert state.run("testnet") == 0
     drift_out = capsys.readouterr().out
     assert "DIFF " not in drift_out
-    assert "DRIFT weights " in drift_out
+    assert "DRIFT weights " in drift_out and "entries have moved" in drift_out
+
+    # 4. The file was true, but the weights that it calls fresh have stopped since: no page may say so any longer.
+    made = datetime(2026, 12, 24, 15, 0, tzinfo=UTC)
+    fresh = READ | {"block": 199, "time": made + timedelta(minutes=1), "weights_time": made}
+    stopped = fresh | {"block": 9_000, "time": made + timedelta(days=2)}
+    monkeypatch.setattr(state, "compare", lambda *_: (fresh, fresh, stopped))
+    assert state.run("testnet") == 1
+    assert "DRIFT weights_time " in capsys.readouterr().out
 
 
 def test_the_kept_output_does_not_contradict_the_file():
@@ -526,3 +657,15 @@ def test_the_kept_output_does_not_contradict_the_file():
     assert {key for key, source, _ in rows if source == "round files"} == set(state.LOCAL)
     assert said == {key: str(value) for key, value in stated.items()}, "uv run deploy/claims.py --record state"
     assert re.search(r"^head +block \d+ at .*: no drift$", kept, re.MULTILINE)
+
+
+def test_a_void_round_counts_and_brings_no_record(tmp_path, monkeypatch):
+    monkeypatch.setattr(state, "ROOT", tmp_path)
+    base = tmp_path / "rounds/testnet"
+    _write_round(base / "0", 0, [_record_row(0, 0, "native", "record", f"{ACCOUNT_A}:100")])
+    head = json.loads((base / "0/round.json").read_bytes()) | {"files": {}, "round": 1, "state": "void"}
+    (base / "1").mkdir()
+    (base / "1/round.json").write_bytes(dump("round", head | {"reason": "I_LIST"}))
+    (base / "steps.jsonl").touch()
+    (base / "public.json").touch()  # of deploy/public_tools.py
+    assert state.rounds("testnet") == {"rounds": 2, "records": 1}

@@ -1,0 +1,46 @@
+{
+ "none": {
+  "author": 4562174,
+  "split1": 1678671,
+  "split2": 227414,
+  "burn": 23531741
+ },
+ "seal": {
+  "author": 4607979,
+  "split1": 1678671,
+  "split2": 227414,
+  "burn": 23485936
+ },
+ "order": {
+  "author": 4562174,
+  "split1": 1678671,
+  "split2": 227414,
+  "burn": 23531741
+ },
+ "margin": {
+  "author": 4517225,
+  "follower": 45018,
+  "split1": 1654736,
+  "split2": 251438,
+  "burn": 23531583
+ },
+ "one project": {
+  "author": 4562174,
+  "inventor": 5673011,
+  "split1": 1678671,
+  "split2": 227414,
+  "burn": 17858730
+ },
+ "burn": {
+  "author": 19924843,
+  "split1": 6308651,
+  "split2": 766483,
+  "burn": 3000023
+ },
+ "age": {
+  "author": 4562174,
+  "split1": 1678671,
+  "split2": 227414,
+  "burn": 23531741
+ }
+}

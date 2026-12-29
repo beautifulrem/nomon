@@ -18,8 +18,14 @@ class Refused(ValueError):
 CODES = {
     "C_FORMAT": ("commitment cannot be parsed", "miner"),
     "C_VERSION": ("unknown version", "miner"),
-    "C_LATE": ("claim not readable by block 1,800 of the opening round", "miner; the entry is over and uses up a test"),
-    "C_EARLY": ("claim set to open sooner than the seal allows", "miner; the entry is over and uses up a test"),
+    "C_LATE": (
+        "claim not readable by block 1,800 of the opening round",
+        "miner; the entry is over and counts as an entry of its season",
+    ),
+    "C_EARLY": (
+        "claim set to open sooner than the seal allows",
+        "miner; the entry is over and counts as an entry of its season",
+    ),
     "C_MISMATCH": ("claim does not match the hash, or names another hotkey", "miner"),
     "C_SECOND": ("a second entry in one season", "miner"),
     "C_UNREGISTERED": ("the hotkey has no UID at the cutoff", "miner"),
@@ -61,7 +67,7 @@ CODES = {
     "T_SAME": ("old and new content are equal", "nobody; next in order"),
     "T_FEW": ("too few projects; domain `insufficient`", "nobody"),
     "R_BEATEN": ("record passed on", "holder; credit fades as before"),
-    "R_FAILED": ("holder failed the re-test", "holder, as X3 decides"),
+    "R_FAILED": ("holder failed the re-test", "holder; the first failed task ends the record"),
     "R_LEFT": ("hotkey deregistered", "holder"),
     "R_BROKEN_TERMS": ("disqualified, with the term that was broken", "holder"),
     "R_NOT_REBUILT": ("the source does not give the same modules", "holder, after the grace period"),

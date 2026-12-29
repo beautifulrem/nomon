@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" class="still">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nomon</title>
+<meta name="description" content="Nomon is a Bittensor subnet for exact updates. Send the difference, rebuild the whole, byte for byte.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-20 -20 140 140'%3E%3Crect x='-20' y='-20' width='140' height='140' fill='%23f3f4f6'/%3E%3Cpath d='M0 0H30L100 70V100H70L0 30Z' fill='%238ea3dc'/%3E%3Cpath d='M0 0H30V100H0ZM70 0H100V100H70Z' fill='%2311152b'/%3E%3C/svg%3E">
+<style>/*css*/</style>
+</head>
+<body>
+<a class="skip" href="#dawn">Skip to the text</a>
+<canvas aria-hidden="true"></canvas>
+
+<header>
+  <a class="home" href="#dawn" aria-label="Nomon, back to top">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><path class="shadow" d="M0 0H30L100 70V100H70L0 30Z"/><path d="M0 0H30V100H0ZM70 0H100V100H70Z"/></svg>
+    Nomon
+  </a>
+  <nav aria-label="Main">
+    <a href="docs/index.html">Docs</a>
+    <a href="#shadows">Contest</a>
+    <a href="#updates">Updates</a>
+    <a href="judges.html">For judges</a>
+  </nav>
+</header>
+
+<aside aria-label="Time of day">
+<a class="dial" href="#dawn" title="Drag to change the time of day on this page.">
+  <svg viewBox="0 0 120 62" aria-hidden="true"><path d="M4 58A56 56 0 0 1 116 58"/><circle r="4"/></svg>
+  <span class="aloud">Back to dawn. Hour on this page: </span><span class="clock">05:40</span>
+</a>
+</aside>
+
+<main>
+  <section id="dawn">
+    <div class="copy">
+      <h1>Only what changed.</h1>
+      <p>Nomon is a Bittensor subnet for exact updates. Send the difference, rebuild the whole, byte for byte.</p>
+      <p class="note"><!-- begin state -->Testnet, subnet 772, read at block 8,762,246 on 2026-12-28 at 20:53 UTC. Registered at block 8,730,599. Emission has not started, so nobody has been paid. Weights were set once, from block 8,752,722, and burn everything. Validators that set them: 1 for mechanism 0 and 1 for mechanism 1. No round is published. Registered keys: 13. With a validator permit: 2. With a coldkey that networks.toml lists as ours: 13. With another coldkey: 0. The weights were already old at this reading: they counted as fresh until 2026-12-27 at 15:32 UTC.<!-- end state --></p>
+      <p class="note age" data-read="%read%" data-due="%due%"></p>
+      <p class="cue">Scroll to move the sun, drag to turn it</p>
+    </div>
+  </section>
+
+  <section id="growth">
+    <div class="copy">
+      <h2>Add a little.<br>Keep the whole.</h2>
+      <blockquote>
+        <p>“Any figure which, when added to any figure whatever, makes the whole figure similar to that to which it is added.”</p>
+        <cite>Heron of Alexandria, defining a gnomon</cite>
+      </blockquote>
+      <p>Drop the silent g and it is nomon. One byte smaller, and it sounds the same.</p>
+    </div>
+  </section>
+
+  <section id="noon">
+    <div class="copy">
+      <h2>At noon there is nothing to see.</h2>
+      <p>An exact update leaves no trace. A single wrong byte stands up, casts a shadow and earns nothing.</p>
+    </div>
+  </section>
+
+  <section id="shadows">
+    <div class="copy">
+      <h2>The shortest shadow wins.</h2>
+      <p>Miners compete to send less. Every wall is one way to deliver the same update, and its shadow is what it weighs.</p>
+      <p class="note">SmolLM2-135M to SmolLM2-135M-Instruct, measured offline before the contest, all with zstd level 3. The zstd bar packs the new file alone; the others start from the old one. BitX is our own build of the published method. Ordered differences are also published, as ULPack.</p>
+    </div>
+    <ul class="walls">
+      <li>Whole file <b>269.1 MB</b> <i>all of it</i></li>
+      <li>zstd alone <b>210.4 MB</b> <i>78% of the file</i></li>
+      <li>BitX <b>153.1 MB</b> <i>57% of the file</i></li>
+      <li>Ordered delta, our build <b>140.7 MB</b> <i>52% of the file</i></li>
+    </ul>
+  </section>
+
+  <section id="updates">
+    <div class="copy">
+      <h2>Every update has its own relief.</h2>
+      <p>Three real ones, mapped block by block. Flat stone is what you already had.</p>
+    </div>
+    <ul class="plates">
+      <li><b>Software</b> ripgrep 15.0.0 → 15.1.0<br>12% of its bytes are new</li>
+      <li><b>Android</b> AntennaPod 3.12.3 → 3.13.0<br>32% of its bytes are new</li>
+      <li><b>AI weights</b> an 8 MiB sample of SmolLM2-135M → Instruct<br>23% of its bits flipped (tasks are samples, not whole models)</li>
+    </ul>
+  </section>
+
+  <section id="night">
+    <div class="copy">
+      <h2>The old, the new, and what falls between.</h2>
+      <p>Firefox releases and OCI container image layers have tested adapters. Both are planned native sources until a rules update enables them.</p>
+      <p>Nomon is being built for the 2026 Bittensor global hackathon. <!-- begin state -->Testnet, subnet 772, read at block 8,762,246 on 2026-12-28 at 20:53 UTC. Registered at block 8,730,599. Emission has not started, so nobody has been paid. Weights were set once, from block 8,752,722, and burn everything. Validators that set them: 1 for mechanism 0 and 1 for mechanism 1. No round is published. Registered keys: 13. With a validator permit: 2. With a coldkey that networks.toml lists as ours: 13. With another coldkey: 0. The weights were already old at this reading: they counted as fresh until 2026-12-27 at 15:32 UTC.<!-- end state --></p>
+      <p class="links">
+        <a href="docs/index.html">Read the documentation</a>
+        <a href="judges.html">What a judge can check</a>
+        <a href="check-round.html">Check a round</a>
+        <a href="calculate.html">Calculate a reward</a>
+        <a href="try.html">Try a patch offline</a>
+        <a href="open.html">What is not proven</a>
+        <a href="legal.html">Terms, privacy and risks</a>
+        <a href="https://github.com/beautifulrem/diffgolf-shenzhen">See the prototype</a>
+        <a href="#dawn">Back to dawn</a>
+      </p>
+    </div>
+  </section>
+</main>
+<script>/*js*/</script>
+</body>
+</html>

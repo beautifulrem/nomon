@@ -12,6 +12,12 @@ license.override = ["BSD-3-Clause"]
 reason = "Its LICENSE.txt is BSD-3-Clause; the package only gives a free text that the scanner cannot read"
 
 [[PackageOverrides]]
+name = "numpy"
+ecosystem = "PyPI"
+license.override = ["BSD-3-Clause"]
+reason = "BSD-3-Clause. Its wheels also hold parts under 0BSD, CC0-1.0, MIT and Zlib, none of which asks for more; the scanner refuses the five as one name"
+
+[[PackageOverrides]]
 name = "pycryptodome"
 ecosystem = "PyPI"
 license.override = ["BSD-2-Clause"]
@@ -28,6 +34,12 @@ name = "gsap"
 ecosystem = "npm"
 license.ignore = true
 reason = "Not open source, but free on any website: https://gsap.com/standard-license"
+
+[[PackageOverrides]]
+name = "lru-cache"
+ecosystem = "npm"
+license.ignore = true
+reason = "Blue Oak Model License 1.0.0, as free as MIT. It comes with jsdom, which only tests the built site"
 
 [[PackageOverrides]]
 name = "nomon"

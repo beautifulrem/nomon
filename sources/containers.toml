@@ -1,0 +1,88 @@
+# Planned native source. Listing is not scheduled until a rules update enables it.
+domain = "native"
+planned = true
+read_on = 2026-12-26
+takes = "Dated version tags and Linux arm64 descriptors from public Docker Official Images, and the manifest of a one-layer base"
+doubts = [
+    "Docker Hub can move a version tag and its timestamp. The recorder uses the tag only at first sight and identifies files by digest",
+    "The licence of the image and each component governs redistribution. Docker Official Image status alone grants no redistribution rights",
+    "Only one layer is paired with its predecessor. There is no root filesystem overlay or whiteout application. Alpine has no stated licence here so the installed APK database must supply it",
+]
+
+[ask]
+origins = ["https://hub.docker.com", "https://registry-1.docker.io", "https://auth.docker.io"]
+every_minutes = 120
+pause_ms = 1000
+most_requests = 20 # well below the anonymous pull limit of 100 per six hours
+most_bytes = 4_000_000
+most_seconds = 35
+tags_per_page = 100 # new versions come from the first page; the rest supply predecessor history
+
+[published]
+from = "The later of tag_last_pushed and the Linux arm64 image last_pushed in the Docker Hub tag entry"
+
+[files]
+origins = ["https://registry-1.docker.io/v2/library/"]
+store = true
+pass_on = false
+why = "Only inspect the allowlisted open-source images, keeping the layer privately for verification. The licences and notices of the contents govern any onward distribution. Publish official links and digests"
+
+[projects.alpine]
+tag = '3\.\d+\.\d+'
+address = "https://github.com/alpinelinux/docker-alpine"
+since = "2019-03-05T15:31:00Z" # creation of the upstream repository for this image
+
+[projects.busybox]
+tag = '1\.\d+\.\d+-musl'
+tag_filter = "musl"
+address = "https://busybox.net/"
+since = "2021-04-08T00:00:00Z" # a Linux arm64 1.33.0-musl push is dated that day in Docker Hub
+licence = "GPL-2.0-only AND MIT"
+
+[[terms]]
+address = "https://www.docker.com/legal/docker-terms-use/"
+says = "The terms cover unauthenticated Docker Hub access and require fair use. Access does not expand or limit open-source licence grants"
+
+[[terms]]
+address = "https://docs.docker.com/docker-hub/usage/pulls/"
+says = "100 pulls per six hours per anonymous IPv4 address or IPv6 /64. Authenticated Personal has 200 per six hours"
+
+[[terms]]
+address = "https://docs.docker.com/reference/api/registry/latest/"
+says = "Registry v2 public pulls use anonymous repo-scoped bearer tokens and fetch manifests and blobs by digest"
+
+[[terms]]
+address = "https://docs.docker.com/reference/api/hub/latest/"
+says = "The tag endpoint lists image metadata, including per-platform descriptors and timestamps"
+
+[[terms]]
+address = "https://github.com/opencontainers/distribution-spec/blob/v1.1.1/spec.md"
+says = "An OCI client verifies digests of the manifests and blobs it pulls and obeys the registry's limits"
+
+[[terms]]
+address = "https://github.com/opencontainers/image-spec/blob/v1.1.1/layer.md"
+says = "Layer content is serialized as tar, with regular files and other headers. Whiteout files describe removal from lower layers"
+
+[[terms]]
+address = "https://hub.docker.com/_/busybox"
+says = "Public Docker Official Image with musl builds on arm64. Users must follow the licences of the software inside"
+
+[[terms]]
+address = "https://busybox.net/license.html"
+says = "BusyBox is distributed under GPL version 2"
+
+[[terms]]
+address = "https://musl.libc.org/"
+says = "musl is an MIT-licensed implementation of the C library"
+
+[[terms]]
+address = "https://hub.docker.com/_/alpine"
+says = "Public Docker Official Image of Alpine Linux. Each installed package has its own licence, listed by Alpine's package index"
+
+[[terms]]
+address = "https://pkgs.alpinelinux.org/"
+says = "Alpine maintains a public package index with the licences of the components present in an Alpine image"
+
+[[terms]]
+address = "https://github.com/alpinelinux/docker-alpine"
+says = "Source of the Alpine Official Image and its build instructions"

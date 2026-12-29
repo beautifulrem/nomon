@@ -1,0 +1,10 @@
+# Every release that went out, with the newest version of the rules that it knows and its last season on each network
+# (`last_season` of its networks.toml). Add a release in the commit that gets its tag. The numbers never change after
+# that, because the release cannot learn anything new; the check compares them with networks.toml and rules.toml of the
+# tag. An entry names every network of today, and -1 stands for one that the release does not know. New rules start after
+# the last season of every release that does not know them.
+#
+# [[release]]
+# version = "0.1.0"
+# rules = 1
+# last_season = { testnet = 6 }

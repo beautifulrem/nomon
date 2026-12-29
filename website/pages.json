@@ -1,0 +1,106 @@
+[
+ {"name": "Nomon", "pages": [
+  {"id": "P2", "label": "Live", "file": "docs/live.md", "path": "live"},
+  {"id": "P3", "label": "Rounds", "file": "docs/rounds.md", "path": "rounds/index"},
+  {"id": "P5", "label": "Judging guide", "file": "docs/judges.md", "path": "judges", "about": "**Reader:** a judge with five minutes. **Questions:** what runs, how do I check it, and what is missing? **Owner:** Nomon maintainers. **Source:** `claims.toml`, `state.toml`, `networks.toml`. **Review:** 2027-01-17."},
+  {"id": "J1", "label": "Questions for the jury", "file": "docs/jury.md", "path": "jury", "about": "**Reader:** a member of the jury. **Questions:** what stops copying, who pays, and what does not work today? **Owner:** Nomon maintainers. **Source:** the files that each answer links to. **Review:** 2027-01-17."},
+  {"id": "O7", "label": "What is not proven", "file": "docs/open.md", "path": "open", "about": "**Reader:** a sceptic. **Questions:** what is not done, what does each proof leave open, and by when is it due? **Owner:** Nomon maintainers. **Source:** `claims.toml`. **Review:** 2027-01-17."},
+  {"id": "P11", "label": "Other subnets", "file": "docs/subnets.md", "path": "subnets"},
+  {"id": "P7", "label": "About us", "file": "docs/about.md", "path": "about"},
+  {"id": "P8", "label": "Terms, privacy, risks", "file": "docs/terms.md", "path": "legal", "about": "**Reader:** anyone who takes part or visits. **Questions:** what can I lose, which data do you keep, and how is content removed? **Owner:** Nomon maintainers. **Source:** `LICENSE`, `SECURITY.md`. **Review:** 2027-01-17."}
+ ]},
+ {"name": "Start", "pages": [
+  {"id": "S1", "label": "Documentation home", "file": "docs/index.md", "path": "docs/index"},
+  {"id": "S2", "label": "What works today", "file": "docs/status.md", "path": "docs/status"},
+  {"id": "S3", "label": "Quickstart", "file": "docs/quickstart.md", "path": "docs/quickstart"},
+  {"id": "S4", "label": "Networks and addresses", "file": "docs/networks.md", "path": "docs/networks"},
+  {"id": "S5", "label": "Questions", "file": "docs/questions.md", "path": "docs/questions"}
+ ]},
+ {"name": "Concepts", "pages": [
+  {"id": "C1", "label": "How a round works", "file": "docs/concepts/round.md", "path": "docs/concepts/round"},
+  {"id": "C2", "label": "Delta compression", "file": "docs/concepts/delta-compression.md", "path": "docs/concepts/delta-compression"},
+  {"id": "C3", "label": "Domains and the question bank", "file": "docs/concepts/domains.md", "path": "docs/concepts/domains"},
+  {"id": "C4", "label": "Scoring explained", "file": "docs/concepts/scoring.md", "path": "docs/concepts/scoring"},
+  {"id": "C5", "label": "Stake steering explained", "file": "docs/concepts/steering.md", "path": "docs/concepts/steering"},
+  {"id": "C6", "label": "Trust model and limits", "file": "docs/concepts/trust-model.md", "path": "docs/concepts/trust-model"},
+  {"id": "C7", "label": "Glossary", "file": "docs/concepts/glossary.md", "path": "docs/concepts/glossary"},
+  {"id": "C8", "label": "Emission and rewards", "file": "docs/concepts/emission.md", "path": "docs/concepts/emission"},
+  {"id": "C9", "label": "Who does what", "file": "docs/concepts/roles.md", "path": "docs/concepts/roles"}
+ ]},
+ {"name": "Mine", "pages": [
+  {"id": "M1", "label": "Mining overview", "file": "docs/mine/index.md", "path": "docs/mine/index"},
+  {"id": "M2", "label": "Build a codec", "file": "docs/mine/build-a-codec.md", "path": "docs/mine/build-a-codec"},
+  {"id": "M3", "label": "Test in the sandbox", "file": "docs/mine/test-locally.md", "path": "docs/mine/test-locally"},
+  {"id": "M4", "label": "Register and submit", "file": "docs/mine/submit.md", "path": "docs/mine/submit"},
+  {"id": "M5", "label": "Follow a submission", "file": "docs/mine/after-submission.md", "path": "docs/mine/after-submission"},
+  {"id": "M6", "label": "Rules and terms", "file": "docs/mine/rules.md", "path": "docs/mine/rules"},
+  {"id": "M7", "label": "Starter kits in Rust, C and Zig", "file": "kits/README.md", "path": "docs/mine/kits", "about": "**Reader:** a programmer who wants to begin in Rust, C or Zig. **Questions:** which folder do I copy, how do I build and score it, and what does its patch look like? **Owner:** Nomon maintainers. **Source:** `kits/`. **Review:** 2027-01-17."}
+ ]},
+ {"name": "Validate", "pages": [
+  {"id": "V1", "label": "Overview and requirements", "file": "docs/validate/index.md", "path": "docs/validate/index"},
+  {"id": "V2", "label": "Install, run and leave", "file": "docs/validate/install.md", "path": "docs/validate/install"},
+  {"id": "V3", "label": "Releases", "file": "docs/releases.md", "path": "docs/validate/releases"},
+  {"id": "V4", "label": "Monitor", "file": "docs/monitoring.md", "path": "docs/validate/monitoring"},
+  {"id": "V5", "label": "Versions and upgrades", "file": "docs/versions.md", "path": "docs/validate/upgrade"},
+  {"id": "V6", "label": "Failure runbook", "file": "docs/validate/runbook.md", "path": "docs/validate/runbook"},
+  {"id": "V7", "label": "Recompute a result", "file": "docs/validate/recompute.md", "path": "docs/validate/recompute"}
+ ]},
+ {"name": "Steer with stake", "pages": [
+  {"id": "K2", "label": "Staking overview", "file": "docs/steer/index.md", "path": "docs/steer/index"},
+  {"id": "K1", "label": "State a preference", "file": "docs/steer/publish.md", "path": "docs/steer/publish"}
+ ]},
+ {"name": "Use the results", "pages": [
+  {"id": "U1", "label": "Use a winning codec", "file": "docs/use-codec.md", "path": "docs/use/codec"},
+  {"id": "U2", "label": "Download results and data", "file": "docs/use/data.md", "path": "docs/use/data"}
+ ]},
+ {"name": "Specification", "pages": [
+  {"id": "N1", "label": "Specification overview", "file": "docs/spec/index.md", "path": "docs/spec/index"},
+  {"id": "N0", "label": "Formats", "file": "docs/formats.md", "path": "docs/spec/formats", "about": "**Reader:** someone who writes a second implementation. **Questions:** which bytes are exchanged, how is each hash made, and which code follows from which fault? **Owner:** Nomon maintainers. **Source:** `spec/formats.py`, `spec/codes.py`, `vectors/`. **Review:** 2027-01-17."},
+  {"id": "N2", "label": "Submission and commitment", "file": "docs/spec/submission.md", "path": "docs/spec/submission"},
+  {"id": "N3", "label": "Codec interface", "file": "docs/spec/codec-interface.md", "path": "docs/spec/codec-interface"},
+  {"id": "N4", "label": "Question selection", "file": "docs/spec/question-selection.md", "path": "docs/spec/question-selection"},
+  {"id": "N5", "label": "Sandbox", "file": "docs/spec/sandbox.md", "path": "docs/spec/sandbox"},
+  {"id": "N6", "label": "Verification and cost", "file": "docs/spec/verification.md", "path": "docs/spec/verification"},
+  {"id": "N7", "label": "Records and scoring", "file": "docs/spec/scoring.md", "path": "docs/spec/scoring"},
+  {"id": "N8", "label": "Stake steering", "file": "docs/spec/steering.md", "path": "docs/spec/steering"},
+  {"id": "N9", "label": "Weights and chain mapping", "file": "docs/spec/weights.md", "path": "docs/spec/weights"},
+  {"id": "N10", "label": "Evidence bundle", "file": "docs/spec/evidence-bundle.md", "path": "docs/spec/evidence-bundle"},
+  {"id": "N11", "label": "Domain: native software", "file": "docs/spec/domains/native.md", "path": "docs/spec/domains/native"},
+  {"id": "N12", "label": "Domain: Android apps", "file": "docs/spec/domains/android.md", "path": "docs/spec/domains/android"},
+  {"id": "N13", "label": "Domain: AI weights", "file": "docs/spec/domains/weights.md", "path": "docs/spec/domains/weights"}
+ ]},
+ {"name": "Reference", "pages": [
+  {"id": "R1", "label": "Parameters", "file": "docs/reference/parameters.md", "path": "docs/reference/parameters"},
+  {"id": "R2", "label": "Command line", "file": "docs/reference/cli.md", "path": "docs/reference/cli"},
+  {"id": "R3", "label": "Errors", "file": "docs/reference/errors.md", "path": "docs/reference/errors"},
+  {"id": "R4", "label": "Schemas", "file": "docs/reference/schemas.md", "path": "docs/reference/schemas"},
+  {"id": "R5", "label": "Baselines", "file": "docs/reference/baselines.md", "path": "docs/reference/baselines"},
+  {"id": "R6", "label": "Rules versions", "file": "docs/reference/rules-versions.md", "path": "docs/reference/rules-versions"},
+  {"id": "R7", "label": "Validator configuration", "file": "docs/reference/configuration.md", "path": "docs/reference/configuration"}
+ ]},
+ {"name": "Operations", "pages": [
+  {"id": "O1", "label": "Security policy", "file": "SECURITY.md", "path": "docs/security", "about": "**Reader:** someone who found a hole. **Questions:** how do I report a vulnerability in private, and when do I get an answer? **Owner:** Nomon maintainers. **Source:** the private reporting form on GitHub. **Review:** 2027-01-17."},
+  {"id": "O2", "label": "Incidents", "file": "docs/incidents.md", "path": "docs/incidents"},
+  {"id": "O3", "label": "Changes", "file": "CHANGELOG.md", "path": "docs/releases", "about": "**Reader:** someone who mines, validates, stakes or checks. **Questions:** what changed, and do I have to act? **Owner:** Nomon maintainers. **Source:** the commits of the repository. **Review:** 2027-01-17."},
+  {"id": "O5", "label": "Support and channels", "file": "docs/support.md", "path": "docs/support"},
+  {"id": "O6", "label": "Contribute", "file": "CONTRIBUTING.md", "path": "docs/contribute", "about": "**Reader:** someone who wants to fix a page or the code. **Questions:** how do I run the checks, and what does a change need? **Owner:** Nomon maintainers. **Source:** `deploy/check.sh`. **Review:** 2027-01-17."}
+ ]},
+ {"name": "Decisions", "pages": [
+  {"id": "H1", "label": "How rules change", "file": "docs/governance.md", "path": "docs/governance/index"},
+  {"id": "H2", "label": "Proposals and decisions", "file": "docs/proposals.md", "path": "docs/governance/archive"}
+ ]},
+ {"name": "Wiki", "pages": [
+  {"id": "W1", "label": "Wiki home", "file": "docs/wiki/index.md", "path": "wiki/index"},
+  {"id": "W2", "label": "Native binaries and packages", "file": "docs/wiki/native.md", "path": "wiki/native"},
+  {"id": "W3", "label": "Android bytecode", "file": "docs/wiki/android.md", "path": "wiki/android"},
+  {"id": "W4", "label": "AI weights", "file": "docs/wiki/weights.md", "path": "wiki/weights"},
+  {"id": "W5", "label": "Methods", "file": "docs/wiki/methods.md", "path": "wiki/methods"},
+  {"id": "W6", "label": "Tools and reading", "file": "docs/wiki/tools.md", "path": "wiki/tools"},
+  {"id": "W7", "label": "Attacks", "file": "docs/wiki/attacks.md", "path": "wiki/attacks"},
+  {"id": "W8", "label": "Noise and the record rule", "file": "docs/wiki/record-rule.md", "path": "wiki/record-rule"},
+  {"id": "W9", "label": "Compared with others", "file": "docs/wiki/compared.md", "path": "wiki/compared"},
+  {"id": "W10", "label": "Experiments and failures", "file": "docs/wiki/studies.md", "path": "wiki/experiments"},
+  {"id": "W11", "label": "Records and seasons", "file": "docs/wiki/records.md", "path": "wiki/records", "waits": "WP-25"},
+  {"id": "W12", "label": "Project history", "file": "docs/wiki/history.md", "path": "wiki/history"}
+ ]}
+]

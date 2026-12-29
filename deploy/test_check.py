@@ -12,6 +12,7 @@ BROKEN = {
     "failing test": ("pytest", "tests/test_spec.py", "\n\ndef test_broken():\n    assert PPM == 1\n", "test_broken"),
     "float in a rule": ("pytest", "spec/rewards.py", "\n\nHALF = 0.5\n", "'rewards': ['0.5']"),
     "constant in a rule": ("pytest", "spec/rewards.py", "\n\nLIMIT = 24\n", "'rewards.LIMIT': [24]"),
+    "changed rules without version increase": ("pytest", "rules.toml", "\n# changed\n", "uv run rules/freeze.py"),
     "lint": ("ruff", "spec/rewards.py", "\n\nimport os\n", "F401"),
     # tests/test_claims.py finds a test that is marked to fail by the name `pytest.`, so no file may give it another.
     "another name for pytest": ("ruff", "tests/test_spec.py", "\n\nfrom pytest import mark\n", "PT013"),
@@ -59,6 +60,7 @@ BROKEN = {
         "\nThe validators have a permit.\n",
         '"SECURITY.md" = "',  # the line that the test prints for [read] in claims.toml
     ),
+    "image that is built with sudo": ("containers", "deploy/Containerfile", "\nRUN sudo ls\n", "DL3004"),
     "claim whose proof is broken": (
         "claims",
         "claims.toml",
@@ -68,33 +70,40 @@ BROKEN = {
     "address that is dead": (
         "links",
         "README.md",
-        "\n[gone](https://github.com/beautifulrem/nomon/blob/main/no/such/page.md)\n",
-        "[404] https://github.com/beautifulrem/nomon/blob/main/no/such/page.md",
+        "\n[gone](https://github.com/beautifulrem/nomon/blob/gone/no/such/page.md)\n",
+        "[404] https://github.com/beautifulrem/nomon/blob/gone/no/such/page.md",
     ),
     "address over http that is dead, beside a live https one": (
         "links",
         "README.md",
         (
             "\n[live](https://github.com/beautifulrem/nomon) "
-            "[gone](http://github.com/beautifulrem/nomon/blob/main/no/such/http.md)\n"
+            "[gone](http://github.com/beautifulrem/nomon/blob/gone/no/such/http.md)\n"
         ),
-        "[404] http://github.com/beautifulrem/nomon/blob/main/no/such/http.md",
+        "[404] http://github.com/beautifulrem/nomon/blob/gone/no/such/http.md",
     ),
     # The README gives the address to clone from in a block of code, so an address there is opened as well.
     "address that is dead, in a block of code": (
         "links",
         "README.md",
-        "\n```sh\ngit clone https://github.com/beautifulrem/nomon/blob/main/no/such/code.md\n```\n",
-        "[404] https://github.com/beautifulrem/nomon/blob/main/no/such/code.md",
+        "\n```sh\ngit clone https://github.com/beautifulrem/nomon/blob/gone/no/such/code.md\n```\n",
+        "[404] https://github.com/beautifulrem/nomon/blob/gone/no/such/code.md",
     ),
     # The build of the site turns a link to a file into an address of the public repository. Git does not keep dist/.
-    "address that is dead, in a built page of the site": (
+    # A file is looked for in this checkout, because on GitHub it stands only after the push.
+    "address of a file that this checkout does not have, in a built page of the site": (
         "links",
         "website/dist/judges.html",
         '<a href="https://github.com/beautifulrem/nomon/blob/main/no/such/file.toml">gone</a>\n',
-        "[404] https://github.com/beautifulrem/nomon/blob/main/no/such/file.toml",
+        "/no/such/file.toml",
     ),
 }
+
+
+# What fails among these fails among all tests as well. All of them, once for each case, would take hours.
+FILES = "tests/test_spec.py tests/test_spec_source.py tests/test_rules.py tests/test_pages.py"
+NAMES = "test_broken or test_spec_source or test_rules or by_hand or changed_since_it_was_read"
+CATCHERS = {"PYTEST_ADDOPTS": f"{FILES} -k '{NAMES}'"}
 
 
 @pytest.mark.parametrize(("check", "file", "added", "message"), BROKEN.values(), ids=BROKEN)
@@ -104,7 +113,8 @@ def test_a_broken_branch_is_refused(copy, git, check, file, added, message):
         page.write(added)
     git("add", "--all")
     git("commit", "--quiet", "--allow-empty", "--message", "feat: break something")
-    done = subprocess.run(["deploy/check.sh", check], check=False, cwd=copy, capture_output=True, text=True)
+    env = os.environ | CATCHERS
+    done = subprocess.run(["deploy/check.sh", check], check=False, cwd=copy, capture_output=True, text=True, env=env)
     if done.returncode == 75 and check == "links":
         pytest.skip("not checked: without a network no address is dead or alive")  # check.sh reads this and says so
     assert done.returncode == 1, done.stdout + done.stderr
@@ -149,7 +159,8 @@ def test_a_test_that_could_not_check_is_no_pass(copy):
     (copy / planted).write_text(
         'import pytest\n\n\ndef test_planted():\n    pytest.skip("not checked: no network here")\n'
     )
-    done = subprocess.run(["deploy/check.sh", *checks], check=False, cwd=copy, capture_output=True, text=True)
+    env = os.environ | {"PYTEST_ADDOPTS": f"{planted} tests/test_rules.py"}
+    done = subprocess.run(["deploy/check.sh", *checks], check=False, cwd=copy, capture_output=True, text=True, env=env)
     assert done.returncode == 75, done.stdout + done.stderr
     assert f"SKIPPED [1] {planted}:5: not checked: no network here" in done.stdout
     assert done.stdout.endswith("Not checked: pytest. Nothing was refused.\n")
@@ -192,7 +203,7 @@ def test_one_error_of_a_server_does_not_make_an_address_dead(tmp_path, errors, c
 
 
 def test_the_check_of_machine_b_is_absent_while_it_does_not_run(copy, tmp_path):
-    """The tests of deploy/validator2 look into a virtual machine on the owner's computer. Nowhere else is it there."""
+    """The tests of deploy/validator2 look into a virtual machine of ours. Nowhere else is it there."""
     colima = tmp_path / "colima"
     colima.write_text("#!/bin/sh\nexit 1\n")  # what `colima status` says of a machine that is stopped or unknown
     colima.chmod(0o755)

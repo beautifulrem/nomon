@@ -1,0 +1,100 @@
+# Nightly coverage-guided fuzzing for every hostile-input parser: commitment (24 CPU-hours, split
+# across two 12 CPU-hour shards so each finishes within GitHub's 6-hour job limit), manifest
+# (2 CPU-hours), bundle and package tree (2 CPU-hours), and Wasm module check (2 CPU-hours).
+# Every run first verifies that each fuzzer discovers its opt-in planted crash from the seed
+# corpus, and preserves discovered corpus inputs in the cache outside tracked repository files.
+# The log is public, so a crash shows there only as target, SHA-256 and seed. With these,
+# research/fuzzing/README.md (section 5) finds the input again.
+name: fuzz
+
+on:
+  schedule:
+    - cron: "17 1 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  planted:
+    name: planted crash check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          version: 2026.12.4
+          sha256: "afd33f0ecd6682a1760541af388d3b3edb005b7b225193af87221cba0bc45128"
+          cache: false
+      - name: Verify every fuzzer finds its planted crash
+        run: |
+          mise exec -- uv run --locked python -m tests.fuzz.run \
+            --target all \
+            --verify-planted \
+            --workdir "${RUNNER_TEMP}/nomon-fuzz-planted"
+
+  nightly:
+    name: fuzz (${{ matrix.label }})
+    needs: planted
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { label: commitment-1, target: commitment, workers: 4, cpu_seconds: 43200, seed: 101, timeout: 270 }
+          - { label: commitment-2, target: commitment, workers: 4, cpu_seconds: 43200, seed: 202, timeout: 270 }
+          - { label: manifest, target: manifest, workers: 2, cpu_seconds: 7200, seed: 303, timeout: 120 }
+          - { label: bundle, target: bundle, workers: 2, cpu_seconds: 7200, seed: 404, timeout: 120 }
+          - { label: wasm, target: wasm, workers: 2, cpu_seconds: 7200, seed: 505, timeout: 120 }
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ matrix.timeout }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          version: 2026.12.4
+          sha256: "afd33f0ecd6682a1760541af388d3b3edb005b7b225193af87221cba0bc45128"
+          cache: false
+      - name: Restore and save discovered corpus
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/nomon-fuzz-work/corpus
+          key: fuzz-corpus-${{ matrix.label }}-${{ github.run_id }}
+          restore-keys: fuzz-corpus-${{ matrix.label }}-
+      - name: Run coverage-guided fuzzing campaign
+        env:
+          TARGET: ${{ matrix.target }}
+          WORKERS: ${{ matrix.workers }}
+          CPU_SECONDS: ${{ matrix.cpu_seconds }}
+          SEED: ${{ matrix.seed }}
+        run: |
+          mise exec -- uv run --locked python -m tests.fuzz.run \
+            --target "$TARGET" \
+            --workers "$WORKERS" \
+            --cpu-seconds "$CPU_SECONDS" \
+            --seed "$SEED" \
+            --workdir "${RUNNER_TEMP}/nomon-fuzz-work" \
+            --json "${RUNNER_TEMP}/nomon-fuzz-${TARGET}.json"
+          test -z "$(git status --porcelain)"
+      # The start of the next night, for repeating its run at home. A failed job keeps nothing.
+      - name: Publish the corpus, in which no input crashes
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: corpus-${{ matrix.label }}
+          path: ${{ runner.temp }}/nomon-fuzz-work/corpus
+          retention-days: 14

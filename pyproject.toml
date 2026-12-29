@@ -1,7 +1,7 @@
 [project]
 name = "nomon"
 version = "0.0.1"
-description = "A Bittensor subnet that pays for smaller, exact updates"
+description = "A Bittensor subnet built to pay for smaller, exact updates"
 requires-python = ">=3.14.11"
 license = "Apache-2.0"
 dependencies = [
@@ -10,6 +10,7 @@ dependencies = [
 
 [project.scripts]
 nomon = "nomon.cli:main"
+nomon-patch = "nomon.patch:main"
 
 [build-system]
 requires = ["uv_build>=0.13.17,<0.14"]
@@ -20,14 +21,19 @@ module-name = ["nomon", "spec"]
 module-root = ""
 
 [dependency-groups]
-dev = ["pytest", "ruff", "ty"]
+dev = ["pypdf", "pytest", "ruff", "ty"]
+study = ["netcdf4", "numpy"] # research/domain-study/run.py: scientific arrays, and transforms of numbers
 
 [tool.uv]
 exclude-newer = "7 days" # a new release waits a week, unless it closes a hole (SEC-04)
 
 [tool.ruff]
 line-length = 120
-extend-exclude = ["research/domain-study", "website"] # one-off study and drawing scripts
+extend-exclude = [
+    "research/domain-study/collect.py", # the two records of 2026-12-23, kept as they ran
+    "research/domain-study/market.py",
+    "website", # drawing scripts
+]
 
 [tool.ruff.lint]
 # DTZ: no clock without a time zone, so that a day passes at the same moment on every machine and in CI.

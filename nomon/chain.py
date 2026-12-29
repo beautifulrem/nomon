@@ -4,27 +4,60 @@ docs/engine.md, sections 5 and 9. An answer that is stale, incomplete, contradic
 nobody is charged, and the caller waits.
 """
 
+import asyncio
+import fcntl
 import hashlib
+import os
 import re
+import tempfile
+import threading
 import time
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from functools import partial
+from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
+from weakref import WeakKeyDictionary
 
 import bittensor as bt
 import bittensor_core
+from bittensor.sp_core import Keypair
 
 from spec.codes import Refused
 from spec.entries import drand_time, round_of
+from spec.formats import read_text
 
 # Neither number is a rule, so neither stands in rules.toml: a reader with other numbers waits at other moments and
 # reads the same bytes at the same hash.
 STALE_SECONDS = 600  # a finalized head older than this is no view of the present
 SIGNED_BLOCKS = 16  # a signature that is not on chain by then is void
+ENVELOPE = 112  # bytes that a signed call has around it at most, which only the fee depends on
+# "Public endpoints are rate-limited (roughly 1 request per second per IP)", and more is answered with 429:
+# https://www.bittensor.com/docs/guides/running-a-node, read on 2026-12-28. An endpoint of anybody else that stands in
+# networks.toml is the operator's own node, and is asked without a pause.
+PUBLIC, PAUSE_SECONDS = ".opentensor.ai", 1.0
+PATIENCE_SECONDS = 10  # for a turn. Nobody holds one for longer than the pause, except a program that hangs
 drand: Any = bittensor_core  # compiled, so type checkers see nothing in it
 SUBTENSOR, COMMITMENTS = "SubtensorModule", "Commitments"
+MECHANISM_STEP = 4_096  # the chain keeps mechanism m of subnet n under the number n + 4,096 m
 KEYS = 1_000  # how many keys or accounts one request asks for. A node gives no more keys than that
+HASHES = 100  # how many hashes one request asks for, when blocks are read one after the other
+# What nearly every read of a block needs. The upgrade is the version of the runtime that made the block.
+LOOK = (
+    ("System", "Number"),
+    ("System", "ParentHash"),
+    ("System", "LastRuntimeUpgrade"),
+    ("Timestamp", "Now"),
+    ("System", "Events"),
+)
+UPGRADE, EVENTS, OWN_HASH = LOOK[2], LOOK[4], ("System", "BlockHash")
+# A public endpoint has an allowance for each address, called "historical_references", and refuses once it is spent. For
+# blocks from about four days back, a request for LOOK takes some of it, and it grows by four requests a minute. A
+# request for one value takes none. Read on both endpoints of the testnet on 2026-12-28. Blocks of the last day are safe.
+OLD_BLOCKS = 7_200
+# The versions of the chain's program that we have compared with what we use, oldest first. docs/dependencies.md says how.
+CHECKED_RUNTIMES = (602, 603)
 NOBODY = "5C4hrfjw9DjXZTzV3MwzrrAr9P1MJhSrvWGWqi1eSuyUpnhM"  # 32 zero bytes: the owner of what is no hotkey
 
 
@@ -44,9 +77,195 @@ class Prepared:
     last: int  # the last block that can hold it. After that the signature is void
 
 
+class Turns:
+    """The right to ask one public endpoint, for all processes of this machine together, because the endpoint counts the
+    requests of an address. Whoever asks holds a lock for the pause after it, and a process that ends lets go of it. The
+    lock needs no right to write, so programs of different users share the file.
+
+    A program that hangs with the lock, or a file that cannot be opened, stops nobody: then each connection keeps the
+    pause for itself, until it gets the lock again."""
+
+    def __init__(self, host: str, look_seconds: float):
+        shared = Path("/run/lock")  # of every Linux with systemd; elsewhere all our programs run as one user
+        self.path = (shared if shared.is_dir() else Path(tempfile.gettempdir())) / f"nomon-{host}"
+        self.look_seconds, self.patience = look_seconds, PATIENCE_SECONDS
+
+    async def take(self) -> None:
+        try:
+            held = self._open()
+        except OSError:
+            return await asyncio.sleep(PAUSE_SECONDS)
+        until = time.monotonic() + self.patience
+        while True:
+            try:
+                fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.monotonic() >= until:
+                    self.patience = PAUSE_SECONDS
+                    return os.close(held)
+                await asyncio.sleep(self.look_seconds)
+        self.patience = PATIENCE_SECONDS
+        # Not by the event loop: that of a closed connection ends before the pause does, and nobody would get a turn.
+        after = threading.Timer(PAUSE_SECONDS, os.close, [held])
+        after.daemon = True
+        after.start()
+
+    def _open(self) -> int:
+        try:
+            return os.open(self.path, os.O_RDONLY)
+        except FileNotFoundError:
+            try:
+                made = os.open(self.path, os.O_RDONLY | os.O_CREAT | os.O_EXCL)
+            except FileExistsError:  # Another program was faster.
+                return os.open(self.path, os.O_RDONLY)
+            os.fchmod(made, 0o644)  # whatever the umask: the other programs run as other users
+            return made
+
+
+class Paced:
+    """A connection of the SDK that waits for its turn before each request, also before those it sends again."""
+
+    def __init__(self, socket: Any, turns: Turns):
+        self.socket, self.turns = socket, turns
+        self.recv, self.close = socket.recv, socket.close
+
+    async def send(self, message: str) -> None:
+        await self.turns.take()
+        await self.socket.send(message)
+
+
+def _keep(cache: dict, most: int) -> dict:
+    """The cache with room for one more. The oldest entry goes."""
+    if len(cache) >= most:
+        del cache[next(iter(cache))]
+    return cache
+
+
+def _decode(codec: Any, item: tuple[str, str], shown: Any) -> Any:
+    try:
+        return codec.decode(codec.storage_entry(*item).value_type, bytes.fromhex(shown[2:]))
+    except (TypeError, ValueError, KeyError) as error:
+        raise bt.ChainError(f"an unreadable answer for {item[1]}") from error
+
+
 class Pages(bt.RpcSubstrate):
-    """The SDK's own connection, but with maps in large pages. Two maps that we read hold the stake of all subnets, over
-    40,000 rows each; in the SDK's pages of 100 that takes ten times as long."""
+    """The SDK's own connection at the pace of a public endpoint, and therefore with fewer requests.
+
+    - Maps come in large pages. Two that we read hold the stake of all subnets, over 40,000 rows each; in the SDK's
+      pages of 100 that takes ten times as long.
+    - The SDK asks for the hash, the header and the runtime of a block before the first read of it, and then for each
+      value. Here one request brings what LOOK names, and one the hashes of the next blocks.
+    - The events of an old block come alone. LOOK is then read at both ends of each hundred blocks, for the runtime.
+
+    An answer that lacks something or belongs to another block is an error of the endpoint, never an empty value.
+    """
+
+    look_seconds = 0.05  # how often it looks whether it is its turn
+
+    def __init__(self, *args: Any, **kwargs: Any):
+        super().__init__(*args, **kwargs)
+        self.final = -1  # the newest final block that the endpoint has named
+        self.hashes: dict[int, str] = {}  # of final blocks, which keep them
+        self.numbers: dict[str, int] = {}
+        self.seen: dict[str, dict[tuple[str, str], Any]] = {}
+        self.versions: dict[int, int] = {}  # of the runtime that made a block
+
+    async def _ask(self, method: str, *params: Any) -> Any:
+        return await self._read(lambda raw: raw.rpc_request(method, list(params)))
+
+    async def _look(self, block_hash: str) -> dict[tuple[str, str], Any]:
+        if block_hash in self.seen:
+            return self.seen[block_hash]
+        runtimes = self.raw._runtimes
+        codec = await runtimes.codec_at(None if not self.seen else next(reversed(self.seen)))
+        keys = {"0x" + codec.storage_key(codec.storage_entry(*item), []).hex(): item for item in LOOK}
+        said = await self._ask("state_queryStorageAt", list(keys), block_hash)
+        changes = said[0]["changes"] if isinstance(said, list) and len(said) == 1 else []
+        raw = {keys.get(key): value for key, value in changes if value}
+        if len(changes) != len(LOOK) or raw.keys() != set(LOOK) or said[0]["block"] != block_hash:
+            raise bt.ChainError(f"an incomplete answer for the block {block_hash}")
+
+        def value(item: tuple[str, str]) -> Any:
+            return _decode(codec, item, raw[item])
+
+        codec = await self._codec(block_hash, value(UPGRADE)["spec_version"])
+        found = {item: value(item) for item in LOOK}
+        number, asked = found[LOOK[0]], self.numbers.get(block_hash)
+        if asked not in (None, number):
+            self.hashes.clear(), self.numbers.clear()
+            raise bt.ChainError(f"the state of block {number} for the block {asked}")
+        _keep(self.seen, 8)[block_hash] = found
+        return found
+
+    async def _codec(self, block_hash: str, version: int) -> Any:
+        self.raw._runtimes._spec_by_block_hash.set(block_hash, version)
+        return await self.raw._runtimes.codec_at(block_hash)
+
+    async def _version(self, number: int) -> int:
+        if number not in self.versions:
+            found = (await self._look(await self.block_hash(number)))[UPGRADE]["spec_version"]
+            _keep(self.versions, 100)[number] = found
+        return self.versions[number]
+
+    async def _events(self, block_hash: str) -> Any:
+        number = self.numbers.get(block_hash, self.final)
+        if block_hash in self.seen or number > self.final - OLD_BLOCKS:
+            return (await self._look(block_hash))[EVENTS]
+        first = number - number % HASHES
+        version = await self._version(max(first, 1))
+        if version != await self._version(first + HASHES):  # Each block between them has to say it itself.
+            return (await self._look(block_hash))[EVENTS]
+        codec = await self._codec(block_hash, version)
+        key = codec.storage_key(codec.storage_entry(*EVENTS), []).hex()
+        return _decode(codec, EVENTS, await self._ask("state_getStorage", "0x" + key, block_hash))
+
+    async def finalized_block_number(self) -> int:
+        block_hash = await self._ask("chain_getFinalizedHead")
+        number = (await self._look(block_hash))[LOOK[0]]
+        self.final = max(self.final, number)
+        _keep(self.hashes, 1_000)[number] = block_hash
+        return number
+
+    async def block_hash(self, block: int | None = None) -> str:
+        if block is None:
+            return await super().block_hash()
+        if block in self.hashes:
+            return self.hashes[block]
+        # The one before as well, because `_final` asks for a block after the next one, which has its hash.
+        numbers = list(range(max(block - 1, 0), max(block, min(block + HASHES, self.final)) + 1))
+        hashes = await self._ask("chain_getBlockHash", numbers)
+        if not isinstance(hashes, list) or len(hashes) != len(numbers) or None in hashes:
+            raise bt.ChainError(f"no hash for one of the blocks {numbers[0]} to {numbers[-1]}")
+        if len(set(hashes)) != len(hashes):
+            raise bt.ChainError(f"one hash for two of the blocks {numbers[0]} to {numbers[-1]}")
+        for number, block_hash in zip(numbers, hashes, strict=True):
+            _keep(self.numbers, 1_000)[block_hash] = number
+            if number <= self.final:
+                _keep(self.hashes, 1_000)[number] = block_hash
+        return hashes[numbers.index(block)]
+
+    async def query(self, module: str, storage_function: str, params: Any = None, block_hash: str | None = None) -> Any:
+        if block_hash is not None and (module, storage_function) == OWN_HASH:
+            return block_hash  # The chain does not store it. This is the block that the endpoint named for the number.
+        if block_hash is not None and (module, storage_function) == EVENTS:
+            return await self._events(block_hash)
+        if block_hash is not None and (module, storage_function) in LOOK:
+            return (await self._look(block_hash))[module, storage_function]
+        return await super().query(module, storage_function, params, block_hash)
+
+    def _interface(self, endpoint: str, fallbacks: list[str]) -> Any:
+        made: Any = super()._interface(endpoint, fallbacks)
+        host = urlsplit(endpoint).hostname or ""
+        if host.endswith(PUBLIC):
+            dial, turns = made._session._connect, Turns(host, self.look_seconds)
+
+            async def paced(url: str) -> Paced:
+                await turns.take()
+                return Paced(await dial(url), turns)
+
+            made._session._connect = paced
+        return made
 
     async def connect(self) -> None:
         await super().connect()
@@ -54,9 +273,36 @@ class Pages(bt.RpcSubstrate):
         raw.query_map = partial(raw.query_map, page_size=KEYS)
 
 
-def connect(url: str) -> bt.Subtensor:
+class First(Pages):
+    """For the publisher, whose calls have the nearest deadlines: it looks ten times as often, so it is mostly next."""
+
+    look_seconds = 0.005
+
+
+def connect(url: str, pages: type[Pages] = Pages) -> bt.Subtensor:
     """One endpoint alone. The SDK must not go to another one without telling us."""
-    return bt.Subtensor(network=url, substrate=Pages(url, fallback_endpoints=[], archive_endpoints=[]))
+    return bt.Subtensor(network=url, substrate=pages(url, fallback_endpoints=[], archive_endpoints=[]))
+
+
+def validator_text(rows: list[dict], hotkey: str, letter: str, round_: int) -> tuple[int, tuple] | None:
+    """(block, parsed text) of a list, tasks or result text of one round, if it is among these commitments."""
+    for row in rows:
+        if row["hotkey"] != hotkey:
+            continue
+        for kind, data, _ in row["fields"]:
+            if kind != "raw":
+                continue
+            try:
+                parsed = read_text(bytes.fromhex(data).decode())
+            except ValueError:
+                continue
+            if parsed[:2] == (letter, round_):
+                return row["block"], parsed
+    return None
+
+
+class Unavailable(Refused):
+    """Nobody gave a clear answer: no endpoint could, they differ, or nobody has the signature of a drand round."""
 
 
 class Chain:
@@ -80,23 +326,27 @@ class Chain:
         return self.links[url]
 
     def answers(self, question: Callable[[Any], Any]) -> Iterator:
-        """What the endpoints say, one after the other. One that fails is left out and connected again next time."""
+        """What the endpoints say, one after the other. One that fails is left out and connected again next time.
+
+        An answer in a form that we do not know is a failure too. The SDK raises plain Python errors for it, for example
+        after an upgrade of the chain that an endpoint has and its neighbour has not.
+        """
         problems = []
         for url in list(self.endpoints):
             try:
                 answer = question(self._link(url))
-            except (Refused, bt.BittensorError, OSError) as error:
+            except (bt.BittensorError, OSError, ValueError, LookupError, TypeError) as error:  # Refused is a ValueError
                 self.links.pop(url, None)
                 problems.append(f"{url}: {error}")
             else:
                 yield answer
         if len(problems) == len(self.endpoints):
-            raise Refused("I_CHAIN", "; ".join(problems))
+            raise Unavailable("I_CHAIN", "; ".join(problems))
 
     def agreed(self, question: Callable[[Any], Any]):
         first, *others = self.answers(question)
         if any(answer != first for answer in others):
-            raise Refused("I_CHAIN", "the endpoints differ")
+            raise Unavailable("I_CHAIN", "the endpoints differ")
         return first
 
     def block(self, number: int, hash: str | None = None) -> Block:
@@ -150,6 +400,24 @@ class Chain:
         found = self.agreed(lambda link: link.query_batch(item, params, block=_held(link, at)) if params else [])
         return {hotkey: coldkey for hotkey, coldkey in zip(accounts, found, strict=True) if coldkey != NOBODY}
 
+    def owner_hotkey(self, at: Block) -> str:
+        """The burn recipient at the plan block. The owner in networks.toml is a coldkey."""
+        item = (SUBTENSOR, "SubnetOwnerHotkey")
+        owner = self.agreed(lambda link: link.query(item, [self.network["netuid"]], block=_held(link, at)))
+        if not owner or owner == NOBODY:
+            raise Refused("I_CHAIN", "no owner hotkey")
+        return owner
+
+    def has_remark(self, number: int) -> bool:
+        """Whether a final block has a remark with an event. If the block is old, that costs one request."""
+
+        def read(link) -> tuple:
+            _refuse_open(link, number)
+            return link.query(EVENTS, block=number), link.query(OWN_HASH, [number], block=number)
+
+        events, _ = self.agreed(read)
+        return any(map(_is_remark, events))
+
     def remarks(self, at: Block) -> list[tuple[str, str]]:
         """(sender, text) of every remark with an event in a block, in their order."""
         return self.agreed(lambda link: _remarks(link, _held(link, at)))
@@ -178,6 +446,10 @@ class Chain:
         move on, so it is too late for good."""
         info = {"fields": [_chain_field(*field) for field in fields]}
         call = bt.calls.Commitments.set_commitment(netuid=self.network["netuid"], info=info)
+        return self.prepare_call(hotkey, call, before)
+
+    def prepare_call(self, hotkey: str, call, before: int | None = None) -> Prepared | None:
+        """Give a text or weight call the same short lifetime for crash recovery."""
         newest = max(self.answers(self._fresh))
 
         def ask(link) -> Prepared:
@@ -191,14 +463,13 @@ class Chain:
             return Prepared(link, unsigned, last)
 
         # An endpoint that is a block behind can still be in time where the one before it is not.
-        return next((prepared for prepared in self.answers(ask) if prepared.last < before), None)
+        return next((prepared for prepared in self.answers(ask) if before is None or prepared.last < before), None)
 
-    def send(self, prepared: Prepared, signature: bytes) -> bool:
-        """Hand a signed commitment to the endpoint that prepared it, once. True: the endpoint says it is on chain.
+    def send(self, prepared: Prepared, signature: bytes) -> bt.ExtrinsicResult | None:
+        """Send a signed call to its endpoint once. Its receipt is a hint until finalized read-back.
 
-        Refused: the chain did not take it and says why. False is every other end, also an error or a lost
-        connection: it is open whether the commitment is on its way. Whatever the endpoint says, only `landed` knows,
-        and it has to be asked before anything is signed again.
+        A refusal gives the chain's reason. None means the outcome is unknown, even after a connection error.
+        Check finalized state before signing again.
         """
         try:
             result = prepared.link.submit_signature(prepared.unsigned, signature)
@@ -207,10 +478,10 @@ class Chain:
         if result is None or result.data.get("submission_outcome_unknown"):
             # The next signature goes through another endpoint first.
             self.endpoints.sort(key=lambda url: self.links.get(url) is prepared.link)
-            return False
+            return None
         if not result.success:
-            raise Refused("I_CHAIN", f"the chain refuses the commitment: {result.message}")
-        return True
+            raise Refused("I_CHAIN", f"the chain refuses the call: {result.message}")
+        return result
 
     def landed(self, hotkey: str, fields: list[list], last: int) -> int | None:
         """The block in which the hotkey's commitment got these fields, as soon as a finalized block shows it.
@@ -226,6 +497,46 @@ class Chain:
             if head.number >= last:
                 return None
             self.sleep(self.network["block_seconds"])
+
+    def remark_fee(self, coldkey: str, text: str) -> int:
+        """About how much a remark costs, in rao. The highest answer of the endpoints.
+
+        The chain tells the fee of the call alone. Checking the signature and the sender also takes time of a block,
+        which on 2026-12-28 was another 40 percent of the fee.
+        """
+        api = "TransactionPaymentCallApi"
+
+        def ask(link) -> int:
+            call = link.compose(_remark(text))
+            alone = link.runtime((api, "query_call_info"), [call, len(call.data) + ENVELOPE])
+            signed = link.estimate_weight(call, address=coldkey)
+            less, more = (link.runtime((api, "query_weight_to_fee"), [cost]) for cost in (alone["weight"], signed))
+            return alone["partial_fee"] - less + more
+
+        return max(self.answers(ask))
+
+    def remark(self, coldkey: Keypair, text: str, until: int) -> int | None:
+        """Put a remark on chain, signed by a coldkey, and return its block once that is final. It is sent once.
+
+        None: the signature is void, and none of the blocks in which it was good has the remark.
+        """
+        prepared = self.prepare_call(coldkey.ss58_address, _remark(text), until + 1)
+        if prepared is None:
+            raise Refused("I_CHAIN", f"too late for block {until}")
+        self.send(prepared, coldkey.sign(prepared.unsigned.payload))
+        first = prepared.last - SIGNED_BLOCKS + 2
+        try:
+            for number in range(first, prepared.last + 1):
+                while self.head().number < number:
+                    self.sleep(self.network["block_seconds"])
+                if (coldkey.ss58_address, text) in self.remarks(self.block(number)):
+                    return number
+        except Refused as error:
+            why = (
+                f"it was sent. Look for it in the blocks {first} to {prepared.last}, which cannot be read now: {error}"
+            )
+            raise Refused("I_CHAIN", why) from error
+        return None
 
     def signature(self, drand_round: int) -> str | None:
         """What opens the seals of a drand round, from the chain or else from a relay of drand.
@@ -248,9 +559,9 @@ class Chain:
         try:
             signature = drand.get_signature_for_round(drand_round)
         except ValueError as error:
-            raise Refused("I_CHAIN", f"{chain}, and drand does not answer: {error}") from None
+            raise Unavailable("I_CHAIN", f"{chain}, and drand does not answer: {error}") from None
         if not _opens(drand_round, signature):
-            raise Refused("I_CHAIN", f"{chain}, and drand answers with a wrong signature")
+            raise Unavailable("I_CHAIN", f"{chain}, and drand answers with a wrong signature")
         return signature
 
 
@@ -306,9 +617,18 @@ def _time(link, number: int) -> int:
     return link.query(("Timestamp", "Now"), block=number) // 1_000
 
 
+FINAL: WeakKeyDictionary[Any, int] = WeakKeyDictionary()  # the newest final block of each connection that we know
+
+
+def _refuse_open(link, number: int) -> None:
+    if number > FINAL.get(link, -1):  # what was final once stays so
+        FINAL[link] = link.finalized_block
+        if number > FINAL[link]:
+            raise Refused("I_CHAIN", f"block {number} is not final")
+
+
 def _final(link, number: int) -> Block:
-    if number > link.finalized_block:
-        raise Refused("I_CHAIN", f"block {number} is not final")
+    _refuse_open(link, number)
     # A block does not hold its own hash. The next one does, and every next one names the same final block.
     return Block(number, link.query(("System", "ParentHash"), block=number + 1)[2:], _time(link, number))
 
@@ -391,7 +711,10 @@ def _amounts(link, netuid: int, block: int, coldkeys: list[str]) -> dict[str, in
     """A position is a share in the pool of its hotkey. What the shares are worth is worked out by the chain itself."""
     method, amounts = ("StakeInfoRuntimeApi", "get_stake_availability_for_coldkeys"), {}
     for start in range(0, len(coldkeys), KEYS):
-        found = link.runtime(method, [coldkeys[start : start + KEYS], [netuid]], block=block)
+        asked = coldkeys[start : start + KEYS]
+        found = link.runtime(method, [asked, [netuid]], block=block)
+        if missing := set(asked) - found.keys():  # Who holds nothing has an empty row.
+            raise Refused("I_CHAIN", f"no stake of {len(missing)} accounts at block {block}")
         amounts |= {
             who: total
             for who, subnets in found.items()
@@ -400,26 +723,31 @@ def _amounts(link, netuid: int, block: int, coldkeys: list[str]) -> dict[str, in
     return amounts
 
 
+def _remark(text: str):
+    return bt.calls.System.remark_with_event(remark=text.encode())
+
+
+def _is_remark(event: dict) -> bool:
+    return (event["module_id"], event["event_id"]) == ("System", "Remarked") and event["extrinsic_idx"] is not None
+
+
 def _remarks(link, block: int) -> list[tuple[str, str]]:
     """The event names the account that a remark is from, also behind a proxy or a multisig, but holds only the hash of
     the text. The text stands somewhere in the extrinsic. Where it does not, or is no text, there is nothing to read."""
-    events = [
-        event
-        for event in link.query(("System", "Events"), block=block)
-        if (event["module_id"], event["event_id"]) == ("System", "Remarked") and event["extrinsic_idx"] is not None
-    ]
+    events = list(filter(_is_remark, link.query(EVENTS, block=block)))
     if not events:
         return []
     info = link.block_info(block)
     if info is None or any(not 0 <= event["extrinsic_idx"] < len(info.extrinsics) for event in events):
         raise Refused("I_CHAIN", f"block {block} has no body for its remarks")
-    found = []
-    for event in events:
-        sender, hash = event["attributes"]["sender"], event["attributes"]["hash"]
-        for content in set(_arguments(info.extrinsics[event["extrinsic_idx"]], "remark")):
-            if "0x" + hashlib.blake2b(content, digest_size=32).hexdigest() == hash and content.isascii():
-                found.append((sender, content.decode()))
-    return found
+    # One batch can hold ten thousand remarks, so each extrinsic is searched once and not once for each event.
+    texts = {}
+    for index in {event["extrinsic_idx"] for event in events}:
+        for content in _arguments(info.extrinsics[index], "remark"):
+            if content.isascii():
+                texts[index, "0x" + hashlib.blake2b(content, digest_size=32).hexdigest()] = content.decode()
+    said = [(event["attributes"]["sender"], (event["extrinsic_idx"], event["attributes"]["hash"])) for event in events]
+    return [(sender, texts[key]) for sender, key in said if key in texts]
 
 
 def _arguments(call, name: str) -> Iterator[bytes]:

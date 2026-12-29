@@ -15,9 +15,10 @@ import pytest
 from bittensor.sp_core import Keypair
 
 from nomon.chain import Chain
-from nomon.outbox import Outbox
+from nomon.outbox import Outbox, Replies
 from spec.codes import Refused
 from spec.formats import digest, write_text
+from spec.params import load
 from tests.test_chain import BOB, LOST, NETWORK, NOW, ROUND, WALLET, Link, text
 
 ONE = NETWORK | {"endpoints": ["a"]}
@@ -34,6 +35,20 @@ def link():
 def box(link, tmp_path):
     """While the outbox waits, a block becomes final."""
     return Outbox(tmp_path / "outbox.db", Chain(ONE, lambda _: link, lambda: NOW, lambda _: tick(link)), WALLET)
+
+
+@pytest.mark.parametrize("other", ["genesis", "netuid", "hotkey", "unnamed"])
+def test_an_outbox_serves_one_validator_on_one_subnet(box, tmp_path, other):
+    assert box.commit(LISTS, 1_100)
+    network, wallet = dict(box.chain.network), WALLET
+    if other == "hotkey":
+        wallet = SimpleNamespace(hotkey=Keypair.create_from_uri("//Other"))
+    elif other == "unnamed":  # one that an older program wrote
+        box.db.execute("DELETE FROM owner")
+    else:
+        network[other] = 999 if other == "netuid" else "0x" + "bb" * 32
+    with pytest.raises(Refused, match="^W_KEY.*outbox"):
+        Outbox(tmp_path / "outbox.db", Chain(network), wallet)
 
 
 def tick(link):
@@ -94,6 +109,30 @@ def test_a_text_that_stands_already_is_not_sent(box, link):
     link.rows.append((BOB, 990, [text(LISTS.encode())]))
     assert box.commit(LISTS, 2_000) == 990
     assert link.sent == []
+
+
+def test_a_round_has_one_text_of_each_letter(box, link):
+    """The first may be on chain. With both, nobody could say which one counts."""
+    assert box.commit(TASKS, 2_000) == 1_003
+    with pytest.raises(Refused, match="I_LIST"):
+        box.commit(write_text("t", 5, A), 2_000)
+    assert (standing(link), link.sent) == ([TASKS], [16])
+
+
+@pytest.mark.parametrize("arrived", [False, True])
+def test_what_an_earlier_life_sent_is_settled_before_another_text(box, link, tmp_path, arrived):
+    def die(*_):
+        raise KeyboardInterrupt
+
+    box._read_back, link.lands = die, arrived
+    with pytest.raises(KeyboardInterrupt):
+        box.commit(LISTS, 2_000)
+    assert [state for _, state, _ in rows(box)] == ["sending"]
+    link.lands = True
+    again = Outbox(tmp_path / "outbox.db", box.chain, WALLET)
+    assert again.commit(TASKS, 2_000)
+    assert [state for _, state, _ in rows(again)] == ["confirmed" if arrived else "planned", "confirmed"]
+    assert standing(link) == ([LISTS, TASKS] if arrived else [TASKS])
 
 
 @pytest.mark.parametrize("other", ["n1c|" + A, "n1r|n|" + A + "|" + BOB + "|https://example.org", "n2l|5|x", "hello"])
@@ -192,7 +231,9 @@ def test_a_round_is_signed_once_and_everybody_can_check_it(box, signer, tmp_path
     assert signer.verify(bytes.fromhex(digest("round", data)), bytes.fromhex(signature))
     # The hotkey signs the same bytes differently each time. A file that was published must not change.
     assert box.wallet.hotkey.sign(b"x") != box.wallet.hotkey.sign(b"x")
-    assert box.sign(data) == Outbox(tmp_path / "outbox.db", box.chain, box.wallet).sign(data) == signature
+    again = Outbox(tmp_path / "outbox.db", box.chain, WALLET)
+    again.wallet = box.wallet
+    assert box.sign(data) == again.sign(data) == signature
     assert box.sign(b'{"round":6}') != signature
 
 
@@ -204,6 +245,17 @@ def test_a_caller_cannot_choose_the_bytes_that_are_signed(box, signer):
     signature = bytes.fromhex(box.sign(wanted))
     assert not signer.verify(wanted, signature)
     assert signer.verify(bytes.fromhex(digest("round", wanted)), signature)
+
+
+def test_the_engine_takes_only_the_signature_of_these_bytes(box, signer, tmp_path):
+    data = (Path(__file__).parent / "rounds/localnet/3/round.json").read_bytes()
+    reader = Replies(tmp_path, SimpleNamespace(p=load("localnet"), validator_hotkey=signer.ss58_address))
+    (tmp_path / "3").mkdir()
+    (tmp_path / "3/round.sig").write_text(signature := box.sign(data))
+    assert reader.sign(data) == signature
+    (tmp_path / "3/round.sig").write_text(box.sign(b'{"round":3}'))
+    with pytest.raises(Refused, match="signed a different round"):
+        reader.sign(data)
 
 
 # --- Power cuts and kills ---

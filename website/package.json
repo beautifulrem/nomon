@@ -1,0 +1,19 @@
+{
+  "name": "nomon-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node check.mjs"
+  },
+  "dependencies": {
+    "gsap": "3.15.1",
+    "lenis": "1.3.32"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "esbuild": "0.28.2",
+    "jsdom": "31.3.0",
+    "marked": "18.4.2"
+  }
+}

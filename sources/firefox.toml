@@ -1,0 +1,74 @@
+# Planned native source. Listing is not scheduled until a rules update enables it.
+domain = "native"
+planned = true
+read_on = 2026-12-26
+takes = "Mozilla Firefox stable releases: dates, signed checksums, arm64 Linux en-US archive headers and release SBOM licences"
+doubts = [
+    "The product-details date has no time of day. We also record the archive's Last-Modified and the earlier signing and SBOM build times",
+    "Only the current signing subkey is accepted. Older archives and releases without an official SBOM can be left out",
+    "Mozilla's permission for branded binaries does not cover keeping an old version available to the public. Proofs use official links",
+]
+
+[ask]
+origins = ["https://product-details.mozilla.org", "https://ftp.mozilla.org"]
+every_minutes = 120
+pause_ms = 1000 # one request at a time; no numerical archive rate limit is stated
+most_requests = 32
+most_bytes = 4_000_000
+most_seconds = 35
+
+[published]
+from = "The later of the release day in Mozilla product-details (UTC) and Last-Modified of the matching arm64 archive"
+
+[files]
+origins = ["https://ftp.mozilla.org/pub/firefox/releases/"]
+store = true
+pass_on = false
+why = "Keep copies for local verification under the open licences in Mozilla's SBOM. Publish only hashes and links. MPL does not grant trademark rights, and Mozilla's branded software policy requires an unaltered copy of the latest stable release and other conditions"
+
+[project]
+address = "https://www.mozilla.org/firefox/"
+since = "2004-11-09T00:00:00Z" # Firefox 1.0 in Mozilla's major release history
+
+[licence]
+required = "MPL-2.0"
+
+[signing]
+fingerprint = "827E658608679618CD349F93678E455D76767AA3"
+keyring = "firefox-key.txt" # base64 of the GnuPG minimal public keyring for 14F26682D0916CDD81E37B6D61B7B526D98F0353
+
+[[terms]]
+address = "https://ftp.mozilla.org/pub/firefox/releases/"
+says = "Public release archive with platform and locale paths, SHA256SUMS and detached GPG signatures. No numerical rate limit is stated on the archive"
+
+[[terms]]
+address = "https://product-details.mozilla.org/1.0/firefox_history_major_releases.json"
+says = "Mozilla's major-version release calendar for Firefox, with dates"
+
+[[terms]]
+address = "https://product-details.mozilla.org/1.0/firefox_history_stability_releases.json"
+says = "Mozilla's maintenance release calendar for Firefox, with dates"
+
+[[terms]]
+address = "https://www.mozilla.org/en-US/MPL/2.0/"
+says = "Sections 2 and 3 permit use and copying under the licence and require source availability and notice when distributing executables. Trademark rights are excluded"
+
+[[terms]]
+address = "https://www.mozilla.org/en-US/foundation/trademarks/policy/"
+says = "The open software licences and the Mozilla trademark rules govern different rights"
+
+[[terms]]
+address = "https://www.mozilla.org/en-US/foundation/trademarks/distribution-policy/"
+says = "Unaltered branded Firefox can be passed on subject to the rules, including the latest stable version, no fee and preservation of notices. Modified builds using Mozilla marks require prior written permission"
+
+[[terms]]
+address = "https://blog.mozilla.org/security/2026/08/10/updated-gpg-key-for-signing-firefox-and-thunderbird-releases/"
+says = "On 2026-08-10 Mozilla replaced a signing subkey and identifies the replacement fingerprint and its use for Linux tarballs and checksum files"
+
+[[terms]]
+address = "https://packages.mozilla.org/rpm/firefox/signing-key.gpg"
+says = "Mozilla Software Releases public keyring with the replacement signing subkey"
+
+[[terms]]
+address = "https://ftp.mozilla.org/pub/firefox/releases/162.0.2/linux-aarch64/en-US/firefox-162.0.2.sbom.json"
+says = "Official arm64 build SBOM with the Firefox component, its version and open SPDX licence identifiers"

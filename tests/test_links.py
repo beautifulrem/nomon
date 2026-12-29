@@ -6,7 +6,7 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SKIP = {".venv", "node_modules", "target"}
+SKIP = {".venv", "dist", "node_modules", "target"}  # what a build or a download makes; website/check.mjs reads dist
 
 
 def today() -> date:

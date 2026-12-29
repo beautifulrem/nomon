@@ -1,0 +1,76 @@
+Package: ants
+Binary: ants
+Version: 2.6.5+dfsg-3
+Architecture: any
+Files:
+ 51cb3469e2f7ca1963ac34cf30b1acde 2245 ants_2.6.5+dfsg-3.dsc
+ 98376a531ead23ff0a76a287452961b8 2017924 ants_2.6.5+dfsg.orig.tar.xz
+ ac0b81c9ed35021b076887abd2b5de79 22648 ants_2.6.5+dfsg-3.debian.tar.xz
+Homepage: https://github.com/ANTsX/ANTs
+Directory: pool/main/a/ants
+
+Package: eccodes
+Binary: libeccodes0, libeccodes-data, libeccodes-dev, libeccodes-tools, libeccodes-doc
+Version: 2.50.2-5
+Architecture: any all
+Files:
+ 1cef72c27ba1f45c37f20d0f6365620d 2587 eccodes_2.50.2-5.dsc
+ 52ec4547b38bf8730fe922a142db70b5 14087251 eccodes_2.50.2.orig.tar.gz
+ 61c6023cf1aa0cc65bcb623f517f8b32 14208 eccodes_2.50.2-5.debian.tar.xz
+Homepage: https://confluence.ecmwf.int/spaces/ECC/pages/25107922/ecCodes+Home
+Directory: pool/main/e/eccodes
+
+Package: eccodes
+Binary: libeccodes0, libeccodes-data, libeccodes-dev, libeccodes-tools, libeccodes-doc
+Version: 2.51.0-1
+Architecture: any all
+Files:
+ aeaf31f2b93c61d7b383bd61da8ae23b 2587 eccodes_2.51.0-1.dsc
+ 997d13f197def34fad4fa59a7cb5bb25 14084465 eccodes_2.51.0.orig.tar.gz
+ 2dfeb9b59073ecf10584dfb711018ff2 14212 eccodes_2.51.0-1.debian.tar.xz
+Homepage: https://confluence.ecmwf.int/spaces/ECC/pages/25107922/ecCodes+Home
+Directory: pool/main/e/eccodes
+
+Package: python-gtfparse
+Binary: python3-gtfparse
+Version: 3.4.7-1
+Architecture: all
+Files:
+ 15c8d51760835f8a9b5bc48fed3cf5c0 2251 python-gtfparse_3.4.7-1.dsc
+ fcde7cf1b940252cf6b7094f8ed17308 175906 python-gtfparse_3.4.7.orig.tar.gz
+ 129b4a261c904e16f3c286502750e7fe 4408 python-gtfparse_3.4.7-1.debian.tar.xz
+Homepage: https://github.com/openvax/gtfparse
+Directory: pool/main/p/python-gtfparse
+
+Package: python-unicodedata2
+Binary: python3-unicodedata2
+Version: 18.0.0+ds.2-1
+Architecture: any
+Files:
+ f587f7b5a334f9e66e0c8a6aa535ca73 2344 python-unicodedata2_18.0.0+ds.2-1.dsc
+ a5e1c3640848a347be74288a9037f804 39772 python-unicodedata2_18.0.0+ds.2.orig.tar.xz
+ e53baaea4fb004cf3ad9df531a31a629 6528 python-unicodedata2_18.0.0+ds.2-1.debian.tar.xz
+Homepage: https://github.com/fonttools/unicodedata2
+Directory: pool/main/p/python-unicodedata2
+
+Package: rtl-ais
+Binary: rtl-ais
+Version: 0.4-1
+Architecture: any
+Files:
+ 488c5449750fb913c8ec1b1ab431e0af 1916 rtl-ais_0.4-1.dsc
+ 5d5be19e614e79174d20dd7c2a7569df 37407 rtl-ais_0.4.orig.tar.gz
+ 3a091291e1e0ac7924df7d6309555b57 2824 rtl-ais_0.4-1.debian.tar.xz
+Homepage: https://github.com/dgiardini/rtl-ais
+Directory: pool/main/r/rtl-ais
+
+Package: xmorph
+Binary: libmorph, xmorph, libmorph-dev, gtkmorph-example
+Version: 1:20150712-8
+Architecture: any all
+Files:
+ 9542a8da47cb8bdb1204c72a99974482 2247 xmorph_20150712-8.dsc
+ a69c5f743d99f9a92eb8225b6af23560 872368 xmorph_20150712.orig.tar.xz
+ 4befa92093bbbe3fb05d65ac45a61422 12900 xmorph_20150712-8.debian.tar.xz
+Homepage: https://xmorph.sourceforge.net/
+Directory: pool/main/x/xmorph

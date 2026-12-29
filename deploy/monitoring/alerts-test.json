@@ -1,0 +1,1022 @@
+{
+  "rule_files": [
+    "alerts.json"
+  ],
+  "evaluation_interval": "1m",
+  "tests": [
+    {
+      "name": "NomonWeightsLate is quiet",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_weight_age_blocks{hotkey=\"h\",mechanism=\"0\"}",
+          "values": "720x10"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "NomonWeightsLate"
+        }
+      ]
+    },
+    {
+      "name": "NomonWeightsLate fires",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_weight_age_blocks{hotkey=\"h\",mechanism=\"0\"}",
+          "values": "721x10"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "NomonWeightsLate",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "warn",
+                "hotkey": "h",
+                "mechanism": "0"
+              },
+              "exp_annotations": {
+                "summary": "The last weights are more than two tempos old",
+                "runbook": "Weights are old"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "NomonWeightsMissing is quiet",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_weight_age_blocks{hotkey=\"h\",mechanism=\"0\"}",
+          "values": "1440x10"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "NomonWeightsMissing"
+        }
+      ]
+    },
+    {
+      "name": "NomonWeightsMissing fires",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_weight_age_blocks{hotkey=\"h\",mechanism=\"0\"}",
+          "values": "1441x10"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "NomonWeightsMissing",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "page",
+                "hotkey": "h",
+                "mechanism": "0"
+              },
+              "exp_annotations": {
+                "summary": "The last weights are more than four tempos old",
+                "runbook": "Weights are old"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "NomonChainSlow is quiet",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_chain_head_age_seconds",
+          "values": "120x10"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "NomonChainSlow"
+        }
+      ]
+    },
+    {
+      "name": "NomonChainSlow fires",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_chain_head_age_seconds",
+          "values": "121x10"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "NomonChainSlow",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "warn"
+              },
+              "exp_annotations": {
+                "summary": "The newest final block is more than two minutes old",
+                "runbook": "Chain halted or upgraded"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "NomonChainSilent is quiet",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_chain_head_age_seconds",
+          "values": "600x10"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "NomonChainSilent"
+        }
+      ]
+    },
+    {
+      "name": "NomonChainSilent fires",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_chain_head_age_seconds",
+          "values": "601x10"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "NomonChainSilent",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "page"
+              },
+              "exp_annotations": {
+                "summary": "No endpoint shows a final block of the last ten minutes",
+                "runbook": "Chain halted or upgraded"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "NomonEndpointMissing is quiet",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_endpoints_ok",
+          "values": "2x20"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "20m",
+          "alertname": "NomonEndpointMissing"
+        }
+      ]
+    },
+    {
+      "name": "NomonEndpointMissing fires",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_endpoints_ok",
+          "values": "1x20"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "20m",
+          "alertname": "NomonEndpointMissing",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "warn"
+              },
+              "exp_annotations": {
+                "summary": "Fewer than two endpoints of the chain answer and move on",
+                "runbook": "An endpoint fails, or two differ"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "NomonEndpointsDiffer is quiet",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_endpoints_agree",
+          "values": "1x7"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "7m",
+          "alertname": "NomonEndpointsDiffer"
+        }
+      ]
+    },
+    {
+      "name": "NomonEndpointsDiffer fires",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_endpoints_agree",
+          "values": "0x7"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "7m",
+          "alertname": "NomonEndpointsDiffer",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "page"
+              },
+              "exp_annotations": {
+                "summary": "Two endpoints tell different things about one final block",
+                "runbook": "An endpoint fails, or two differ"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "NomonRoundSlow is quiet",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_round_open_age_blocks",
+          "values": "13650x10"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "NomonRoundSlow"
+        }
+      ]
+    },
+    {
+      "name": "NomonRoundSlow fires",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_round_open_age_blocks",
+          "values": "13651x10"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "NomonRoundSlow",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "warn"
+              },
+              "exp_annotations": {
+                "summary": "A round is not finished 21.5 hours after its draw",
+                "runbook": "Round late"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "NomonRoundLate is quiet",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_round_open_age_blocks",
+          "values": "14100x10"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "NomonRoundLate"
+        }
+      ]
+    },
+    {
+      "name": "NomonRoundLate fires",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_round_open_age_blocks",
+          "values": "14101x10"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "NomonRoundLate",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "page"
+              },
+              "exp_annotations": {
+                "summary": "A round is not finished 23 hours after its draw",
+                "runbook": "Round late"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "NomonRoundLost is quiet",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_rounds{state=\"void\"}",
+          "values": "3x120"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "95m",
+          "alertname": "NomonRoundLost"
+        }
+      ]
+    },
+    {
+      "name": "NomonRoundLost fires",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_rounds{state=\"void\"}",
+          "values": "3x90 4x30"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "95m",
+          "alertname": "NomonRoundLost",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "warn",
+                "state": "void"
+              },
+              "exp_annotations": {
+                "summary": "A round ended without a result",
+                "runbook": "Round late"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "NomonRoundLost names the host",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_rounds{state=\"void\"}",
+          "values": "3x90 4x30"
+        },
+        {
+          "series": "nomon_round_lost_host{host=\"deb.debian.org\",status=\"503\"}",
+          "values": "_x90 7x30"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "95m",
+          "alertname": "NomonRoundLost",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "warn",
+                "state": "void"
+              },
+              "exp_annotations": {
+                "summary": "A round ended without a result: deb.debian.org did not give a file of the draw, status 503",
+                "runbook": "Round late"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "NomonHostFailures is quiet",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_jobs_total{code=\"I_TIMEOUT\"}",
+          "values": "0+199x1455"
+        },
+        {
+          "series": "nomon_jobs_total{code=\"ok\"}",
+          "values": "0+9801x1455"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "1455m",
+          "alertname": "NomonHostFailures"
+        }
+      ]
+    },
+    {
+      "name": "NomonHostFailures fires",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_jobs_total{code=\"I_TIMEOUT\"}",
+          "values": "0+201x1455"
+        },
+        {
+          "series": "nomon_jobs_total{code=\"ok\"}",
+          "values": "0+9799x1455"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "1455m",
+          "alertname": "NomonHostFailures",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "warn"
+              },
+              "exp_annotations": {
+                "summary": "More than 2% of the runs failed because of our machine",
+                "runbook": "Our machine fails jobs"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "NomonHostFailing is quiet",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_jobs_total{code=\"I_TIMEOUT\"}",
+          "values": "0+999x1455"
+        },
+        {
+          "series": "nomon_jobs_total{code=\"ok\"}",
+          "values": "0+9001x1455"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "1455m",
+          "alertname": "NomonHostFailing"
+        }
+      ]
+    },
+    {
+      "name": "NomonHostFailing fires",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_jobs_total{code=\"I_TIMEOUT\"}",
+          "values": "0+1001x1455"
+        },
+        {
+          "series": "nomon_jobs_total{code=\"ok\"}",
+          "values": "0+8999x1455"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "1455m",
+          "alertname": "NomonHostFailing",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "page"
+              },
+              "exp_annotations": {
+                "summary": "More than 10% of the runs failed because of our machine",
+                "runbook": "Our machine fails jobs"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "NomonNotUnderstood is quiet",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_not_understood_total{code=\"not_understood\"}",
+          "values": "0x100"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "70m",
+          "alertname": "NomonNotUnderstood"
+        }
+      ]
+    },
+    {
+      "name": "NomonNotUnderstood fires",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_not_understood_total{code=\"not_understood\"}",
+          "values": "0x60 1x40"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "70m",
+          "alertname": "NomonNotUnderstood",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "warn"
+              },
+              "exp_annotations": {
+                "summary": "Our reader stumbled at one place over three or more packages of a round",
+                "runbook": "A source is not understood"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "NomonNothingUnderstood is quiet",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_not_understood_total{code=\"nothing_understood\"}",
+          "values": "0x100"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "70m",
+          "alertname": "NomonNothingUnderstood"
+        }
+      ]
+    },
+    {
+      "name": "NomonNothingUnderstood fires",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_not_understood_total{code=\"nothing_understood\"}",
+          "values": "0x60 1x40"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "70m",
+          "alertname": "NomonNothingUnderstood",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "page"
+              },
+              "exp_annotations": {
+                "summary": "Our reader stumbled over all that a source had for a round",
+                "runbook": "A source is not understood"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "NomonDiskLow is quiet",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_disk_free_ratio",
+          "values": "0.2x15"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "15m",
+          "alertname": "NomonDiskLow"
+        }
+      ]
+    },
+    {
+      "name": "NomonDiskLow fires",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_disk_free_ratio",
+          "values": "0.199x15"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "15m",
+          "alertname": "NomonDiskLow",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "warn"
+              },
+              "exp_annotations": {
+                "summary": "Less than 20% of the disk is free",
+                "runbook": "Disk is full"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "NomonDiskFull is quiet",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_disk_free_ratio",
+          "values": "0.1x15"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "15m",
+          "alertname": "NomonDiskFull"
+        }
+      ]
+    },
+    {
+      "name": "NomonDiskFull fires",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_disk_free_ratio",
+          "values": "0.099x15"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "15m",
+          "alertname": "NomonDiskFull",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "page"
+              },
+              "exp_annotations": {
+                "summary": "Less than 10% of the disk is free",
+                "runbook": "Disk is full"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "NomonKernelOld is quiet",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_kernel_current",
+          "values": "1x65"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "65m",
+          "alertname": "NomonKernelOld"
+        }
+      ]
+    },
+    {
+      "name": "NomonKernelOld fires",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_kernel_current",
+          "values": "0x65"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "65m",
+          "alertname": "NomonKernelOld",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "warn"
+              },
+              "exp_annotations": {
+                "summary": "A newer kernel is installed and does not run: restart the machine",
+                "runbook": "A critical hole in Wasmtime or the kernel"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "NomonKernelOverdue is quiet",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_kernel_current",
+          "values": "1x1205"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "1205m",
+          "alertname": "NomonKernelOverdue"
+        }
+      ]
+    },
+    {
+      "name": "NomonKernelOverdue fires",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_kernel_current",
+          "values": "0x1205"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "1205m",
+          "alertname": "NomonKernelOverdue",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "page"
+              },
+              "exp_annotations": {
+                "summary": "The newer kernel waits for 20 hours, and the limit is 24",
+                "runbook": "A critical hole in Wasmtime or the kernel"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "NomonRecorderQuiet is quiet",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_source_last_ok_seconds{source=\"s\"}",
+          "values": "21600x10"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "NomonRecorderQuiet"
+        }
+      ]
+    },
+    {
+      "name": "NomonRecorderQuiet fires",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_source_last_ok_seconds{source=\"s\"}",
+          "values": "21601x10"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "NomonRecorderQuiet",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "warn",
+                "source": "s"
+              },
+              "exp_annotations": {
+                "summary": "A source had no good run for six hours",
+                "runbook": "A recorder is quiet"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "NomonRecorderSilent is quiet",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_source_last_ok_seconds{source=\"s\"}",
+          "values": "86400x10"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "NomonRecorderSilent"
+        }
+      ]
+    },
+    {
+      "name": "NomonRecorderSilent fires",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_source_last_ok_seconds{source=\"s\"}",
+          "values": "86401x10"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "NomonRecorderSilent",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "page",
+                "source": "s"
+              },
+              "exp_annotations": {
+                "summary": "A source had no good run for a day",
+                "runbook": "A recorder is quiet"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "NomonMetricsOld is quiet",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_metrics_time_seconds",
+          "values": "-600+60x120"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "20m",
+          "alertname": "NomonMetricsOld"
+        }
+      ]
+    },
+    {
+      "name": "NomonMetricsOld fires",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_metrics_time_seconds",
+          "values": "-601+60x120"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "20m",
+          "alertname": "NomonMetricsOld",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "page"
+              },
+              "exp_annotations": {
+                "summary": "Nobody has written the metrics for ten minutes",
+                "runbook": "The metrics stand still"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "NomonRecorderWatchOld is quiet",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_watch_time_seconds",
+          "values": "-7200+60x240"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "130m",
+          "alertname": "NomonRecorderWatchOld"
+        }
+      ]
+    },
+    {
+      "name": "NomonRecorderWatchOld fires",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_watch_time_seconds",
+          "values": "-7201+60x240"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "130m",
+          "alertname": "NomonRecorderWatchOld",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "warn"
+              },
+              "exp_annotations": {
+                "summary": "The check of the recorders has not run for two hours",
+                "runbook": "The metrics stand still"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "NomonMetricsOld fires when there are no metrics at all",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "other",
+          "values": "0x20"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "20m",
+          "alertname": "NomonMetricsOld",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "page"
+              },
+              "exp_annotations": {
+                "summary": "Nobody has written the metrics for ten minutes",
+                "runbook": "The metrics stand still"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "NomonWeightsMissing fires for a mechanism that never got weights",
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "nomon_weight_age_blocks{hotkey=\"h\",mechanism=\"0\"}",
+          "values": "+Inf +Inf +Inf +Inf +Inf +Inf +Inf +Inf +Inf +Inf +Inf"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "NomonWeightsMissing",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "page",
+                "hotkey": "h",
+                "mechanism": "0"
+              },
+              "exp_annotations": {
+                "summary": "The last weights are more than four tempos old",
+                "runbook": "Weights are old"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

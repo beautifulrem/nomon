@@ -91,10 +91,23 @@ def test_the_order_follows_the_hash_and_not_the_list():
     assert order(rows, "ce" * 32) != drawn
 
 
-@pytest.mark.parametrize("wrong", ["", "0x" + BLOCK, BLOCK.upper(), None])
+@pytest.mark.parametrize("wrong", ["", "0x" + BLOCK, BLOCK.upper(), BLOCK[:-1], None, 123])
 def test_without_a_block_hash_nothing_is_drawn(wrong):
     with pytest.raises(ValueError, match="block hash"):
         order(supply(), wrong)
+    with pytest.raises(ValueError, match="block hash"):
+        sample_offset(wrong, "huggingface:a", "ab" * 20, 3 * P["sample_bytes"], P)
+
+
+def test_selection_is_a_pure_function_of_block_hash_and_candidates():
+    rows = supply()
+    snapshot = [dict(r) for r in rows]
+    drawn_a, state_a, asked_a = walk(rows)
+    assert rows == snapshot
+    shuffled = [dict(r) for r in rows]
+    random.Random(99).shuffle(shuffled)
+    drawn_b, state_b, asked_b = walk(shuffled)
+    assert (drawn_a, state_a, asked_a) == (drawn_b, state_b, asked_b)
 
 
 def test_a_listed_subnet_is_one_project_and_its_model_is_drawn():

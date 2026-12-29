@@ -1,0 +1,9 @@
+# Pauses of new code from outside, by domain (SEC-05). Nobody needs a key for one: whoever may merge adds a row, and it is
+# public with that commit. The last good weights stay, and every other domain goes on. docs/monitoring.md says how.
+#
+#     uv run --locked python -m nomon.pause testnet --domains weights --hours 24 --reason "..."   adds a row
+#     uv run --locked python -m nomon.pause testnet                                               says what holds now
+#
+# from_block, until_block   the pause holds from the first of the two up to the one before the second: 72 hours at most
+# incident                  the public report. A second pause of the same domain is refused without it
+# Nothing is taken out of this file: it is also the list of all pauses that there ever were.

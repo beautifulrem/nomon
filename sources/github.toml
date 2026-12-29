@@ -1,0 +1,87 @@
+# GitHub, releases of a fixed list of projects. The recorder obeys [ask] and [projects] and does not start without the rest (LAW-01).
+domain = "native"
+read_on = 2026-12-25
+takes = "Of each project below the newest 15 releases: number, times, and address, size and hash of the one file for arm64 Linux. For a new version also licence and age of the repository"
+doubts = [
+    "A file can be replaced after publication, unless the release is marked `immutable`. We note size and SHA-256 at first sight and refuse a file whose bytes changed",
+    "Files are often added some minutes or hours after the release: in 170 of 926 recorded releases. The time of the file then counts",
+    "GitHub asks for webhooks instead of repeated questions. Only the owner of a repository can set one up",
+    "For files older than June 2025 GitHub states no hash",
+    "The Acceptable Use Policies name research and archives as uses of public information. Neither they nor the API terms forbid ours, but they do not name it",
+]
+
+[ask]
+origins = ["https://api.github.com"]
+every_minutes = 60
+pause_ms = 1000
+most_requests = 55 # GitHub allows 60 an hour for one address without an account; an unchanged reply counts too
+most_bytes = 20_000_000
+most_seconds = 60
+
+[published]
+from = "`published_at` of the release, or `created_at` of the file if that is later. Both are set by GitHub"
+
+[files]
+origins = ["https://github.com/"]
+waits_seconds = [5, 30, 120, 240] # before each new try when the host is busy or silent
+canaries = [ # a small release file of GitHub's own program, and one of another project. If one comes and a package does not, the fault is the package's
+    "https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_checksums.txt",
+    "https://github.com/BurntSushi/ripgrep/releases/download/14.1.1/ripgrep-14.1.1-x86_64-unknown-linux-musl.tar.gz.sha256",
+]
+store = "yes: what the interface says about a release. The files under the licence of each project"
+pass_on = "yes, under the licence of each project"
+why = "All projects are free software. Their notices must stay with the files"
+
+[[terms]]
+address = "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service"
+says = "Section H: the interface may be used for data collection, but not excessively, not for spam, and tokens must not be shared to get around the limits"
+
+[[terms]]
+address = "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+says = "60 requests an hour for one address without an account. After status 403 or 429 wait as `retry-after` or `x-ratelimit-reset` says"
+
+[[terms]]
+address = "https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api"
+says = "One request after the other; conditional requests are free only with an account"
+
+[[terms]]
+address = "https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies"
+says = "Sections 4, 7 and 9: no undue load and no spam. What comes through the interface is not scraping"
+
+# `file` is the whole name of the file that stands for the project: the build for arm64 Linux that the domain study took.
+# `licence` only where GitHub cannot name it, as the project's own files say it.
+[projects]
+"BurntSushi/ripgrep" = { file = 'ripgrep-[\d.]+-aarch64-unknown-linux-gnu\.tar\.gz' }
+"VictoriaMetrics/VictoriaMetrics" = { file = 'victoria-metrics-linux-arm64-v[\d.]+\.tar\.gz' }
+"aquasecurity/trivy" = { file = 'trivy_[\d.]+_Linux-ARM64\.tar\.gz' }
+"astral-sh/ruff" = { file = 'ruff-aarch64-unknown-linux-gnu\.tar\.gz' }
+"astral-sh/uv" = { file = 'uv-aarch64-unknown-linux-gnu\.tar\.gz' }
+"biomejs/biome" = { file = 'biome-linux-arm64' }
+"caddyserver/caddy" = { file = 'caddy_[\d.]+_linux_arm64\.tar\.gz' }
+"casey/just" = { file = 'just-[\d.]+-aarch64-unknown-linux-musl\.tar\.gz' }
+"cli/cli" = { file = 'gh_[\d.]+_linux_arm64\.tar\.gz' }
+"dandavison/delta" = { file = 'delta-[\d.]+-aarch64-unknown-linux-gnu\.tar\.gz' }
+"denoland/deno" = { file = 'deno-aarch64-unknown-linux-gnu\.zip' }
+"derailed/k9s" = { file = 'k9s_Linux_arm64\.tar\.gz' }
+"etcd-io/etcd" = { file = 'etcd-v[\d.]+-linux-arm64\.tar\.gz' }
+"fish-shell/fish-shell" = { file = 'fish-[\d.]+-linux-aarch64\.tar\.xz', licence = "GPL-2.0-only AND LGPL-2.0-only AND MIT AND PSF-2.0" }
+"gohugoio/hugo" = { file = 'hugo_[\d.]+_linux-arm64\.tar\.gz' }
+"golangci/golangci-lint" = { file = 'golangci-lint-[\d.]+-linux-arm64\.tar\.gz' }
+"goreleaser/goreleaser" = { file = 'goreleaser_Linux_arm64\.tar\.gz' }
+"grafana/loki" = { file = 'loki-linux-arm64\.zip' }
+"helix-editor/helix" = { file = 'helix-[\d.]+-aarch64-linux\.tar\.xz' }
+"jesseduffield/lazygit" = { file = 'lazygit_[\d.]+_linux_arm64\.tar\.gz' }
+"junegunn/fzf" = { file = 'fzf-[\d.]+-linux_arm64\.tar\.gz' }
+"neovim/neovim" = { file = 'nvim-linux-arm64\.tar\.gz', licence = "Apache-2.0 AND Vim" }
+"nushell/nushell" = { file = 'nu-[\d.]+-aarch64-unknown-linux-gnu\.tar\.gz' }
+"prometheus/prometheus" = { file = 'prometheus-[\d.]+\.linux-arm64\.tar\.gz' }
+"rclone/rclone" = { file = 'rclone-v[\d.]+-linux-arm64\.zip' }
+"restic/restic" = { file = 'restic_[\d.]+_linux_arm64\.bz2' }
+"sharkdp/bat" = { file = 'bat-v[\d.]+-aarch64-unknown-linux-gnu\.tar\.gz' }
+"sharkdp/fd" = { file = 'fd-v[\d.]+-aarch64-unknown-linux-gnu\.tar\.gz' }
+"starship/starship" = { file = 'starship-aarch64-unknown-linux-musl\.tar\.gz' }
+"syncthing/syncthing" = { file = 'syncthing-linux-arm64-v[\d.]+\.tar\.gz' }
+"traefik/traefik" = { file = 'traefik_v[\d.]+_linux_arm64\.tar\.gz' }
+"typst/typst" = { file = 'typst-aarch64-unknown-linux-musl\.tar\.xz' }
+"zed-industries/zed" = { file = 'zed-linux-aarch64\.tar\.gz', licence = "GPL-3.0-or-later" }
+"zellij-org/zellij" = { file = 'zellij-aarch64-unknown-linux-gnu\.tar\.gz' }

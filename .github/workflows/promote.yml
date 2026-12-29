@@ -1,0 +1,82 @@
+# Lets a signed release go to the next network (REL-04). It takes the digest of a release and not a branch, checks what
+# deploy/promote.py checks, and builds nothing. The run itself is the record: GitHub keeps it as a deployment to the
+# network, with the digest in its name. It installs nothing on a validator; that is deploy/upgrade.py.
+#
+# Only the owner starts it. The owner also has to make the environments `testnet` and `mainnet` in the settings of the
+# repository, with a required reviewer: GitHub makes a missing one by itself, without any rule.
+name: promote
+
+on:
+  workflow_dispatch:
+    inputs:
+      digest:
+        description: Digest of the release, 64 hex digits
+        required: true
+        type: string
+      network:
+        description: Where it goes
+        required: true
+        type: choice
+        options: [testnet, mainnet]
+      exception:
+        description: Only for a security fix that cannot wait seven days, the reason
+        required: false
+        type: string
+
+run-name: ${{ inputs.digest }} to ${{ inputs.network }}
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  promote:
+    if: github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    name: check the digest for ${{ inputs.network }}
+    environment: ${{ inputs.network }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: read # what was seen on the network before
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          version: 2026.12.4
+          sha256: "afd33f0ecd6682a1760541af388d3b3edb005b7b225193af87221cba0bc45128"
+          install_args: uv
+          cache: false
+      - name: Find the release with this digest and check it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DIGEST: ${{ inputs.digest }}
+          NETWORK: ${{ inputs.network }}
+          EXCEPTION: ${{ inputs.exception }}
+        run: |
+          before=localnet
+          [ "$NETWORK" = testnet ] || before=testnet
+          issue=$(python3 -c 'import sys, tomllib; print(tomllib.load(open("deploy/looks.toml", "rb"))[sys.argv[1]])' "$before")
+          [[ "$issue" =~ ^[1-9][0-9]*$ ]] || { echo "set the $before issue in deploy/looks.toml" && exit 1; }
+          gh api --paginate "repos/$GH_REPO/issues/$issue/timeline?per_page=100" --jq '.[]' >"$RUNNER_TEMP/looks.jsonl"
+          for tag in $(gh release list --limit 100 --json tagName --jq '.[].tagName'); do
+            folder="$RUNNER_TEMP/$tag"
+            gh release download "$tag" --pattern SHA256SUMS --dir "$folder" || continue
+            [ "$(sha256sum <"$folder/SHA256SUMS")" = "$DIGEST  -" ] || continue
+            gh release download "$tag" --dir "$folder" --clobber
+            uv run --locked --no-dev deploy/promote.py "$folder" --signers allowed_signers --digest "$DIGEST" \
+              --to "$NETWORK" --looks "$RUNNER_TEMP/looks.jsonl" --owner "$GITHUB_REPOSITORY_OWNER" \
+              --exception "$EXCEPTION" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit
+          done
+          echo "no release has the digest $DIGEST"
+          exit 1

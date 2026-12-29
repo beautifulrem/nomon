@@ -1,0 +1,18 @@
+{"job": "burn", "at_once": 1, "turn": 0, "rows": [{"code": "ok", "compile_ms": 4, "run_ms": 7089, "cpu_us": 7085787, "wall_ms": 7101}]}
+{"job": "burn", "at_once": 2, "turn": 0, "rows": [{"code": "ok", "compile_ms": 7, "run_ms": 6899, "cpu_us": 6852987, "wall_ms": 6914}, {"code": "ok", "compile_ms": 6, "run_ms": 6925, "cpu_us": 6860715, "wall_ms": 6943}]}
+{"job": "pack", "at_once": 1, "turn": 0, "rows": [{"code": "ok", "compile_ms": 897, "run_ms": 35503, "cpu_us": 36923547, "wall_ms": 37352}]}
+{"job": "pack", "at_once": 2, "turn": 0, "rows": [{"code": "ok", "compile_ms": 1475, "run_ms": 58251, "cpu_us": 59401200, "wall_ms": 61507}, {"code": "ok", "compile_ms": 1489, "run_ms": 58347, "cpu_us": 59533790, "wall_ms": 61578}]}
+{"job": "unpack", "at_once": 1, "turn": 0, "rows": [{"code": "ok", "compile_ms": 222, "run_ms": 2121, "cpu_us": 2626403, "wall_ms": 2998}]}
+{"job": "unpack", "at_once": 2, "turn": 0, "rows": [{"code": "ok", "compile_ms": 368, "run_ms": 3935, "cpu_us": 4787892, "wall_ms": 5497}, {"code": "ok", "compile_ms": 351, "run_ms": 3918, "cpu_us": 4783210, "wall_ms": 5476}]}
+{"job": "burn", "at_once": 2, "turn": 1, "rows": [{"code": "ok", "compile_ms": 4, "run_ms": 7173, "cpu_us": 6860039, "wall_ms": 7188}, {"code": "ok", "compile_ms": 5, "run_ms": 7112, "cpu_us": 6865539, "wall_ms": 7126}]}
+{"job": "burn", "at_once": 1, "turn": 1, "rows": [{"code": "ok", "compile_ms": 3, "run_ms": 7082, "cpu_us": 7084935, "wall_ms": 7092}]}
+{"job": "pack", "at_once": 2, "turn": 1, "rows": [{"code": "ok", "compile_ms": 1470, "run_ms": 58024, "cpu_us": 59436722, "wall_ms": 61263}, {"code": "ok", "compile_ms": 1471, "run_ms": 58025, "cpu_us": 59507301, "wall_ms": 61277}]}
+{"job": "pack", "at_once": 1, "turn": 1, "rows": [{"code": "ok", "compile_ms": 894, "run_ms": 35691, "cpu_us": 37108016, "wall_ms": 37538}]}
+{"job": "unpack", "at_once": 2, "turn": 1, "rows": [{"code": "ok", "compile_ms": 358, "run_ms": 3981, "cpu_us": 4820057, "wall_ms": 5535}, {"code": "ok", "compile_ms": 354, "run_ms": 3973, "cpu_us": 4816669, "wall_ms": 5525}]}
+{"job": "unpack", "at_once": 1, "turn": 1, "rows": [{"code": "ok", "compile_ms": 222, "run_ms": 2095, "cpu_us": 2602207, "wall_ms": 2959}]}
+{"job": "burn", "at_once": 1, "turn": 2, "rows": [{"code": "ok", "compile_ms": 3, "run_ms": 7087, "cpu_us": 7082877, "wall_ms": 7098}]}
+{"job": "burn", "at_once": 2, "turn": 2, "rows": [{"code": "ok", "compile_ms": 4, "run_ms": 6933, "cpu_us": 6859758, "wall_ms": 6947}, {"code": "ok", "compile_ms": 7, "run_ms": 6920, "cpu_us": 6855610, "wall_ms": 6936}]}
+{"job": "pack", "at_once": 1, "turn": 2, "rows": [{"code": "ok", "compile_ms": 897, "run_ms": 35410, "cpu_us": 36821930, "wall_ms": 37260}]}
+{"job": "pack", "at_once": 2, "turn": 2, "rows": [{"code": "ok", "compile_ms": 1495, "run_ms": 57489, "cpu_us": 59271181, "wall_ms": 60749}, {"code": "ok", "compile_ms": 1491, "run_ms": 57653, "cpu_us": 59309192, "wall_ms": 60887}]}
+{"job": "unpack", "at_once": 1, "turn": 2, "rows": [{"code": "ok", "compile_ms": 222, "run_ms": 2121, "cpu_us": 2625717, "wall_ms": 2988}]}
+{"job": "unpack", "at_once": 2, "turn": 2, "rows": [{"code": "ok", "compile_ms": 435, "run_ms": 4023, "cpu_us": 4716908, "wall_ms": 5684}, {"code": "ok", "compile_ms": 534, "run_ms": 3918, "cpu_us": 4750005, "wall_ms": 5637}]}

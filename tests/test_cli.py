@@ -1,21 +1,24 @@
 import getpass
 import hashlib
 import re
+from dataclasses import replace
 from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from bittensor._transport.contract import CallBytes
 from bittensor.sp_core import Keypair
 
 from nomon import cli
-from nomon.chain import NOBODY, Chain, open_seal
+from nomon.chain import ENVELOPE, Chain, open_seal
 from nomon.preferences import Log
+from nomon.versions import versions
 from spec.codes import CODES, Refused
 from spec.entries import drand_time, open_claim
 from spec.formats import digest, dump
-from spec.formats import load as load_file
 from spec.params import load, names
 from tests.test_chain import ALICE, GENESIS, NOW, ROUND, Link
+from tests.test_stakes import Stakes, remark
 
 P = load("localnet")
 FIRST, ADDRESS = 640, "https://example.org/codec/7"
@@ -149,7 +152,7 @@ def test_a_new_season_gives_a_new_place(chain, link, folder):
 def command(chain, folder, monkeypatch):
     """`nomon submit` as a miner types it, on a chain of our own and with a wallet that only has an address."""
     monkeypatch.setattr(cli, "Chain", lambda network: chain)
-    monkeypatch.setattr(cli, "load", lambda network: P)
+    monkeypatch.setattr(cli, "versions", lambda network: versions("localnet"))
     monkeypatch.setattr(cli.bt, "Wallet", lambda **given: WALLET if given["name"] == "miner" else Missing())
 
     def run(*words):
@@ -206,13 +209,80 @@ def test_the_command_ends_with_2_when_it_cannot_start(command, folder, link, cap
 # --- A preference ---
 
 
-@pytest.fixture
-def staker(chain, link, tmp_path, monkeypatch):
-    """`nomon prefer` as a staker types it, with real wallet files that hold development keys."""
-    link.query_batch = lambda item, params, block: [HOTKEY_OF.get(account, NOBODY) for (account,) in params]
-    link.runtime = lambda method, params, block: {}  # nobody has stake
+@pytest.mark.parametrize(("block", "margin"), [(CUTOFF - 1, 10_000), (CUTOFF, 12_000)])
+def test_an_entry_is_made_by_the_rules_of_its_round(chain, link, folder, monkeypatch, block, margin):
+    """The release has the rules of round 2 already. Until the cutoff of round 1, an entry follows the older ones."""
+    (first,) = versions("localnet")
+    later = replace(first, number=2, from_round=2, p=P | {"margin_ppm": 12_000})
+    seen = []
     monkeypatch.setattr(cli, "Chain", lambda network: chain)
-    monkeypatch.setattr(cli, "load", lambda network: P)
+    monkeypatch.setattr(cli, "versions", lambda network: (first, later))
+    monkeypatch.setattr(cli, "submit", lambda chain, p, *_: seen.append(p["margin_ppm"]))
+    monkeypatch.setattr(
+        cli.sys, "argv", ["nomon", "submit", str(folder), ADDRESS, "--network", "testnet", "--wallet", "w"]
+    )
+    link.finalized_block = block
+    assert cli.main() == 0 and seen == [margin]
+
+
+class Desk(Stakes):
+    """An endpoint that takes a remark and shows it three blocks later."""
+
+    def __init__(self):
+        super().__init__()
+        self.rows, self.positions, self.owners, self.rounding, self.delay = [], {}, {}, 0, NOW - START
+
+    def _positions(self, block):
+        return self.positions
+
+    def compose(self, call):
+        return CallBytes(call.params["remark"], 1)  # the type of the SDK, which is no bytes
+
+    def runtime(self, method, params, block=None):
+        if method == ("TransactionPaymentCallApi", "query_call_info"):
+            return {"weight": {"ref_time": 16_000}, "partial_fee": 21_000 + params[1] - ENVELOPE}
+        if method == ("TransactionPaymentCallApi", "query_weight_to_fee"):
+            return params[0]["ref_time"]
+        return super().runtime(method, params, block)
+
+    def estimate_weight(self, call, *, address):
+        return {"ref_time": 35_000 if address == COLDKEY else 0}  # of the call and of what checks the signature
+
+    def prepare_call(self, call, address, period):
+        assert call.function == "remark_with_event"
+        era = {"period": period, "current": self.finalized_block}
+        return SimpleNamespace(call=call, address=address, era=era, payload=b"to sign")
+
+    def submit_signature(self, unsigned, signature):
+        assert Keypair(ss58_address=unsigned.address).verify(unsigned.payload, signature)
+        self.sent.append(unsigned.era["period"])
+        if self.lands:
+            text = unsigned.call.params["remark"]
+            said = remark("0x" + text.hex())
+            self.remarks.append((self.finalized_block + 3, unsigned.address, text.decode(), {"call": said}))
+        if self.answer:
+            raise self.answer
+        return SimpleNamespace(success=True, message="Success", data={}, extrinsic_id=None)
+
+
+@pytest.fixture
+def desk(chain, monkeypatch):
+    desk = Desk()
+
+    def sleep(_):
+        desk.finalized_block += 1
+
+    monkeypatch.setattr(chain, "connect", lambda _: desk)
+    monkeypatch.setattr(chain, "clock", lambda: START + 12 * (desk.finalized_block - 1_000))
+    monkeypatch.setattr(chain, "sleep", sleep)
+    return desk
+
+
+@pytest.fixture
+def staker(chain, desk, tmp_path, monkeypatch):
+    """`nomon prefer` as a staker types it, with real wallet files that hold development keys."""
+    monkeypatch.setattr(cli, "Chain", lambda network: chain)
+    monkeypatch.setattr(cli, "versions", lambda network: versions("localnet"))
     for name, public in (("bob", "//Bob"), ("mixed", "//Eve")):
         wallet = cli.bt.Wallet(name=name, path=str(tmp_path))
         wallet.coldkey_file.set_keypair(Keypair.create_from_uri("//Bob"), encrypt=False)
@@ -227,91 +297,114 @@ def staker(chain, link, tmp_path, monkeypatch):
 
 
 COLDKEY = Keypair.create_from_uri("//Bob").ss58_address
-HOTKEY_OF: dict[str, str] = {}
 # The head is block 1,000, in season 0 of a local chain, which goes from block 640 to block 2,799.
 TEXT = (
     f"nomon preference 1\nnetwork {GENESIS[2:]}\nnetuid 7\nnonce 1000\nuntil 2799\nnative 600000\nandroid 0\nweights 1"
 )
+SHOWN = (
+    f"Network testnet, genesis {GENESIS}, subnet 7. Coldkey {COLDKEY}.\nThe fee is about 0.{40_000 + len(TEXT):09} TAO."
+)
 
 
-def test_a_preference_is_shown_before_anything_is_signed(staker, tmp_path, capsys, monkeypatch):
+def test_a_preference_is_shown_before_anything_is_signed(staker, desk, tmp_path, capsys, monkeypatch):
     monkeypatch.setattr(cli.bt.Wallet, "coldkey", property(lambda _: pytest.fail("the coldkey was opened")))
     before = sorted(tmp_path.rglob("*"))
     assert staker("native=600000", "weights=1") == 0
     said = capsys.readouterr()
-    assert said.out.startswith(TEXT + "\n\n") and COLDKEY in said.out and "from season 1 on" in said.out
-    assert ("Nothing was signed" in said.out, said.err, sorted(tmp_path.rglob("*"))) == (True, "", before)
+    assert said.out.startswith(f"{TEXT}\n\n{SHOWN}\n") and "from season 1 on" in said.out
+    assert "Nothing was signed" in said.out and f"0x{TEXT.encode().hex()}\n" in said.out
+    assert (said.err, desk.sent, sorted(tmp_path.rglob("*"))) == ("", [], before)
 
 
-def test_a_signed_preference_is_what_a_validator_takes(staker, chain, link, tmp_path, capsys):
-    assert staker("native=600000", "weights=1", "--out", str(tmp_path / "signed.json")) == 0
-    assert "Nothing was sent" in capsys.readouterr().out
-    signed = load_file("signed", (tmp_path / "signed.json").read_bytes(), P["max_preference_bytes"])
-    assert (signed["text"], signed["coldkey"], link.sent) == (TEXT, COLDKEY, [])
-    assert Log(chain.network, P).take(chain, chain.head(), signed)["block"] == 1_000
+@pytest.mark.parametrize("answer", [None, TimeoutError("no answer"), cli.bt.BittensorError("connection lost")])
+def test_a_preference_that_was_sent_is_what_every_validator_reads(staker, chain, desk, capsys, monkeypatch, answer):
+    """What the endpoint says about it does not matter. Only a final block does."""
+    desk.answer, unlock = answer, cli.bt.Wallet.coldkey
+
+    def show_first(wallet):
+        assert SHOWN in capsys.readouterr().out
+        return unlock.fget(wallet)  # type: ignore[union-attr]
+
+    monkeypatch.setattr(cli.bt.Wallet, "coldkey", property(show_first))
+    assert staker("native=600000", "weights=1", "--send") == 0
+    assert "on chain since block 1003" in capsys.readouterr().out and len(desk.sent) == 1
+    (entry,) = Log(chain.network, P).take_remarks(chain, chain.block(1_003))
+    assert (entry["text"], entry["coldkey"], entry["origin"]) == (TEXT, COLDKEY, "remark")
+
+
+def test_a_preference_that_got_lost_is_not_sent_again(staker, desk, capsys):
+    desk.lands, desk.answer = False, TimeoutError("no answer")
+    assert staker("native=1", "--send") == 1
+    said = capsys.readouterr()
+    assert said.err.startswith("I_CHAIN: the remark is not on chain") and "since block" not in said.out
+    assert (len(desk.sent), desk.finalized_block) == (1, 1_015)  # the last block in which it could have come
+
+
+def test_a_chain_that_falls_silent_after_the_signature_left_is_named(staker, chain, desk, capsys, monkeypatch):
+    def silent(_):
+        monkeypatch.setattr(chain, "connect", lambda _: pytest.fail("not reached"))
+        raise Refused("I_CHAIN", "no endpoint")
+
+    monkeypatch.setattr(chain, "sleep", silent)
+    assert staker("native=1", "--send") == 1
+    assert "it was sent. Look for it in the blocks 1001 to 1015" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize(
     ("words", "wallet", "code"),
     [
         (["native=600000", "weights=400001"], "bob", "P_SHARES"),
+        (["native=600000", "native=1"], "bob", "P_FORMAT"),
         (["firmware=1"], "bob", "P_DOMAIN"),
         (["native=-1"], "bob", "P_FORMAT"),
         (["native=1"], "mixed", "P_SIGNATURE"),  # its public file names another key than the one that signs
         (["native=1", "hotkey"], "bob", "P_HOTKEY"),
+        (["native=1", "elsewhere"], "bob", "I_CHAIN"),  # the endpoint is one of another network
     ],
 )
-def test_a_preference_that_would_be_refused_is_not_written(staker, tmp_path, capsys, monkeypatch, words, wallet, code):
+def test_a_preference_that_would_be_refused_is_not_sent(staker, desk, capsys, words, wallet, code):
     if words[-1] == "hotkey":
-        words.pop()
-        monkeypatch.setitem(HOTKEY_OF, COLDKEY, ALICE)
-    assert staker(*words, "--out", str(tmp_path / "signed.json"), wallet=wallet) == 1
-    assert capsys.readouterr().err.split(":")[0].strip() == code
-    assert not (tmp_path / "signed.json").exists()
+        desk.owners = {COLDKEY: ALICE}
+    if words[-1] == "elsewhere":
+        desk.genesis = "0x" + "2f" * 32
+    words = [word for word in words if "=" in word]
+    assert staker(*words, "--send", wallet=wallet) == 1
+    assert (capsys.readouterr().err.split(":")[0].strip(), desk.sent) == (code, [])
 
 
-def test_a_preference_needs_a_named_wallet_and_a_new_file(staker, tmp_path, capsys, monkeypatch):
-    out = tmp_path / "signed.json"
-    out.write_text("an older one")
-    assert staker("native=1", "--out", str(out)) == 2  # never written over
+def test_a_preference_needs_a_wallet_that_opens(staker, desk, tmp_path, capsys, monkeypatch):
     assert staker("native=1", wallet="nobody") == 2
     bob = cli.bt.Wallet(name="bob", path=str(tmp_path)).coldkey_file
     bob.set_keypair(Keypair.create_from_uri("//Bob"), encrypt=True, overwrite=True, password="right")
     monkeypatch.setattr(getpass, "getpass", lambda *_: "wrong")
-    assert staker("native=1", "--out", str(tmp_path / "new.json")) == 2
+    assert staker("native=1", "--send") == 2
     assert "password" in capsys.readouterr().err
     monkeypatch.setattr(cli.sys, "argv", ["nomon", "prefer", "native=1", "--network", "testnet"])
     for call in (cli.main, lambda: staker("native"), lambda: staker()):
         with pytest.raises(SystemExit) as e:
             call()
         assert e.value.code == 2
-    assert (out.read_text(), (tmp_path / "new.json").exists()) == ("an older one", False)
+    assert desk.sent == []
 
 
-def test_prefer_rejects_existing_output_before_unlocking_coldkey(staker, tmp_path, monkeypatch):
-    out = tmp_path / "signed.json"
-    out.write_text("existing")
-    monkeypatch.setattr(cli.bt.Wallet, "coldkey", property(lambda _: pytest.fail("the coldkey was opened")))
-    assert staker("native=1", "--out", str(out)) == 2
-    assert out.read_text() == "existing"
+def test_a_preference_that_no_validator_would_read_is_not_made(staker, chain, desk, capsys):
+    """The first round reads the blocks of one round before its cutoff, and nothing earlier."""
+    chain.network["first_cutoff"], desk.finalized_block = 1_100 + P["round_blocks"], 1_099
+    assert staker("native=1") == 1
+    assert "too early" in capsys.readouterr().err
+    desk.finalized_block += 1
+    assert staker("native=1") == 0
 
 
-def test_prefer_rejects_duplicate_domains(staker, tmp_path, capsys):
-    out = tmp_path / "signed.json"
-    assert staker("native=600000", "native=500000", "--out", str(out)) == 1
-    assert capsys.readouterr().err.split(":")[0].strip() == "P_FORMAT"
-    assert not out.exists()
+@pytest.mark.parametrize(("block", "code"), [(2_800, "P_EXPIRED"), (2_790, "I_CHAIN")])
+def test_a_preference_that_comes_too_late_is_not_sent(staker, desk, capsys, monkeypatch, block, code):
+    """It is good until block 2,799, and the signature could still land in the 15 blocks after the head."""
+    unlock = cli.bt.Wallet.coldkey
 
+    def slowly(wallet):
+        desk.finalized_block = block  # while the user typed the password
+        return unlock.fget(wallet)  # type: ignore[union-attr]
 
-def test_prefer_rechecks_head_after_signing(staker, link, tmp_path, capsys, monkeypatch):
-    out = tmp_path / "signed.json"
-    real_coldkey = cli.bt.Wallet.coldkey
-
-    def slow_unlock(wallet):
-        link.finalized_block = 2_800  # past until=2799 while the user typed the password
-        return real_coldkey.fget(wallet)  # type: ignore[union-attr]
-
-    monkeypatch.setattr(cli.bt.Wallet, "coldkey", property(slow_unlock))
-    assert staker("native=1", "--out", str(out)) == 1
-    assert capsys.readouterr().err.split(":")[0].strip() == "P_EXPIRED"
-    assert not out.exists()
+    monkeypatch.setattr(cli.bt.Wallet, "coldkey", property(slowly))
+    assert staker("native=1", "--send") == 1
+    assert (capsys.readouterr().err.split(":")[0].strip(), desk.sent) == (code, [])

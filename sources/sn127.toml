@@ -1,0 +1,41 @@
+# Subnet 127 (ZILS): models that its validators accepted. The recorder obeys [ask] and does not start without the rest (LAW-01).
+domain = "weights"
+read_on = 2026-12-26
+takes = "Each new commitment on the subnet's chain (hash, repository, revision, block), the public list of accepted hashes once an hour, and for each newly accepted model address, size and hash of its weight files at Hugging Face"
+doubts = [
+    "The list of accepted models has no terms and comes from the server of one validator (RQ-03). It has no history: what we do not store is gone",
+    "The code of the subnet has no licence file. We describe the format of its commitments and copied nothing",
+    "Some of the models have no licence on their page. They are recorded without one and cannot become tasks",
+    "Nobody at the subnet has been asked yet",
+]
+
+[ask]
+origins = ["https://entrypoint-finney.opentensor.ai", "https://training.zils.ai", "https://huggingface.co"]
+every_minutes = 10 # the chain keeps only the newest commitment of each miner; the list is read once an hour
+pause_ms = 1200 # the chain's public servers allow one request in a second
+most_requests = 100
+most_bytes = 20_000_000
+most_seconds = 60
+most_keys = 1000 # commitments read in one question; a subnet has at most 256 miners
+list_every_minutes = 60 # for the list of accepted models
+
+[published]
+from = "The block of the commitment. Its time is counted from the block of our look before it, 12 seconds each"
+
+[files]
+origins = ["https://huggingface.co"]
+store = "The chain is public, and the files are kept as huggingface.toml says. For the list of accepted models nothing is stated: we keep each answer as proof of its time and pass on its hash only"
+pass_on = "yes, under the licence of each model"
+why = "The files are public at Hugging Face; nearly all pages declare apache-2.0, like the parent models"
+
+[[terms]]
+address = "https://guides.learnbittensor.org/learn/chain-rate-limits"
+says = "The foundation's public nodes allow one request in a second from one address; beyond that they answer with status 429"
+
+[[terms]]
+address = "https://www.bittensor.com/docs/guides/running-a-node"
+says = "Public servers are shared and limited; whoever has serious work should run a node"
+
+[[terms]]
+address = "https://huggingface.co/docs/hub/rate-limits"
+says = "As in huggingface.toml, where the files are"

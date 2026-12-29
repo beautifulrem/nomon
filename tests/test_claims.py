@@ -5,6 +5,7 @@
 
 import ast
 import http.client
+import json
 import re
 import sys
 import tomllib
@@ -35,8 +36,17 @@ KEYS = PROOFS | {
     "recorded",
     "contains",
 }
-# Pages whose numbers are claims. The public repository has no home page yet.
-PAGES = ["README.md", "docs/judges.md", *(["website/src/index.html"] if (ROOT / "website").exists() else [])]
+# Pages whose numbers are claims.
+PAGES = ["README.md", "docs/judges.md", "website/src/index.html"]
+PAPER = sorted(page.relative_to(ROOT).as_posix() for page in (ROOT / "paper/text").glob("*.typ"))
+# The paper names a number by its key and a table by its name, and so does a quote from it. The claim `constants` proves
+# each constant of the rules ("p."). A day ("due.") is that of the claim whose id follows.
+RESULT = re.compile(r'\bn\("(?!p\.|due\.)[^"]+"\)|\bdata\.(?:tables|plots)(?:\.at\("[^"]+"\)|\.\w+)')
+NUMBERS = json.loads((ROOT / "paper/numbers.json").read_text())
+# What the paper may type: names that hold a digit, sizes and keys. A formula may use 0, 1 and 2.
+NAMED = r"SHA-256|x86-64|arm64|\b[AEX]\d{1,2}\b"
+LAYOUT = r"\([\d.]+fr[^)]*\)|(?:size|height|gap): [\d.]+pt|numbers: \([\d, ]+\)|x: 14mm|depth: 1|counter\(heading\)\.update\(0\)"
+CODE = r'#?n\("[^"]*"\)|data\.[\w.]+(?:at\("[^"]*"\))?|#(?:import|include) "[^"]*"|`[^`]*`|"A\.1"|@[\w-]+|<[\w-]+>'
 # What looks like a number on a page and claims nothing: the clock of the home page.
 NO_CLAIM = ["05:40"]
 NUMBER = re.compile(r"(?<![\w.#/-])\d+(?:[.,]\d+)*")
@@ -466,10 +476,9 @@ def test_every_quote_stands_on_its_page():
         for name, claim in CLAIMS.items()
         for page, quotes in claim.get("quotes", {}).items()
         for quote in quotes
-        if page not in PAGES or quote not in (ROOT / page).read_text()
+        if page not in PAGES + PAPER or quote not in (ROOT / page).read_text()
     ]
-    # Only the home page may be missing, in the public repository.
-    assert [line for line in missing if (ROOT / "website").exists() or ": website/" not in line] == []
+    assert not missing
 
 
 def test_no_proof_is_an_address_that_is_never_opened():
@@ -479,21 +488,53 @@ def test_no_proof_is_an_address_that_is_never_opened():
     assert unopened == [], "open the address again, or let the claim say not yet"
 
 
-def uncovered(text: str, quotes: list[str]) -> list[str]:
+def uncovered(text: str, quotes: list[str], number: re.Pattern = NUMBER) -> list[str]:
     """Numbers in the text of a page that stand in none of the quotes."""
     spans = [found.span() for quote in [*quotes, *NO_CLAIM] for found in re.finditer(re.escape(quote), text)]
     spans += [found.span() for found in NO_TEXT.finditer(text)]
     return [
         found[0]
-        for found in NUMBER.finditer(text)
+        for found in number.finditer(text)
         if not any(start <= found.start() and found.end() <= end for start, end in spans)
     ]
 
 
-@pytest.mark.parametrize("page", PAGES)
-def test_every_number_on_a_page_belongs_to_a_claim(page):
+def typed(text: str) -> list[str]:
+    """Digits that somebody wrote into the text instead of a key of numbers.json."""
+    text = re.sub(f"{CODE}|{LAYOUT}|{NAMED}", "", text)
+    formulas = "".join(re.findall(r"\$[^$]*\$", text))
+    return re.findall(r"\d+", re.sub(r"\$[^$]*\$", "", text)) + re.findall(r"\b(?:[3-9]|\d{2,})\b", formulas)
+
+
+def without_claim(page: str, text: str) -> list[str]:
+    """Numbers on a page that belong to no claim. In the paper a digit that somebody typed belongs to none either."""
     quotes = [quote for claim in CLAIMS.values() for quote in claim.get("quotes", {}).get(page, [])]
-    assert uncovered((ROOT / page).read_text(), quotes) == []
+    return uncovered(text, quotes, RESULT) + typed(text) if page in PAPER else uncovered(text, quotes)
+
+
+@pytest.mark.parametrize("page", PAGES + PAPER)
+def test_every_number_on_a_page_belongs_to_a_claim(page):
+    text = (ROOT / page).read_text()
+    assert without_claim(page, text) == []
+    assert without_claim(page, f"{text}\n999 validators have paid.") == ["999"]
+
+
+def without_source(claim: dict) -> list[str]:
+    """Numbers in the sentence of a proven claim that stand neither on a page that it quotes nor in its receipt."""
+    quotes = [quote for page in claim.get("quotes", {}).values() for quote in page]
+    shown = [NUMBERS["values"][key] for quote in quotes for key in re.findall(r'\bn\("([^"]+)"\)', quote)]
+    tables = [
+        NUMBERS["tables"][name] for quote in quotes for name in re.findall(r'data\.tables\.(?:at\(")?([\w.]+)', quote)
+    ]
+    known = NUMBER.findall(" ".join([*quotes, *shown, *claim.get("contains", []), json.dumps(tables)]))
+    return [number for number in NUMBER.findall(claim["claim"]) if number not in known]
+
+
+def test_every_number_of_a_proven_claim_stands_in_its_source():
+    proven = {name: claim for name, claim in CLAIMS.items() if "not_yet" not in claim}
+    assert {name: left for name, claim in proven.items() if (left := without_source(claim))} == {}
+    changed = CLAIMS["proofs"]["claim"].replace("5%", "2%")
+    assert changed != CLAIMS["proofs"]["claim"] and without_source(CLAIMS["proofs"] | {"claim": changed}) == ["2"]
 
 
 def test_a_number_without_a_claim_is_found():
@@ -504,6 +545,12 @@ def test_a_number_without_a_claim_is_found():
         '<!-- revision 2026 --> <B WIDTH="7">bold</B>\n```sh\nhead -c 64 file\n```\n'
     )
     assert uncovered(text, ["41% smaller"]) == ["3,000", "2", "1.5", "100", "20", "35"]
+
+
+def test_a_result_of_the_paper_without_a_claim_is_found():
+    text = 'It needed #n("start.patch") less on #n("start.pairs") pairs, by #n("due.rounds"), #n("p.bets"), data.tables.at("false"), #power-plot(data.plots.power, 1)'
+    left = ['n("start.pairs")', 'data.tables.at("false")', "data.plots.power"]
+    assert uncovered(text, ['needed #n("start.patch") less'], RESULT) == left
 
 
 def test_the_main_numbers_come_from_their_claims():

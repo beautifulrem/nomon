@@ -1,0 +1,49 @@
+# PyPI, the Python package index. The recorder obeys [ask] and does not start without the rest (LAW-01).
+domain = "native"
+read_on = 2026-12-25
+takes = "The index of all projects with the number of their last change; the file list of each project that changed; and of each new version with a wheel for arm64 Linux its licence, addresses and times"
+doubts = [
+    "robots.txt tells crawlers not to read /simple/ and the JSON pages. Both are the documented interface for programs, and the Acceptable Use Policy says that collecting through the interface is not scraping",
+    "The API page prefers the RSS feeds for a look at what is new. They held 100 items, under 10 minutes, so one late look would lose updates. The index names every change",
+    "The page of a version names its authors and their mail addresses. We read licence, addresses of the project and times from it and store nothing else",
+    "Anybody can upload anything. Some projects state a closed licence, and the JSON page of a release keeps the metadata of its first uploaded file, so a wheel's own .dist-info/METADATA and .dist-info/licenses supply the licence when the page states none",
+    "The files of one release come one after the other. If we look in between, we note the last name of those that are there. 1 of 50 releases took longer than 5 minutes",
+]
+
+[ask]
+origins = ["https://pypi.org"]
+every_minutes = 60 # the index has 11 MB on the wire
+pause_ms = 200 # about 850 projects change in an hour; PyPI asks for one request after the other, spread over time
+most_requests = 4000
+most_bytes = 150_000_000
+most_seconds = 120
+
+[published]
+from = "`upload-time` of the file, set by PyPI"
+
+[files]
+origins = ["https://files.pythonhosted.org/packages/"]
+waits_seconds = [5, 30, 120, 240] # before each new try when the host is busy or silent
+canaries = [ # two small wheels of old projects. If one comes and another file does not, the fault is that file's
+    "https://files.pythonhosted.org/packages/ba/7b/5504f91c9c2733f693d7759e50ede5d27119d4da7e5836c46d3b5ff81d56/packaging-26.4-py3-none-any.whl",
+    "https://files.pythonhosted.org/packages/b7/ce/149a00dd41f10bc29e5921b496af8b574d8413afcd5e30dfa0ed46c2cc5e/six-1.17.0-py2.py3-none-any.whl",
+]
+store = "yes, under the licence of each package"
+pass_on = "yes, under the licence of each package"
+why = "Whoever uploads a package allows PyPI and its users to copy and pass it on. The licence of the content itself still counts for what we do with it"
+
+[[terms]]
+address = "https://docs.pypi.org/api/"
+says = "No fixed limit. One request after the other, an own name with a contact in the user agent, and ETag. New programs must not use XML-RPC, where the list of changes was"
+
+[[terms]]
+address = "https://docs.pypi.org/api/index-api/"
+says = "The PEP 691 JSON simple index and project pages carry `_last-serial` and, for every wheel, `size` and `hashes.sha256` at files.pythonhosted.org, which installers verify; PEP 740 attestations are optional"
+
+[[terms]]
+address = "https://policies.python.org/pypi.org/Terms-of-Service/"
+says = "In force since 2025-02-25. API Terms: requests that the PSF finds abusive or too frequent can end the access; nothing may be downloaded to send spam or to sell personal data. Content, point 4: whoever uploads lets the PSF and all other users reproduce and pass on the content, or uploads it under a licence that allows this to users and to any mirror"
+
+[[terms]]
+address = "https://policies.python.org/pypi.org/Acceptable-Use-Policy/"
+says = "Usage Limits: no fixed limits, but a use far above that of others may be slowed down or stopped, and automatic means must not put undue load on the servers. Collecting through the interface is not scraping. Data of people may be used only as the privacy policy of the PSF allows"

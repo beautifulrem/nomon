@@ -1,0 +1,3 @@
+# Replace both zeros with the issue numbers before the first promotion.
+localnet = 0
+testnet = 0

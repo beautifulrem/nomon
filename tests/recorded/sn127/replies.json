@@ -1,0 +1,260 @@
+{
+ "keys": [
+  "0xca407206ec1ab726b2636c4b145ac287419a60ae8b01e6dcaebd7317e43c69bf7f00a1fd5e61d2f1bae2fcddeab54b41d9e734d21b95903a54c25ea940da1460cc0444f42c4d665e013e",
+  "0xca407206ec1ab726b2636c4b145ac287419a60ae8b01e6dcaebd7317e43c69bf7f00671cbeb3467aab9994be7c99ea2306481a5d18d0dab067abd9d2d18af3dee1f8031c66d256c71063"
+ ],
+ "changes": [
+  [
+   "0xf0c365c3cf59d671eb72da0e7a4113c49f1f0515f462cdcf84e0f1d6045dfcbb",
+   "0x602cbea7a2010000"
+  ],
+  [
+   "0x26aa394eea5630e07c48ae0c9558cef702a5c1b19ab7a04f536c519aca4983ac",
+   "0xb26a9500"
+  ],
+  [
+   "0xca407206ec1ab726b2636c4b145ac287419a60ae8b01e6dcaebd7317e43c69bf7f00a1fd5e61d2f1bae2fcddeab54b41d9e734d21b95903a54c25ea940da1460cc0444f42c4d665e013e",
+   "0x00000000000000000061950008817a696c7362333a64332d6c6974653a316266316337646136666664646161303362613836303064396163613338633462663633303339643262636537653565616638313162636636313533376534643a343338313335663737393262636331616330316265346562333932343865323762353236613063623a6578616d706c650e2f7a696c732d6c6974652d7238"
+  ],
+  [
+   "0xca407206ec1ab726b2636c4b145ac287419a60ae8b01e6dcaebd7317e43c69bf7f00671cbeb3467aab9994be7c99ea2306481a5d18d0dab067abd9d2d18af3dee1f8031c66d256c71063",
+   "0x0000000000000000305d950008817a696c7362323a353736353633613066323439653865653166313930353661613533623366663738353330666536303932653337333739393463663038363534383238386435383a666265346433376235633433346134376636626337323838636138323566356662326462333465653a6578616d706c652f7a696c732d6d69066e692d7234"
+  ]
+ ],
+ "accepted": {
+  "d3-lite": [
+   "1bf1c7da6ffddaa03ba8600d9aca38c4bf63039d2bce7e5eaf811bcf61537e4d"
+  ],
+  "d3-mini": [
+   "576563a0f249e8ee1f19056aa53b3ff78530fe6092e3737994cf086548288d58"
+  ]
+ },
+ "tree example/zils-lite-r8": [
+  {
+   "type": "file",
+   "oid": "5a4112a82dd119f9510e9f0a2f8457f698ebe4b5",
+   "size": 127,
+   "path": "README.md",
+   "lastCommit": {
+    "id": "438135f7792bcc1ac01be4eb39248e27b526a0cb",
+    "date": "2026-12-24T02:50:51.000Z"
+   }
+  },
+  {
+   "type": "file",
+   "oid": "228a353b67a9cc00466c59a42277d741b5591350",
+   "size": 1706027688,
+   "lfs": {
+    "oid": "b933e81d8c9fee1eafd3ece74bfa345350ba38acca3fb3d4ef2dfe9e4734fdd4",
+    "size": 1706027688,
+    "pointerSize": 135
+   },
+   "path": "model-00001-of-00001.safetensors",
+   "lastCommit": {
+    "id": "438135f7792bcc1ac01be4eb39248e27b526a0cb",
+    "date": "2026-12-24T02:50:51.000Z"
+   }
+  }
+ ],
+ "model example/zils-lite-r8": {
+  "id": "example/zils-lite-r8",
+  "sha": "438135f7792bcc1ac01be4eb39248e27b526a0cb",
+  "tags": [
+   "safetensors",
+   "qwen3_5",
+   "zils",
+   "d3-lite",
+   "custom_code",
+   "base_model:zils-ai/z3-lite-weekly",
+   "base_model:finetune:zils-ai/z3-lite-weekly",
+   "license:apache-2.0",
+   "region:us"
+  ],
+  "gated": false,
+  "lastModified": "2026-12-24T02:50:51.000Z",
+  "downloads": 0,
+  "likes": 0,
+  "createdAt": "2026-12-24T02:45:49.000Z"
+ },
+ "tree Qwen/Qwen3.5-0.8B": [
+  {
+   "type": "file",
+   "oid": "5824f1761b2b3a55a2141a9a1172a7f92c7c2ad9",
+   "size": 61705,
+   "path": "README.md",
+   "lastCommit": {
+    "id": "2fc06364715b967f1860aea9cf38778875588b17",
+    "date": "2026-03-02T11:26:58.000Z"
+   }
+  },
+  {
+   "type": "file",
+   "oid": "969da4e6aa85b4e224739020212b7cb0d09cee14",
+   "size": 1746942600,
+   "lfs": {
+    "oid": "04b1c301231dd422b8860db31311ab2721511346a32cb1e079c4c4e5f1fe4696",
+    "size": 1746942600,
+    "pointerSize": 135
+   },
+   "path": "model.safetensors-00001-of-00001.safetensors",
+   "lastCommit": {
+    "id": "2b48083dfa97c3cbf0220cf1a5e6cffe0a511157",
+    "date": "2026-03-01T00:03:43.000Z"
+   }
+  }
+ ],
+ "tree example/zils-mini-r4": [
+  {
+   "type": "file",
+   "oid": "d501f35935ed251f2b71de4a2eed993e3402660e",
+   "size": 274,
+   "path": "README.md",
+   "lastCommit": {
+    "id": "fbe4d37b5c434a47f6bc7288ca825f5fb2db34ee",
+    "date": "2026-12-23T23:26:35.000Z"
+   }
+  },
+  {
+   "type": "file",
+   "oid": "8889afab59950c6dbb93dea3b5361fa4dec34180",
+   "size": 4973332144,
+   "lfs": {
+    "oid": "e3915b3f3dc236373b4cb3c29eb6f75c6a8476eb141ec1c494264aa7049cc3e4",
+    "size": 4973332144,
+    "pointerSize": 135
+   },
+   "path": "model-00001-of-00002.safetensors",
+   "lastCommit": {
+    "id": "fbe4d37b5c434a47f6bc7288ca825f5fb2db34ee",
+    "date": "2026-12-23T23:26:35.000Z"
+   }
+  },
+  {
+   "type": "file",
+   "oid": "557a683fa4730ce024e22b95572c4dffc3a55f16",
+   "size": 4105283936,
+   "lfs": {
+    "oid": "d8a950d5c8fe9a2a0314a3294e90d83a04a1c5f01c10942ea2ab3adcdcd94430",
+    "size": 4105283936,
+    "pointerSize": 135
+   },
+   "path": "model-00002-of-00002.safetensors",
+   "lastCommit": {
+    "id": "fbe4d37b5c434a47f6bc7288ca825f5fb2db34ee",
+    "date": "2026-12-23T23:26:35.000Z"
+   }
+  }
+ ],
+ "model example/zils-mini-r4": {
+  "id": "example/zils-mini-r4",
+  "sha": "fbe4d37b5c434a47f6bc7288ca825f5fb2db34ee",
+  "tags": [
+   "safetensors",
+   "qwen3_5",
+   "zils",
+   "d3-mini",
+   "custom_code",
+   "base_model:zils-ai/z3-mini-weekly",
+   "base_model:finetune:zils-ai/z3-mini-weekly",
+   "license:apache-2.0",
+   "region:us"
+  ],
+  "gated": false,
+  "lastModified": "2026-12-23T23:26:35.000Z",
+  "downloads": 0,
+  "likes": 0,
+  "createdAt": "2026-12-23T23:24:38.000Z"
+ },
+ "tree Qwen/Qwen3.5-4B": [
+  {
+   "type": "file",
+   "oid": "7950a3aadf378cd13758097bc52f0ed849a59007",
+   "size": 77661,
+   "path": "README.md",
+   "lastCommit": {
+    "id": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+    "date": "2026-03-02T00:52:52.000Z"
+   }
+  },
+  {
+   "type": "file",
+   "oid": "d2e1801a99c9c1618c526812e779d9543df84891",
+   "size": 5329398688,
+   "lfs": {
+    "oid": "26a93f066e1916adb13453dae5a0c707c0fbc71299ed98779571a907b8e74c61",
+    "size": 5329398688,
+    "pointerSize": 135
+   },
+   "path": "model.safetensors-00001-of-00002.safetensors",
+   "lastCommit": {
+    "id": "1eef1f4e0bc57dec8f814d1e4c714c8e0065d261",
+    "date": "2026-02-27T14:47:27.000Z"
+   }
+  },
+  {
+   "type": "file",
+   "oid": "8fbeeec18827d3b20e3df1dc0abf94f7e85bcef1",
+   "size": 3990429408,
+   "lfs": {
+    "oid": "cb544bd9bfae93dc59b0f22b292f5933573854a7f9b97835c67060d7d910e188",
+    "size": 3990429408,
+    "pointerSize": 135
+   },
+   "path": "model.safetensors-00002-of-00002.safetensors",
+   "lastCommit": {
+    "id": "1eef1f4e0bc57dec8f814d1e4c714c8e0065d261",
+    "date": "2026-02-27T14:47:27.000Z"
+   }
+  }
+ ],
+ "model Qwen/Qwen3.5-0.8B": {
+  "_id": "69a380cd89a162034708a04b",
+  "id": "Qwen/Qwen3.5-0.8B",
+  "sha": "2fc06364715b967f1860aea9cf38778875588b17",
+  "tags": [
+   "transformers",
+   "safetensors",
+   "qwen3_5",
+   "image-text-to-text",
+   "conversational",
+   "base_model:Qwen/Qwen3.5-0.8B-Base",
+   "base_model:finetune:Qwen/Qwen3.5-0.8B-Base",
+   "license:apache-2.0",
+   "eval-results",
+   "endpoints_compatible",
+   "deploy:sagemaker",
+   "deploy:azure",
+   "region:us"
+  ],
+  "gated": false,
+  "lastModified": "2026-03-02T11:26:58.000Z",
+  "downloads": 1679265,
+  "likes": 907,
+  "createdAt": "2026-02-28T23:57:01.000Z"
+ },
+ "model Qwen/Qwen3.5-4B": {
+  "_id": "69a1adef9060862380ddaff7",
+  "id": "Qwen/Qwen3.5-4B",
+  "sha": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "tags": [
+   "transformers",
+   "safetensors",
+   "qwen3_5",
+   "image-text-to-text",
+   "conversational",
+   "base_model:Qwen/Qwen3.5-4B-Base",
+   "base_model:finetune:Qwen/Qwen3.5-4B-Base",
+   "license:apache-2.0",
+   "eval-results",
+   "endpoints_compatible",
+   "deploy:sagemaker",
+   "deploy:azure",
+   "region:us"
+  ],
+  "gated": false,
+  "lastModified": "2026-03-02T00:52:52.000Z",
+  "downloads": 3440660,
+  "likes": 1421,
+  "createdAt": "2026-02-27T14:45:03.000Z"
+ }
+}

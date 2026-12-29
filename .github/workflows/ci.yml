@@ -1,7 +1,8 @@
 # Every check of deploy/check.sh on each kind of machine that Nomon runs on. The rule for the branch `main` asks for
 # `gate` only (.github/rulesets/main.json). Nothing here can write, has a secret or uses a cache, so a pull request
-# leaves nothing behind. The check `make` builds the Wasm modules of our codecs and compares them with the hashes in
-# the repository, so a module whose bytes depend on the machine that built it does not pass.
+# leaves nothing behind but the logs of a local chain that failed, for a week. The check `make` builds the Wasm modules
+# of our codecs and compares them with the hashes in the repository, so a module whose bytes depend on the machine that
+# built it does not pass.
 name: ci
 
 on:
@@ -33,7 +34,7 @@ jobs:
           - { machine: ubuntu-24.04-arm, mise: "ddf0f92897d024ee839a6c06358df6a7a2563cf04f33f7fd4d27618dfa525a46" }
           - { machine: macos-15, mise: "a59205557d94a9d43f334e5a336a69462df0e965ded1ee3bc9330f42fd92d54d" }
     runs-on: ${{ matrix.machine }}
-    timeout-minutes: 30
+    timeout-minutes: 180
     permissions:
       contents: read
     outputs: # one name for each machine, or the last one would hide the others
@@ -50,9 +51,40 @@ jobs:
           version: 2026.12.4
           sha256: ${{ matrix.mise }}
           cache: false
+      - name: Verify the pinned checker toolchain
+        run: test "$(go env GOVERSION)" = "go$(mise current go)"
+        env:
+          GOTOOLCHAIN: local
+      - name: Prepare the Linux runner jail
+        if: runner.os == 'Linux'
+        run: |
+          sudo deploy/jail/setup.sh "$(id -un)"
+          uid=$(id -u)
+          sudo systemctl start "user@$uid.service"
+          export XDG_RUNTIME_DIR="/run/user/$uid"
+          echo "XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+          systemd-run --user --quiet --scope true
+      - name: Install the tools that `nomon bench` compares, and lsof for tests/localnet
+        if: runner.os == 'Linux'
+        run: sudo apt-get install --yes --no-install-recommends bsdiff lsof squashfs-tools xdelta3 zstd
       - run: deploy/check.sh
         env:
           GH_TOKEN: ${{ github.token }} # reads public data: zizmor asks GitHub whether each pinned commit is genuine
+          NOMON_LOCALNET_LOGS: ${{ runner.temp }}/localnet
+      - name: Pack what the validators of tests/localnet wrote # by name, so no key of a test is among it
+        if: failure() && runner.os == 'Linux'
+        run: |
+          mkdir -p "$RUNNER_TEMP/localnet"
+          find "/tmp/pytest-of-$(id -un)" -type f \( -path '*/validator[0-9]/*' -o -path '*/validators/[0-9]/*' \) \
+            \( -name 'engine.log' -o -name 'publisher.log' -o -name 'engine.db*' -o -name 'outbox.db*' \) -print0 |
+            tar --null --files-from=- -czf "$RUNNER_TEMP/localnet/validators.tar.gz"
+      - name: Keep the logs of the local chain
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure() && runner.os == 'Linux'
+        with:
+          name: localnet-${{ matrix.machine }}
+          path: ${{ runner.temp }}/localnet
+          retention-days: 7
       - name: Work out all test vectors again
         id: vectors
         run: |
@@ -60,8 +92,50 @@ jobs:
           hash=$(LC_ALL=C; cat vectors/*.jsonl | shasum -a 256 | cut -d ' ' -f 1)
           echo "${RUNNER_OS}_$RUNNER_ARCH=$hash" | tee -a "$GITHUB_OUTPUT"
 
+  kit: # what a miner does on a machine that has nothing of ours: from a checkout to a local score, in each language
+    name: kit (${{ matrix.kit }})
+    strategy:
+      fail-fast: false
+      matrix:
+        kit: [rust, c, zig]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          version: 2026.12.4
+          sha256: afd33f0ecd6682a1760541af388d3b3edb005b7b225193af87221cba0bc45128
+          cache: false
+      - name: Prepare the Linux runner jail
+        run: |
+          sudo deploy/jail/setup.sh "$(id -un)"
+          uid=$(id -u)
+          sudo systemctl start "user@$uid.service"
+          echo "XDG_RUNTIME_DIR=/run/user/$uid" >> "$GITHUB_ENV"
+      - name: Build the kit and score it
+        run: kits/score.sh "$KIT"
+        env:
+          KIT: ${{ matrix.kit }}
+      - name: Build it again as its manifest says
+        run: |
+          manifest=$(echo "kits/$KIT"/*/bundle/*/manifest.json)
+          git clone --quiet . "$RUNNER_TEMP/again"
+          command=$(jq -r .build.command "$manifest")
+          docker run --rm --volume "$RUNNER_TEMP/again:/source" --workdir /source docker.io/library/rust:1.100.0@sha256:e84068000361bf3d4a5ba2b7647f62893528b1eb9f847d7a23b493f5ce8ea254 sh -c "$command"
+          find "$RUNNER_TEMP/again" -name '*.wasm' -type f -exec shasum -a 256 {} + | tee "$RUNNER_TEMP/hashes"
+          for name in pack.wasm unpack.wasm; do
+            grep "^$(jq -r --arg name "$name" '.files[$name].sha256' "$manifest") " "$RUNNER_TEMP/hashes"
+          done
+        env:
+          KIT: ${{ matrix.kit }}
+
   gate:
-    needs: check
+    needs: [check, kit]
     if: always() # GitHub counts a skipped job as passed
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -69,8 +143,10 @@ jobs:
       - name: All machines passed and gave the same vectors
         env:
           RESULT: ${{ needs.check.result }}
+          KITS: ${{ needs.kit.result }}
           HASHES: ${{ toJSON(needs.check.outputs) }}
         run: |
-          echo "$RESULT $HASHES"
+          echo "$RESULT $KITS $HASHES"
           [ "$RESULT" = success ]
+          [ "$KITS" = success ]
           jq --exit-status 'length == 3 and ([.[]] | unique | length == 1)' <<<"$HASHES"

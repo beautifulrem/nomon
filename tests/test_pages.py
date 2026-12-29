@@ -4,6 +4,7 @@ The judging guide and the list of what is not proven are what deploy/pages.py wr
 """
 
 import hashlib
+import json
 import re
 import sys
 import tomllib
@@ -12,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from deploy import pages
+from deploy import pages, state
 from tests.test_claims import CLAIMS, CRITERIA, FILE, NO_TEXT
 from tests.test_links import ROOT
 
@@ -29,6 +30,7 @@ STATE = {
     "validators": 1,
     "coldkeys": COLDKEYS,
     "weights": [1, 0],
+    "burning": [0, 0],
     "weights_block": 19_700,  # an hour before the reading
     "rounds": 2,
     "records": 1,
@@ -98,30 +100,49 @@ RULES = {
     "docs/formats.md": [
         "The registered hotkeys are read once per round",
         "A hotkey that is not registered gets nothing",
+        "the share of any hotkey that is no longer registered moves to the owner's UID",
         "over all hotkeys, registered or not",
         "The codes of fetching, running and the host have tests",
         "no weights are sent",
         "two validators got different results",
-        # A rule or an experiment for one network names it.
-        "X12 decides between them on testnet",
+        "the start line has no record to lose",
+        "An entry that ended in this round is still there",
+        "counts the rounds since the first pass that a record waits for",
+        "`registered` (the hotkeys by UID)",  # a key of a file
+        # A rule for one network names it.
         "so 10 and 20 days on mainnet, 1 and 2 on testnet",
+        "whether a test record was put in; on testnet that is refused",
     ],
     "CHANGELOG.md": [
         "Credit for a gain fades with each round instead of each day",
         "Cutoff 0 on testnet is block 8,734,300",  # a constant of networks.toml, for the network that it names
-        "No round reads preferences yet",
     ],
     "CONTRIBUTING.md": ["On testnet the maintainer decides, in public"],  # who decides about a rule
     "docs/dependencies.md": [
         "We took it sooner because testnet ran this runtime already, and because it runs only for a test, on a chain of its own, with no keys but those that the test made",
     ],
     "README.md": ["Engine for daily rounds"],
+    "research/wasm-cost/android/README.md": ["6a8b19ebbc4e547f788dea772aeebd5f"],  # part of a SHA-256
+    "research/record-rule/tables.md": ["| keys | 1 | 14001698 |"],  # the name of a strategy in a simulation
+    # Records of what ended, each with its block: they stay true.
+    "research/thin-line/README.md": [
+        "round 1 on testnet",
+        "weight vectors that were read back from testnet 772",
+        "so no record was set and nobody was paid",
+        "It is not one of the daily rounds",
+    ],
+    "research/time-lock/README.md": [
+        "The owner's entry for round 0",
+        "the three seals in the list of round 0",
+        "## Round 0",
+        "The cutoff of round 0 is block 8,734,300",
+        "the entry for round 0, sealed until 12-28 01:43:48",
+        "for a round 10 minutes ahead",  # a round of drand
+        "open before the three rounds are over",
+        "No round 0 was run, so nothing followed from it",
+    ],
     # A claim that waits says what will be true. Its row says "not yet".
     "claims.toml, rounds": ["A round runs every day on testnet"],
-    # What a proof leaves open, said in the gap of its claim. state.toml holds none of this.
-    "claims.toml, cheaters": ["No hostile miner has entered"],
-    "claims.toml, rules": ["No validator imports these rules yet"],
-    "claims.toml, sandbox": ["No program of a miner has run on a validator"],
 }
 
 
@@ -219,18 +240,9 @@ def unread(read: dict[str, str], now: dict[str, str]) -> list[str]:
     ]
 
 
-def recorded() -> dict[str, str]:
-    """[read] of claims.toml, as far as this repository can have the pages.
-
-    The public repository has no site and keeps the lines of its pages. Only those are left out there.
-    """
-    whole = (ROOT / "deploy" / "public.toml").exists()
-    return {name: digest for name, digest in FILE["read"].items() if whole or not name.startswith("website/")}
-
-
 # Checkout-only digest of private pages with generated parts, keyed by SHA-256 prefix of the path so that no private
 # path stands in a public file.
-PRIVATE_READ = {"a9868e5835960d0c": "2e84dd1597586d82"}
+PRIVATE_READ = {"a9868e5835960d0c": "3f4c63836ad40dbd"}
 
 
 def private_unread(root: Path = ROOT, expected: dict[str, str] = PRIVATE_READ) -> list[str]:
@@ -259,7 +271,7 @@ def test_no_page_has_changed_since_it_was_read():
     """
     assert pages.missing_markers(ROOT) == []
     assert private_unread(ROOT) == []
-    lines = unread(recorded(), published() | {"claims.toml": " ".join(sentences().values())})
+    lines = unread(FILE["read"], published() | {"claims.toml": " ".join(sentences().values())})
     assert not lines, (
         "These texts are new, are gone or have other words. Read each change for a claim that claims.toml does not "
         "have and for a state of the chain typed by hand. Only then change these lines under [read] in claims.toml:\n"
@@ -281,10 +293,10 @@ def test_a_page_that_was_not_read_is_found():
 def test_a_page_that_is_gone_is_found_in_the_public_repository_too(tmp_path, monkeypatch):
     monkeypatch.setitem(FILE, "read", {"SECURITY.md": "0" * 16, "website/README.md": "0" * 16})
     monkeypatch.setattr(sys.modules[__name__], "ROOT", tmp_path)  # no list of public files: the public repository
-    assert unread(recorded(), {}) == ['delete "SECURITY.md"']
+    assert unread(FILE["read"], published()) == ['delete "SECURITY.md"', 'delete "website/README.md"']
     (tmp_path / "deploy").mkdir()
-    (tmp_path / "deploy" / "public.toml").touch()
-    assert unread(recorded(), {}) == ['delete "SECURITY.md"', 'delete "website/README.md"']
+    (tmp_path / "deploy" / "public.toml").write_text("files = []\n")
+    assert unread(FILE["read"], published()) == ['delete "SECURITY.md"', 'delete "website/README.md"']
 
 
 def test_only_its_own_words_change_what_a_page_says():
@@ -473,19 +485,50 @@ def test_the_state_is_told_as_the_file_has_it():
         "Testnet, subnet 7, read at block 20,000 on 2026-12-24 at 16:00 UTC.",
         "Registered at block 100.",
         "Emission started at block 150.",
-        "Weights are running: the newest are from block 19,700. Validators that set them: 1 for mechanism 0 and 0 for mechanism 1.",
+        "Weights are running: the newest of each mechanism are from block 19,700 or later.",
+        "Validators that set them: 1 for mechanism 0 and 0 for mechanism 1.",
         "Rounds: 2. Records: 1.",
         "Registered keys: 3. With a validator permit: 1.",
     ]
+    burning = pages.sentences("testnet", NETWORK, STATE | {"burning": [1, 0], "emission": 0})
+    assert burning[2] == "Emission has not started, so nobody has been paid."
+    assert burning[3].endswith("from block 19,700 or later. All of them burn everything.")
     quiet = STATE | {"emission": 0, "weights": [0, 0], "weights_block": 0, "rounds": 0, "records": 0}
     assert pages.sentences("testnet", NETWORK, quiet)[2:5] == [
-        "Emission has not started.",
+        "Emission has not started, so nobody has been paid.",
         "No weights are on chain.",
-        "No round has run.",
+        "No round is published.",
     ]
     assert pages.sentences("testnet", NETWORK, STATE | {"registered": 0}) == [
         "Testnet, subnet 7: there was no such subnet at block 20,000 on 2026-12-24 at 16:00 UTC."
     ]
+
+
+def test_a_state_after_a_failed_reading_is_unknown():
+    """DOC-09: only the time of the last good answer stands there, and what our own files say."""
+    silent = STATE | {"failed": READ + timedelta(hours=30, minutes=5)}
+    assert pages.sentences("testnet", NETWORK, silent) == [
+        "Testnet, subnet 7: unknown.",
+        "The reading of the chain failed on 2026-12-25 at 22:05 UTC.",
+        "The last good answer is from block 20,000 on 2026-12-24 at 16:00 UTC.",
+        "Rounds: 2. Records: 1.",
+        "Registered keys: unknown.",
+    ]
+    assert pages.whose(NETWORK | {"owner": "cold-a"}, silent) == "How many of them are ours: unknown."
+    late = READ + timedelta(hours=31)
+    assert pages.overdue({"testnet": NETWORK}, {"testnet": STATE}, late) != []
+    assert pages.overdue({"testnet": NETWORK}, {"testnet": silent}, late) == [], "nothing is called running"
+
+
+def test_a_network_that_nobody_has_read_yet_is_unknown_on_every_page(monkeypatch):
+    never, load = {"rounds": 0, "records": 0, "failed": READ}, pages.load
+    monkeypatch.setattr(pages, "load", lambda name: {"testnet": never} if name == "state.toml" else load(name))
+    said = pages.site(ROOT / "rounds")
+    assert said["read"] is None and said["due"] == int(READ.timestamp())
+    home, live = said["texts"]["website/src/index.html"], said["texts"]["docs/live.md"]
+    for text in (home, live, pages.parts()["chain-values"]):
+        assert "nknown" in text and "There is no good answer yet." in text
+    assert all("This is old already, because the last reading" in text for text in (home, live))
 
 
 def test_the_keys_are_counted_against_the_coldkeys_that_we_list():
@@ -516,6 +559,19 @@ def test_weights_are_called_running_for_24_hours_only():
     assert late(24, STATE | {"weights_block": 12_799}) == late(24, STATE | {"weights": [0, 0]}) == []
 
 
+def test_weights_that_were_set_once_are_told_so_at_any_time():
+    once = STATE | {"weights_block": min(state.SET_ONCE), "burning": [1, 0]}
+    for later in (0, 1, 400):
+        read = once | {"time": READ + timedelta(days=later), "weights_time": READ}
+        told = pages.sentences("testnet", NETWORK, read)[3]
+        assert told == f"Weights were set once, from block {min(state.SET_ONCE):,}, and burn everything."
+        assert pages.overdue({"testnet": NETWORK}, {"testnet": read}, READ + timedelta(days=later + 1)) == []
+    # The next weights are held to the 24 hours again.
+    newer = once | {"time": READ, "weights_block": min(state.SET_ONCE) + 1, "weights_time": READ}
+    assert "Weights are running" in pages.sentences("testnet", NETWORK, newer)[3]
+    assert pages.overdue({"testnet": NETWORK}, {"testnet": newer}, READ + timedelta(hours=25)) != []
+
+
 def test_nothing_is_called_running_without_a_success_in_the_last_24_hours():
     states = tomllib.loads((ROOT / "state.toml").read_text())
     assert pages.overdue(NETWORKS, states, datetime.now(UTC)) == [], "uv run deploy/state.py testnet --write"
@@ -538,10 +594,12 @@ def test_every_surface_has_its_required_markers_and_private_form_is_guarded(tmp_
     assert pages.missing_markers(ROOT) == []
     assert private_unread(ROOT) == []
 
-    # 1. Build a self-contained tree (works in the public repository too, where website/ and private docs are absent).
+    # 1. Build a self-contained tree, including the private form.
     copy = tmp_path / "repo"
     (copy / "deploy").mkdir(parents=True)
-    (copy / "deploy" / "public.toml").write_text('files = ["README.md", "docs/judges.md", "docs/open.md"]\n')
+    (copy / "deploy" / "public.toml").write_text(
+        f"files = {json.dumps([name for name in pages.REQUIRED_PARTS if not name.startswith('website/')])}\n"
+    )
     for rel, markers in pages.REQUIRED_PARTS.items():
         (copy / rel).parent.mkdir(parents=True, exist_ok=True)
         (copy / rel).write_text("\n".join(f"<!-- begin {m} -->ok<!-- end {m} -->" for m in markers))

@@ -1,0 +1,56 @@
+# An example set-up for one validator: metrics, alert rules and the dashboard on the validator's own machine.
+# docs/monitoring.md, "The monitoring kit", has the steps. Both pages listen on this machine only: Prometheus on
+# port 9090, the dashboard on port 3000.
+#
+#     NOMON_METRICS=/var/lib/nomon-metrics docker compose --file deploy/monitoring/compose.yaml up --detach
+
+services:
+  node-exporter: # reads the *.prom files of nomon.metrics and of nomon.sources.watch
+    image: docker.io/prom/node-exporter@sha256:7296504d4ada44b7d7ab4431e27e9f9900d8488f8d55842f4b12ae2704e16dfe # v1.13.1
+    command: [--collector.disable-defaults, --collector.textfile, --collector.textfile.directory=/metrics]
+    volumes: ["${NOMON_METRICS:?the folder with the .prom files}:/metrics:ro"]
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+
+  prometheus:
+    image: docker.io/prom/prometheus@sha256:51c6c8c4b7866c76507995b1a16559e32ea8e96a75f77aba60d681ff40a973b9 # v3.13.7
+    command: [--config.file=/etc/nomon/prometheus.json, --storage.tsdb.path=/prometheus, --storage.tsdb.retention.time=90d]
+    volumes: [".:/etc/nomon:ro", "prometheus:/prometheus"]
+    ports: ["127.0.0.1:9090:9090"]
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+
+  grafana:
+    image: docker.io/grafana/grafana@sha256:0446304a3080a17bd1a795e37471547791d04ca3a72f40279013202e04a61e64 # 13.3.3
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true" # who can reach this machine may look, and nobody can change anything
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_AUTH_BASIC_ENABLED: "false" # else the API takes Grafana's first account, admin with the password admin
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+    configs:
+      - { source: datasource, target: /etc/grafana/provisioning/datasources/nomon.yaml }
+      - { source: dashboards, target: /etc/grafana/provisioning/dashboards/nomon.yaml }
+    volumes: ["./dashboard.json:/etc/nomon/dashboard.json:ro"]
+    ports: ["127.0.0.1:3000:3000"]
+    restart: unless-stopped
+    cap_drop: [ALL]
+
+volumes:
+  prometheus:
+
+configs:
+  datasource:
+    content: |
+      apiVersion: 1
+      datasources:
+        - { name: Prometheus, uid: prometheus, type: prometheus, access: proxy, url: "http://prometheus:9090", isDefault: true }
+  dashboards:
+    content: |
+      apiVersion: 1
+      providers:
+        - { name: nomon, type: file, options: { path: /etc/nomon } }

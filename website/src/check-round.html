@@ -1,0 +1,23 @@
+<p class="about">For somebody who doubts a result. It answers: do evidence, records and weights follow from the published results?</p>
+<!-- begin rounds-address --><p><strong>Not yet:</strong> no address of published rounds is known. The page works with a folder of your own.</p><!-- end rounds-address -->
+<p>A round is a folder of files. Choose the folder above several rounds, because a round builds on the ones before it. The files stay in your browser. The page works them out again with <a href="docs/spec/index.html">the second implementation</a> of the rules.</p>
+<div class="fields">
+  <label>Folder with round files <input id="files" type="file" webkitdirectory multiple></label>
+  <label>Round <select id="round" disabled></select></label>
+  <button id="chain" type="button" disabled>Ask the chain as well</button>
+</div>
+<p>The button opens a connection to a public node of the chain, which then sees your address. Nothing else on this site contacts anybody.</p>
+<p id="said" role="status">No files chosen. This page needs JavaScript.</p>
+<div class="wide" tabindex="0" role="group" aria-label="Steps of the check"><table>
+<caption>What was worked out again</caption>
+<thead><tr><th scope="col">Step</th><th scope="col">Result</th><th scope="col">Detail</th></tr></thead>
+<tbody id="steps"><tr><th scope="row">All steps</th><td>not checked here</td><td>Choose a folder first.</td></tr></tbody>
+</table></div>
+<h2 id="limits">What this does not show</h2>
+<ul>
+<li><strong>The codecs need the command line.</strong> This page trusts <code>results.json</code>, and works out what follows from it. <a href="docs/mine/test-locally.html">Test in the sandbox</a> shows how to repeat a single result.</li>
+<li>It does not check the signature of the validator, nor how the tasks were drawn.</li>
+<li>A trial with a single task is no full round. Of such a folder the page compares the files and the weights, and says "not checked here" to the rest.</li>
+<li>A match means that two implementations agree. Both were written by us.</li>
+</ul>
+<script>/*js*/</script>

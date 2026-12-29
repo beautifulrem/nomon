@@ -1,0 +1,19 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA256
+
+Origin: Debian
+Label: Debian
+Suite: buildd-unstable
+Codename: buildd-sid
+Date: Thu, 24 Dec 2026 10:50:40 UTC
+Valid-Until: Sun, 27 Dec 2026 10:50:40 UTC
+Acquire-By-Hash: yes
+Architectures: amd64 arm64 armhf i386 loong64 ppc64el riscv64 s390x
+Components: main contrib non-free-firmware non-free
+Description: buildd unstable incoming
+MD5Sum:
+ 1d41525bc7814fa446c1980e672f2048   389136 main/binary-arm64/Packages.xz
+ f60e0a3108afb0d157f116eae6cf335e   303240 main/source/Sources.xz
+SHA256:
+ 6ad85b722996fb2adbd4f706280b1818ff13ab8208394808c478e7760dfa7002   389136 main/binary-arm64/Packages.xz
+ 240c37f55a5fd9b7e97d2690c899fbb68b5625fba4a71718be8d2a6058481717   303240 main/source/Sources.xz

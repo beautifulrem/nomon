@@ -1,0 +1,10 @@
+[package]
+name = "weights"
+description = "Nomon's own codec for AI weights: the line that a record has to beat"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+nomon-guest = { path = "../../guest" }

@@ -1,0 +1,42 @@
+{
+ "version": {
+  "features": [
+   "MUTABLE_GLOBAL",
+   "SATURATING_FLOAT_TO_INT",
+   "SIGN_EXTENSION",
+   "REFERENCE_TYPES",
+   "MULTI_VALUE",
+   "BULK_MEMORY",
+   "SIMD",
+   "FLOATS"
+  ],
+  "fuel": "1d258188b06d60371f3a66e5c481729eb54f574d405b770abd752d027daef178",
+  "runner": "0.1.0",
+  "target": "x86_64-unknown-linux-gnu",
+  "v": 1,
+  "wasmtime": "48.0.12"
+ },
+ "deepest": {
+  "100 vectors.calls": 641,
+  "100 vectors.frames": 641,
+  "100 vectors": 641,
+  "200 locals.calls": 641,
+  "200 locals.frames": 641,
+  "200 locals": 641,
+  "200 operands.calls": 641,
+  "200 operands.frames": 641,
+  "200 operands": 641,
+  "60 parameters.calls": 1021,
+  "60 parameters.frames": 1021,
+  "60 parameters": 1021,
+  "one local.calls": 32757,
+  "one local.frames": 32757,
+  "one local": 32757,
+  "through a table.calls": 21838,
+  "through a table.frames": 21838,
+  "through a table": 21838,
+  "two in turn.calls": 4518,
+  "two in turn.frames": 4518,
+  "two in turn": 4518
+ }
+}

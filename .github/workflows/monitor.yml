@@ -1,0 +1,141 @@
+# Watches the testnet from outside our hosts, writes the status page P6 and raises alerts as public issues (OBS-04, WEB-03).
+#
+# GitHub starts scheduled runs when it has time: the same job of another project, asked for every 5 minutes, ran every
+# 6 hours in December 2026 (docs/decisions.md, D540). So the schedule only starts the first run. Each run then waits in
+# the environment `monitor-wait`, whose timer holds no machine, and starts the next one.
+#
+# Only the job `look` runs code with dependencies, and it can write nothing. Two variables of the repository switch the
+# rest on: NOMON_MONITOR keeps the page and the chain of runs, NOMON_ALERTS opens and closes issues. Without them this
+# looks once and prints what it saw.
+name: monitor
+
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency: # one look at a time, and at most one more that waits
+  group: monitor
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      began: ${{ steps.clock.outputs.began }}
+      look: ${{ steps.look.outputs.look }}
+    steps:
+      - id: clock
+        run: echo "began=$(date +%s)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          version: 2026.12.4
+          sha256: "afd33f0ecd6682a1760541af388d3b3edb005b7b225193af87221cba0bc45128"
+          install_args: uv
+          cache: false
+      - name: Read the chain, the round files and the pages
+        id: look
+        run: | # the last line has everything. If the time is over, the line before it has at least what is ours
+          look=$(timeout -k 5s 660s uv run --locked --no-dev python -m nomon.monitor testnet | tail -n 1) ||
+            echo "::warning::the look ended early"
+          jq -e . <<<"$look"
+          echo "look=$look" >> "$GITHUB_OUTPUT"
+
+  record:
+    needs: look
+    if: vars.NOMON_MONITOR == 'on'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # the branch `status`: history and page
+      issues: write # the alerts
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Get the history
+        run: |
+          gh auth setup-git
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" code=0
+          git ls-remote --exit-code --heads "$url" status || code=$?
+          case $code in
+          0) git clone --quiet --depth 1 --branch status "$url" "$RUNNER_TEMP/status" ;;
+          2) git init --quiet "$RUNNER_TEMP/status" && git -C "$RUNNER_TEMP/status" remote add origin "$url" ;;
+          *) exit "$code" ;; # no answer is not "no history": going on would replace 90 days with nothing
+          esac
+      - name: Write the page, raise and close alerts
+        env:
+          LOOK: ${{ needs.look.outputs.look }}
+          ALERT: ${{ vars.NOMON_ALERTS == 'on' && '--alert' || '' }}
+        run: python3 deploy/status.py "$RUNNER_TEMP/status" ${ALERT:+"$ALERT"}
+      - name: Keep the history
+        if: ${{ !cancelled() }}
+        run: | # always one commit, so that the repository does not grow by a hundred a day
+          cd "$RUNNER_TEMP/status"
+          test -s history.jsonl
+          git checkout --quiet --orphan next
+          git add history.jsonl state.json index.html
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet --message "status: the last look of the monitor"
+          git push --quiet --force origin next:status
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ${{ runner.temp }}/status
+
+  page:
+    needs: record
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write # Pages checks which workflow a page comes from
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  next:
+    needs: [look, record, page]
+    if: ${{ !cancelled() && vars.NOMON_MONITOR == 'on' }} # also after a run that failed
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write # starts this workflow again
+    environment: monitor-wait
+    steps:
+      - name: Start the next look
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEGAN: ${{ needs.look.outputs.began }}
+        run: |
+          passed=$(($(date +%s) - ${BEGAN:-0}))
+          if [ "$passed" -lt 600 ]; then
+            echo "Only $passed seconds since the last look: the environment monitor-wait has no wait timer."
+            exit 1 # or the runs would chase each other
+          fi
+          thrice() { # only the schedule begins a broken chain again, and that takes hours
+            "$@" || { sleep 10 && "$@"; } || { sleep 30 && "$@"; }
+          }
+          newer=$(thrice gh run list --repo "$GITHUB_REPOSITORY" --workflow monitor.yml --json databaseId,status \
+            --jq "[.[] | select(.databaseId > $GITHUB_RUN_ID and .status != \"completed\")] | length")
+          if [ "$newer" -gt 0 ]; then
+            echo "The schedule has started another run, and that one goes on."
+            exit 0 # or every start by the schedule would add one more chain
+          fi
+          thrice gh workflow run monitor.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"

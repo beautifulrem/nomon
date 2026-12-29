@@ -7,10 +7,11 @@ import hashlib
 import json
 import re
 from itertools import combinations, pairwise
+from pathlib import Path
 from typing import Any
 
 from .codes import CODES, Refused
-from .params import PPM, domains
+from .params import PPM, RULES, SPEC_DIR, domains
 
 DOMAINS = list(domains())
 MAX_INTEGER = 2**53 - 1  # the largest that every JSON reader keeps exactly
@@ -46,7 +47,7 @@ PATTERNS = {
     "operator": "[A-Za-z0-9]{1,64}",
     "state": "committed|readable|fetched|admitted|waiting|testing|record|expired|refused",
     "round state": "published|missed|void",
-    "role": "challenger|holder|start",
+    "role": "challenger|holder|previous|start",
     "event": "start|record|gain|end",
     "job": "pack|unpack|check",
     "receiver": "outside|team|burned",
@@ -60,6 +61,44 @@ PART = {"sha256": "hash", "size": "int"}
 VERSIONS = {"version_new": "text", "version_old": "text"}
 STATED = ["link", "int?", "hash?", "source of hash"]
 KNOWN = ["link", "int", "hash", "source of hash"]
+TASK_ROW = {
+    "domain": "domain",
+    "first_seen": "int",
+    "index": "int",
+    "licence": "text",
+    "links_left_out": "int",
+    "new_files": [KNOWN],
+    "new_tree_bytes": "int",
+    "new_tree_sha256": "hash",
+    "old_files": [KNOWN],
+    "old_tree_bytes": "int",
+    "old_tree_sha256": "hash",
+    "platform": "text",
+    "position": "int",
+    "project": "text",
+    "published": "int",
+    "published_from": "text",
+    "sample_offset": "int?",
+    "source": "text",
+    "tree_tool": "hash",
+    **VERSIONS,
+}
+RESULT_ROW = {
+    "code": "code",
+    "cost": "int?",
+    "domain": "domain",
+    "entry": "entry",
+    "fuel_pack": "big?",
+    "fuel_unpack": "big?",
+    "index": "int",
+    "output_sha256": "hash?",
+    "patch_bytes": "int?",
+    "patch_sha256": "hash?",
+    "role": "role",
+    "round": "int",
+    "saving_ppm": "signed?",
+    "v": "one",
+}
 FILES: dict[str, Any] = {
     "manifest": {
         "build": {"command": "text", "image": "image"},
@@ -108,50 +147,26 @@ FILES: dict[str, Any] = {
                 **VERSIONS,
             }
         ],
-        "tasks": [
-            {
-                "domain": "domain",
-                "first_seen": "int",
-                "index": "int",
-                "licence": "text",
-                "links_left_out": "int",
-                "new_files": [KNOWN],
-                "new_tree_bytes": "int",
-                "new_tree_sha256": "hash",
-                "old_files": [KNOWN],
-                "old_tree_bytes": "int",
-                "old_tree_sha256": "hash",
-                "platform": "text",
-                "position": "int",
-                "project": "text",
-                "published": "int",
-                "published_from": "text",
-                "sample_offset": "int?",
-                "source": "text",
-                "tree_tool": "hash",
-                **VERSIONS,
-            }
-        ],
+        "tasks": [TASK_ROW],
         "v": "one",
     },
-    "results": [
-        {
-            "code": "code",
-            "cost": "int?",
-            "domain": "domain",
-            "entry": "entry",
-            "fuel_pack": "big?",
-            "fuel_unpack": "big?",
-            "index": "int",
-            "output_sha256": "hash?",
-            "patch_bytes": "int?",
-            "patch_sha256": "hash?",
-            "role": "role",
-            "round": "int",
-            "saving_ppm": "signed?",
-            "v": "one",
-        }
-    ],
+    "results": [RESULT_ROW],
+    "receipt": {
+        "bundle": "hash",
+        "charged_bytes": "int",
+        "entry_rules": "hash",
+        "fuel": "hash",
+        "netuid": "int",
+        "network": "text",
+        "result": {k: v for k, v in RESULT_ROW.items() if k != "v"},
+        "rules": "hash",
+        "runner": "hash?",
+        "spec": "hash",
+        "task": TASK_ROW,
+        "terms": "int?",
+        "v": "one",
+        "wasmtime": "text",
+    },
     "measured": [
         {
             "domain": "domain",
@@ -175,6 +190,9 @@ FILES: dict[str, Any] = {
             "proven_ppm": "ppm",
             "rival": "entry",
             "rounds": "int",
+            "start_ppm": "int",
+            "start_wealth": {"<big>": {"<big>": "big"}},
+            "start_wealth_peak": {"<big>": "big"},
             "state": "state",
             "tasks": "int",
             "test": "int",
@@ -200,6 +218,45 @@ FILES: dict[str, Any] = {
             "v": "one",
         }
     ],
+    "state": {
+        "domains": {
+            "<domain>": {
+                "charged": {"<big>": "int"},
+                "entries": [
+                    {
+                        "bundle": "hash",
+                        "cutoff_round": "int",
+                        "entry": "entry",
+                        "grows": "int",
+                        "hotkey": "account",
+                        "place": ["int", "int", "hash"],
+                        "reason": "code?",
+                        "rules": "hash",
+                        "season": "int",
+                        "sealed": [["int", "int", "int"]],
+                        "state": "state",
+                        "waited": "int",
+                    }
+                ],
+                "line": [
+                    {
+                        "bundle": "hash",
+                        "entry": "entry",
+                        "gains": [["int", "int", "int"]],
+                        "hotkey": "account?",
+                        "proven_ppm": "int",
+                        "spent_ppm": "int",
+                    }
+                ],
+                "recent": [["int", "int", "int"]],
+                "waited": "int?",
+            }
+        },
+        "previous": "hash?",
+        "round": "int?",
+        "sequence": "int",
+        "v": "one",
+    },
     "candidates": [
         {
             "domain": "domain",
@@ -301,6 +358,34 @@ FILES: dict[str, Any] = {
         "v": "one",
         "wasmtime": "text",
     },
+    "score": {
+        "bundle": "hash?",
+        "charged_bytes": "int?",
+        "code": "code",
+        "cost": "int?",
+        "domain": "domain?",
+        "fuel": "hash",
+        "fuel_pack": "big?",
+        "fuel_unpack": "big?",
+        "jail": "flag",
+        "machine": "text",
+        "new_tree_bytes": "int?",
+        "new_tree_sha256": "hash?",
+        "old_tree_bytes": "int?",
+        "old_tree_sha256": "hash?",
+        "output_sha256": "hash?",
+        "pack_ms": "int?",
+        "pack_peak_bytes": "int?",
+        "patch_bytes": "int?",
+        "patch_sha256": "hash?",
+        "rules": "hash",
+        "spec": "hash",
+        "tree_tool": "hash",
+        "unpack_ms": "int?",
+        "unpack_peak_bytes": "int?",
+        "v": "one",
+        "wasmtime": "text",
+    },
     "fuel": {
         "host": {"byte": "int", "call": "int"},
         "memory_grow_page": "int",
@@ -384,14 +469,29 @@ def _check_meaning(name: str, value) -> None:
     elif name == "result":
         if value["code"] != "ok" and any(value[key] is not None for key in ("compressed", "fuel", "output")):
             raise ValueError("result of a failed job has numbers")
-    elif name == "results":
-        for row in value:
+    elif name in ("results", "receipt", "score"):
+        rows = value if name == "results" else [value if name == "score" else value["result"]]
+        for row in rows:
             if {row[key] is None for key in RESULT_NUMBERS} != {row["code"] != "ok"}:
-                raise ValueError("results: a failed job has no numbers, every other one has all")
+                raise ValueError(f"{name}: a failed job has no numbers, every other one has all")
     elif name == "preferences":
         for row in value:
             if (row["signature"] is None) != (row["origin"] == "remark"):
                 raise ValueError("preferences: what the chain has signed has no signature here, all else has one")
+    if name in ("candidates", "tasks", "receipt"):
+        rows = (
+            value
+            if name == "candidates"
+            else [*value["tasks"], *value["passed"]]
+            if name == "tasks"
+            else [value["task"]]
+        )
+        if any(not (row["new_files"] and row["old_files"]) for row in rows):
+            raise ValueError(f"{name}: every task and candidate needs old and new files")
+    if name == "tasks":
+        projects = [(row["domain"], row["project"]) for row in value["tasks"]]
+        if len(projects) != len(set(projects)):
+            raise ValueError("tasks: two tasks from one project in one evaluation")
 
 
 def _check_file(name: str, value) -> None:
@@ -462,6 +562,19 @@ def tagged(kind: str, *parts: str) -> str:
 def digest(name: str, data: bytes) -> str:
     """Hash of the file `name`, over exactly its bytes."""
     return hashlib.sha256(f"nomon:{name}:1\n".encode() + data).hexdigest()
+
+
+def rules_hash(path: Path = RULES) -> str:
+    """Hash of a `rules.toml` file (`rules` and `entry_rules` in round records, bundles and receipts)."""
+    return digest("rules", path.read_bytes())
+
+
+def spec_hash(folder: Path = SPEC_DIR) -> str:
+    """Hash of the executable specification directory (`spec` in round records and receipts)."""
+    files = {
+        p.relative_to(folder).as_posix(): p.read_bytes() for p in folder.rglob("*.py") if "__pycache__" not in p.parts
+    }
+    return digest("spec", tree(files))
 
 
 # --- Texts on chain --------------------------------------------------------------------------------------------------

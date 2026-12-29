@@ -1,0 +1,38 @@
+# Compares every pinned package, and with them the Wasmtime of the runner, with the known holes (SEC-05). The workflow `ci`
+# does the same once a day among hours of other checks. A critical fix has 24 hours, so this one is short and runs more
+# often. A finding fails the run, and GitHub writes to the owner. The kernel of a host is checked on the host:
+# `nomon_kernel_current` in nomon/metrics.py.
+name: advisories
+
+on:
+  schedule:
+    - cron: "41 */6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  holes:
+    name: compare the lock files with the advisories
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          version: 2026.12.4
+          sha256: "afd33f0ecd6682a1760541af388d3b3edb005b7b225193af87221cba0bc45128"
+          cache: false
+      - run: deploy/check.sh dependencies

@@ -1,0 +1,43 @@
+# Decision parameters and sourced splits of the domain study.
+# Runtime protocol rules stay in ../../rules.toml (tasks_per_round and the fixed base weights).
+
+[gates]
+headroom_ppm = 100_000 # 10% gain over general tools that defines a distinct special skill
+
+[reference]
+# Reference environment that reproduces results/sizes.jsonl byte-for-byte.
+os = "Darwin"
+machine = "arm64"
+compiler_prefix = "Apple clang version 21."
+
+[weights]
+grid_step_ppm = 50_000 # 5% rounding grid for base domain weights
+draws = 20_000 # Monte Carlo draws per seed
+
+[market_split.mobile_apps]
+# market.csv has one row for both stores. Section 3.7 of research/reports/04-market.md reports
+# Google Play at 256.4B updates/month and Google + Apple together at 5.54 trillion updates/year.
+play_updates_per_month = 256_400_000_000
+months_per_year = 12
+all_store_updates_per_year = 5_540_000_000_000
+source = "research/reports/04-market.md#3.7"
+
+# Our judgement, without a source: low / central / high share of traffic whose operator could adopt a third-party codec.
+[reach]
+browsers_native_apps = [0.2, 0.4, 1]
+linux_distro_packages = [0.3, 0.7, 1]
+pypi_wheels = [0.3, 0.7, 1]
+container_oci_bootc = [0.2, 0.5, 1]
+mobile_apps = [0.02, 0.1, 0.5]
+ai_full_finetunes = [0.3, 0.6, 1]
+ai_rl_weight_sync = [0.3, 0.6, 1]
+
+# Scenarios for minimax regret: multipliers on one market's value.
+[scenarios]
+"as stated" = {}
+"Google never adopts" = { mobile_apps = 0.2 }
+"Android adoption triples" = { mobile_apps = 3 }
+"no training weight sync" = { ai_rl_weight_sync = 0 }
+"training weight sync triples" = { ai_rl_weight_sync = 3 }
+"no container layers" = { container_oci_bootc = 0 }
+"container layers triple" = { container_oci_bootc = 3 }

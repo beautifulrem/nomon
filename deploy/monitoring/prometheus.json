@@ -1,0 +1,21 @@
+{
+  "global": {
+    "scrape_interval": "1m",
+    "evaluation_interval": "1m"
+  },
+  "rule_files": [
+    "alerts.json"
+  ],
+  "scrape_configs": [
+    {
+      "job_name": "nomon",
+      "static_configs": [
+        {
+          "targets": [
+            "node-exporter:9100"
+          ]
+        }
+      ]
+    }
+  ]
+}

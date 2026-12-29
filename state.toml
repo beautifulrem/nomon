@@ -8,22 +8,27 @@
 # coldkeys                the coldkey of each UID, in the order of the UIDs
 # split                   what each mechanism gets of the emission, in parts of 65,535
 # weights                 validators whose weights are on chain, for each mechanism
-# weights_block, _time    the block and chain timestamp of the newest weights; 0 means none
+# burning                 those of them that give everything to the key of the subnet's owner, which the chain burns
+# weights_block, _time    the block and chain timestamp of the newest weights, in the mechanism that has waited longest;
+#                         0 means none
 # rounds, records         from the round files in this repository (docs/formats.md, section 5), not from the chain
+# failed                  only if the last reading of the chain failed: its time. The pages say "unknown" until one works.
+#                         Without any good reading so far, only this and the two counts above stand here
 
 [testnet]
-block = 8_739_356
-hash = "0xcc0666c177c1ae37801a66681b5379da852cbbf0c2e3d79fa49c737d4c3687f7"
-time = 2026-12-25T16:35:00Z
+block = 8_762_246
+hash = "0x7e2d72da145a5b243170e0a9a75091bd658c14021e745dc5a91ac3c9da87b11e"
+time = 2026-12-28T20:53:00Z
 registered = 8_730_599
 emission = 0
-uids = 4
+uids = 13
 validators = 2
-miners = 2
-coldkeys = ["5DFwbqZ2Z8dXSCHVDdXoAF5z3WV52khR4KBqPGfzcLSVxpN9", "5Co6gNHbE5ESb6NfcDMUnFjNNQJE7bvrzfvK25QVvJsL2BKd", "5Fn4CMsjsKqDfU7KXA1Y9c9HecrHAP9VG1GvxcUBNCJ3HDMr", "5Fn4CMsjsKqDfU7KXA1Y9c9HecrHAP9VG1GvxcUBNCJ3HDMr"]
+miners = 11
+coldkeys = ["5DFwbqZ2Z8dXSCHVDdXoAF5z3WV52khR4KBqPGfzcLSVxpN9", "5Co6gNHbE5ESb6NfcDMUnFjNNQJE7bvrzfvK25QVvJsL2BKd", "5Fn4CMsjsKqDfU7KXA1Y9c9HecrHAP9VG1GvxcUBNCJ3HDMr", "5Fn4CMsjsKqDfU7KXA1Y9c9HecrHAP9VG1GvxcUBNCJ3HDMr", "5Fn4CMsjsKqDfU7KXA1Y9c9HecrHAP9VG1GvxcUBNCJ3HDMr", "5Fn4CMsjsKqDfU7KXA1Y9c9HecrHAP9VG1GvxcUBNCJ3HDMr", "5Fn4CMsjsKqDfU7KXA1Y9c9HecrHAP9VG1GvxcUBNCJ3HDMr", "5F6pW9nXXaByVxf4XjSbHgWadoW1ppbQaLPQgzYyN68JqGBB", "5F6pW9nXXaByVxf4XjSbHgWadoW1ppbQaLPQgzYyN68JqGBB", "5F6pW9nXXaByVxf4XjSbHgWadoW1ppbQaLPQgzYyN68JqGBB", "5F6pW9nXXaByVxf4XjSbHgWadoW1ppbQaLPQgzYyN68JqGBB", "5HbAAsCqWmnZmPVD975T2xMzymkz4HuSnN9TpmE4ze1YQECD", "5HbAAsCqWmnZmPVD975T2xMzymkz4HuSnN9TpmE4ze1YQECD"]
 split = [45_875, 19_660]
-weights = [0, 0]
-weights_block = 0
-weights_time = 0
+weights = [1, 1]
+burning = [1, 1]
+weights_block = 8_752_722
+weights_time = 2026-12-27T13:08:12Z
 rounds = 0
 records = 0

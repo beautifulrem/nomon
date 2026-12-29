@@ -1,0 +1,9 @@
+# Who has to read a change of the parts that decide over money (SEC-11). GitHub asks these accounts for a review.
+# It does not enforce one: no ruleset wants a review yet, because there is only one maintainer (docs/governance.md).
+/.github/ @beautifulrem
+/nomon/publisher.py @beautifulrem
+/pauses.toml @beautifulrem
+/rules.toml @beautifulrem
+/rules/ @beautifulrem
+/runner/ @beautifulrem
+/spec/ @beautifulrem

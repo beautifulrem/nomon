@@ -7,7 +7,7 @@ import pytest
 
 from spec import formats
 from spec.codes import CODES, Refused
-from spec.formats import FILES, decode, digest, dump, encode, load, read_text, write_text
+from spec.formats import FILES, decode, digest, dump, encode, load, read_text, rules_hash, spec_hash, write_text
 
 DOC = (Path(__file__).resolve().parent.parent / "docs" / "formats.md").read_text()
 HASH = "ab" * 32
@@ -82,10 +82,26 @@ def test_texts_on_chain_come_back_unchanged():
 
 
 def test_a_claim_fits_on_chain():
+    from nomon.chain import _chain_field, seal
+
+    shortest = write_text("r", "n", HASH, HOTKEY, "https://a")
+    assert read_text(shortest) == ("r", "n", HASH, HOTKEY, "https://a")
+    assert 128 < len(shortest.encode()) <= 512
+    assert list(_chain_field("raw", shortest.encode().hex(), None)) == ["BigRaw"]
+
     longest = "https://" + "a" * 292
     text = write_text("r", "anw", HASH, HOTKEY, longest)
-    assert len(text) <= 512
-    assert len(write_text("c", HASH)) == 68
+    assert read_text(text) == ("r", "anw", HASH, HOTKEY, longest)
+    assert len(text.encode()) == 422
+    assert 128 < len(text.encode()) <= 512
+    assert list(_chain_field("raw", text.encode().hex(), None)) == ["BigRaw"]
+
+    sealed_bytes = bytes.fromhex(seal(text.encode(), 35_165_546))
+    assert len(sealed_bytes) <= 1_024
+
+    for short in (write_text("c", hashlib.sha256(text.encode()).hexdigest()), write_text("t", 17, HASH)):
+        assert len(short.encode()) <= 128
+        assert list(_chain_field("raw", short.encode().hex(), None)) == [f"Raw{len(short)}"]
     refused("C_FORMAT", write_text, "r", "anw", HASH, HOTKEY, longest + "a")
 
 
@@ -208,7 +224,106 @@ def test_every_file_of_a_round_has_the_keys_of_the_documentation():
         else:
             have = set(form[0] if isinstance(form, list) else form) - {"v"}
         assert have == keys, name
-    assert set(documented) == set(FILES) - {"manifest", "signed", "job", "result", "fuel"}
+    assert set(documented) == set(FILES) - {"manifest", "signed", "job", "result", "score", "fuel", "receipt"}
+
+
+def test_a_score_has_the_keys_of_the_documentation():
+    table = DOC.split("**What `nomon score --json` prints.**")[1].split("A value that was not reached")[0]
+    first = "".join(re.findall(r"^\| (`[^|]*) \|", table, re.MULTILINE))
+    assert set(re.findall(r"`([a-z_0-9]+)`", first)) == set(FILES["score"]) - {"v"}
+
+
+def test_round_record_and_receipt_carry_hashes_of_rules_and_spec(tmp_path):
+    r_hash, s_hash = rules_hash(), spec_hash()
+    assert len(r_hash) == len(s_hash) == 64 and r_hash != s_hash
+
+    # Changing one byte of rules.toml or spec/ changes its hash, under domain-separated prefixes and relative paths.
+    fake_rules = tmp_path / "rules.toml"
+    fake_rules.write_bytes(b"[meta]\nversion = 1\n")
+    assert rules_hash(fake_rules) == digest("rules", fake_rules.read_bytes()) != r_hash
+    assert rules_hash(fake_rules) != hashlib.sha256(fake_rules.read_bytes()).hexdigest()
+    fake_spec = tmp_path / "spec"
+    (fake_spec / "sub").mkdir(parents=True)
+    (fake_spec / "__pycache__").mkdir()
+    (fake_spec / "a.py").write_bytes(b"X = 1\n")
+    (fake_spec / "sub" / "a.py").write_bytes(b"Y = 3\n")
+    (fake_spec / "__pycache__" / "a.py").write_bytes(b"IGNORED = 1\n")
+    first_spec = spec_hash(fake_spec)
+    assert first_spec == digest("spec", formats.tree({"a.py": b"X = 1\n", "sub/a.py": b"Y = 3\n"}))
+    (fake_spec / "a.py").write_bytes(b"X = 2\n")
+    assert spec_hash(fake_spec) != first_spec
+    assert spec_hash(fake_spec) == digest("spec", formats.tree({"a.py": b"X = 2\n", "sub/a.py": b"Y = 3\n"}))
+
+    round_doc = {
+        "corrects": None,
+        "cutoff_block": 8_734_300,
+        "cutoff_hash": HASH,
+        "files": {"results.json": HASH, "tasks.json": HASH},
+        "netuid": 772,
+        "network": "testnet",
+        "own": HASH,
+        "plan_block": 8_745_100,
+        "previous": None,
+        "previous_chain": None,
+        "reason": None,
+        "round": 0,
+        "rules": r_hash,
+        "runner": HASH,
+        "selection_block": 8_741_500,
+        "selection_hash": HASH,
+        "spec": s_hash,
+        "state": "published",
+        "v": 1,
+        "wasmtime": "48.0.12",
+    }
+    assert load("round", dump("round", round_doc), 65_536)["rules"] == r_hash
+    assert load("round", dump("round", round_doc), 65_536)["spec"] == s_hash
+
+    task_row = {
+        "domain": "native",
+        "first_seen": 1_798_300_000,
+        "index": 0,
+        "licence": "MIT",
+        "links_left_out": 0,
+        "new_files": [["https://example.org/new", 100, HASH, "computed"]],
+        "new_tree_bytes": 100,
+        "new_tree_sha256": HASH,
+        "old_files": [["https://example.org/old", 90, HASH, "computed"]],
+        "old_tree_bytes": 90,
+        "old_tree_sha256": HASH,
+        "platform": "linux-arm64",
+        "position": 0,
+        "project": "github.com/example/tool",
+        "published": 1_798_290_000,
+        "published_from": "snapshot",
+        "sample_offset": None,
+        "source": "debian",
+        "tree_tool": HASH,
+        "version_new": "1.1",
+        "version_old": "1.0",
+    }
+    receipt = {
+        "bundle": HASH,
+        "charged_bytes": 4_857,
+        "entry_rules": r_hash,
+        "fuel": HASH,
+        "netuid": 772,
+        "network": "testnet",
+        "result": {k: v for k, v in RESULT.items() if k != "v"},
+        "rules": r_hash,
+        "runner": HASH,
+        "spec": s_hash,
+        "task": task_row,
+        "terms": 1,
+        "v": 1,
+        "wasmtime": "48.0.12",
+    }
+    loaded = load("receipt", dump("receipt", receipt), 65_536)
+    assert (loaded["rules"], loaded["entry_rules"], loaded["spec"]) == (r_hash, r_hash, s_hash)
+
+    broken_result = receipt | {"result": receipt["result"] | {"code": "X_HASH"}}
+    with pytest.raises(ValueError, match="receipt"):
+        dump("receipt", broken_result)
 
 
 RESULT = {
@@ -402,3 +517,60 @@ def test_a_tree_has_one_form():
 @pytest.mark.parametrize("path", ["", "/a", "a/", "a//b", ".", "./a", "a/..", "../a", "a\0b", "\ud800", "a" * 1025])
 def test_a_wrong_path_is_refused(path):
     refused("T_FORMAT", formats.tree, {path: b""})
+
+
+TASK = {
+    "domain": "native",
+    "first_seen": 1_798_300_000,
+    "index": 0,
+    "licence": "MIT",
+    "links_left_out": 0,
+    "new_files": [["https://example.org/new", 100, HASH, "stated"]],
+    "new_tree_bytes": 100,
+    "new_tree_sha256": HASH,
+    "old_files": [["https://example.org/old", 90, HASH, "stated"]],
+    "old_tree_bytes": 90,
+    "old_tree_sha256": HASH,
+    "platform": "linux-arm64",
+    "position": 0,
+    "project": "github.com/example/tool",
+    "published": 1_798_290_000,
+    "published_from": "upload-time",
+    "sample_offset": None,
+    "source": "pypi",
+    "tree_tool": HASH,
+    "version_new": "1.1.0",
+    "version_old": "1.0.0",
+}
+
+
+@pytest.mark.parametrize("field", sorted(TASK))
+def test_a_task_without_any_field_is_refused(field):
+    assert load("tasks", dump("tasks", {"passed": [], "tasks": [TASK], "v": 1}), 10_000)
+    without = {k: v for k, v in TASK.items() if k != field}
+    with pytest.raises(ValueError):
+        dump("tasks", {"passed": [], "tasks": [without], "v": 1})
+    if field != "sample_offset":
+        with pytest.raises(ValueError):
+            dump("tasks", {"passed": [], "tasks": [TASK | {field: None}], "v": 1})
+    if isinstance(TASK[field], str):
+        with pytest.raises(ValueError):
+            dump("tasks", {"passed": [], "tasks": [TASK | {field: ""}], "v": 1})
+    files = TASK[field]
+    if isinstance(files, list):
+        with pytest.raises(ValueError):
+            dump("tasks", {"passed": [], "tasks": [TASK | {field: []}], "v": 1})
+        entry: list[object] = list(files[0])
+        for slot in range(4):
+            broken = [*entry[:slot], None, *entry[slot + 1 :]]
+            with pytest.raises(ValueError):
+                dump("tasks", {"passed": [], "tasks": [TASK | {field: [broken]}], "v": 1})
+
+
+def test_two_tasks_from_one_project_in_one_evaluation_are_refused():
+    other_project = TASK | {"index": 1, "position": 1, "project": "github.com/example/other"}
+    other_domain = TASK | {"domain": "android", "source": "fdroid"}
+    assert dump("tasks", {"passed": [], "tasks": [other_domain, TASK, other_project], "v": 1})
+    duplicate = TASK | {"index": 1, "position": 1, "source": "debian", "version_new": "1.1.0-1"}
+    with pytest.raises(ValueError, match="one project"):
+        dump("tasks", {"passed": [], "tasks": [TASK, duplicate], "v": 1})

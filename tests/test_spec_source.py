@@ -10,10 +10,17 @@ from collections import defaultdict
 
 import pytest
 
-from spec.params import load
+from spec.params import load, names, sources
 from tests.test_links import ROOT, SKIP
 
-SPEC = {page.stem: ast.parse(page.read_text()) for page in sorted((ROOT / "spec").glob("*.py"))}
+SPEC = {
+    "/".join(page.relative_to(ROOT / "spec").with_suffix("").parts): ast.parse(page.read_text())
+    for page in sorted((ROOT / "spec").rglob("*.py"))
+}
+ENGINE = {
+    "/".join(page.relative_to(ROOT / "nomon").with_suffix("").parts): ast.parse(page.read_text())
+    for page in sorted((ROOT / "nomon").rglob("*.py"))
+}
 
 # All that the rules may import. Nothing here reads a clock, draws at random or rounds.
 IMPORTS = {
@@ -42,14 +49,27 @@ FACTS = {
     "formats._check_meaning": ([2], "format: a job that packs or unpacks reads two files"),
     "formats.read_text": ([2], "format: length of the n1 before every text"),
     "formats.tree_head": ([80], "length of a path in a message"),
+    "limits.MIB": ([1_048_576], "unit: bytes in a mebibyte"),
+    "limits.MS": ([1_000], "unit: milliseconds in a second"),
     "params.PPM": ([1_000_000], "unit: parts per million"),
     "records.ONE": ([64], "unit: wealth counts in steps of 2**-64"),
+    "records.StartEvidence": (
+        [2, 3, 4, 6],
+        "rational bets in quarters (3/2, 1, 3/4, 1/2) and step 2x ladder above the cap",
+    ),
+    "records._Round": ([2], "the last two of a line: the holder and the codec that it beat"),
+    "records.log_gain": ([2], "range reduction by powers of 2 to use rewards.credit up to one half"),
+    "rewards.UNIT": ([1_000_000_000], "unit: parts per billion"),
     "rewards.credit": ([2, 60], "a series for savings up to one half; what comes after 59 terms is below 2**-60"),
-    "rewards.live": ([1_000_000_000], "unit: parts per billion"),
-    "rewards.shares": ([1_000_000_000], "unit: parts per billion"),
     "steering.snapshot_blocks": ([2, 3], "format: stake is read at three blocks"),
     "tasks.DAY": ([86_400], "unit: seconds in a day"),
     "tasks.sample_offset": ([4, 16], "a piece starts between two numbers of 4 bytes; a hash is written in base 16"),
+    "weights.FIXED_SHIFT, I32F32_THRESHOLD": (
+        [32, 32_768],
+        "chain: I32F32 fractional bits and upscale threshold in subtensor",
+    ),
+    "weights.U16_MAX": ([65_535], "chain: largest u16 weight"),
+    "weights.quantize_u16": ([2], "ties to even at half a step"),
 }
 
 
@@ -90,23 +110,85 @@ def numbers(tree: ast.Module) -> dict[str, list[int]]:
 
 
 def set_by_hand(tree: ast.AST) -> list[str]:
-    """Constants of rules.toml that get a number here: as a variable, field, key, argument or default."""
-    names = "|".join(load("mainnet"))
+    """Constants of rules.toml that get a value here: as a variable, field, key, argument or default."""
+    rule_keys = [
+        *load("mainnet"),
+        "weight_ppm",
+        "subnets",
+        "code_hosts",
+        "licences",
+        "task_licences",
+        "task_exceptions",
+        "task_closed_words",
+        "weights_licences",
+    ]
+    names_pattern = "|".join(rule_keys)
     sign = r"(?::[\w\[\], |.]+=| ?=|:)"  # `x: int = 5`, `x = 5` or `f(x=5)`, `{"x": 5}`
-    return re.findall(rf"\b(?:{names})\b['\"\]]*{sign} ?[-(\[]*\d", ast.unparse(tree), re.IGNORECASE)
+    return re.findall(
+        rf"\b(?:{names_pattern})\b['\"\]]*{sign} ?(?:[-(\[]*\d|\[['\"])", ast.unparse(tree), re.IGNORECASE
+    )
+
+
+def hardcoded_rule_data(tree: ast.AST) -> list[str]:
+    """Hash prefixes or list constants from rules.toml copied into engine code instead of imported from spec/."""
+    kinds = (
+        "licences",
+        "task_licences",
+        "task_exceptions",
+        "task_closed_words",
+        "weights_licences",
+        "code_hosts",
+        "subnets",
+    )
+    known_lists = [
+        *(set(names(kind)) for kind in kinds),
+        *(set(listed) for listed in sources().values()),
+    ]
+    found = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Constant):
+            if isinstance(node.value, str) and node.value.startswith("nomon:"):
+                found.append(node.value)
+            elif isinstance(node.value, bytes) and node.value.startswith(b"nomon:"):
+                found.append(node.value.decode("latin1"))
+        if isinstance(node, (ast.List, ast.Tuple, ast.Set)):
+            items = {elt.value for elt in node.elts if isinstance(elt, ast.Constant) and isinstance(elt.value, str)}
+            if items and any(items == listed for listed in known_lists):
+                found.append(ast.unparse(node))
+    return found
 
 
 def test_the_rules_are_exact():
+    expected = {
+        "__init__",
+        "codes",
+        "cost",
+        "entries",
+        "formats",
+        "limits",
+        "params",
+        "records",
+        "rewards",
+        "steering",
+        "tasks",
+        "weights",
+    }
+    assert expected <= set(SPEC)
     assert {name: found for name, tree in SPEC.items() if (found := inexact(tree))} == {}
 
 
 def test_every_number_in_the_rules_is_a_known_fact():
     found = {f"{name}.{place}": values for name, tree in SPEC.items() for place, values in numbers(tree).items()}
-    found.pop("records.Evidence", None)  # the known exception, below
     assert found == {place: values for place, (values, _) in FACTS.items()}, "move it to rules.toml, or explain it here"
 
 
-@pytest.mark.xfail(strict=True, reason="the bets stand in records.py until experiment X15 has chosen them")
+def test_the_engine_copies_no_rule_data():
+    assert ENGINE
+    # nomon.audit must not use `spec`: a fault in there would pass it. So it writes the prefix of a hash itself.
+    found = {name: bad for name, tree in ENGINE.items() if (bad := hardcoded_rule_data(tree))}
+    assert found == {"audit": ["nomon:"]}
+
+
 def test_the_bets_stand_in_rules_toml():
     assert "Evidence" not in numbers(SPEC["records"])
 
@@ -156,10 +238,19 @@ def test_every_number_is_found():
         "p = {'tasks_per_round': 24}",
         "def f(tasks_per_round: int=24):\n    pass",
         "tasks_per_round = [24, 12]",
+        "licences = ['MIT', 'Apache-2.0']",
+        "weight_ppm = 350_000",
     ],
 )
 def test_a_constant_set_by_hand_is_found(line):
     assert len(set_by_hand(ast.parse(line))) == 1
+
+
+def test_copied_rule_data_is_found():
+    assert hardcoded_rule_data(ast.parse("PREFIX = 'nomon:round:1\\n'")) == ["nomon:round:1\n"]
+    assert hardcoded_rule_data(ast.parse("RAW = b'nomon:select:1\\n'")) == ["nomon:select:1\n"]
+    assert len(hardcoded_rule_data(ast.parse(f"L = {names('subnets')!r}"))) == 1
+    assert len(hardcoded_rule_data(ast.parse(f"S = {sources()['native']!r}"))) == 1
 
 
 def test_a_constant_that_is_only_read_is_no_finding():

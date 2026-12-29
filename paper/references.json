@@ -1,0 +1,629 @@
+{
+ "nakamoto2008": {
+  "type": "Web",
+  "title": "Bitcoin: A Peer-to-Peer Electronic Cash System",
+  "author": [
+   "Nakamoto, Satoshi"
+  ],
+  "date": "2008",
+  "url": "https://bitcoin.org/bitcoin.pdf"
+ },
+ "kniep2025": {
+  "type": "Web",
+  "title": "Solana Alpenglow Consensus, white paper v1.1",
+  "author": [
+   "Kniep, Quentin",
+   "Sliwinski, Jakub",
+   "Wattenhofer, Roger"
+  ],
+  "date": "2025-07-22",
+  "url": "https://www.anza.xyz/blog/alpenglow-a-new-consensus-for-solana"
+ },
+ "blackshear2023": {
+  "type": "Article",
+  "title": "Sui Lutris: A Blockchain Combining Broadcast and Consensus",
+  "author": [
+   "Blackshear, Sam",
+   "Chursin, Andrey",
+   "Danezis, George",
+   "Kichidis, Anastasios",
+   "Kokoris-Kogias, Lefteris",
+   "Li, Xun",
+   "Logan, Mark",
+   "Menon, Ashok"
+  ],
+  "date": "2023-10-27",
+  "serial-number": {
+   "arxiv": "2310.18042"
+  },
+  "url": "https://arxiv.org/abs/2310.18042",
+  "parent": {
+   "type": "Periodical",
+   "title": "arXiv:2310.18042"
+  }
+ },
+ "babel2023": {
+  "type": "Article",
+  "title": "Mysticeti: Reaching the Limits of Latency with Uncertified DAGs",
+  "author": [
+   "Babel, Kushal",
+   "Chursin, Andrey",
+   "Danezis, George",
+   "Kichidis, Anastasios",
+   "Kokoris-Kogias, Lefteris",
+   "Koshy, Arun",
+   "Sonnino, Alberto",
+   "Tian, Mingwei"
+  ],
+  "date": "2023-10-23",
+  "serial-number": {
+   "arxiv": "2310.14821"
+  },
+  "url": "https://arxiv.org/abs/2310.14821",
+  "parent": {
+   "type": "Periodical",
+   "title": "arXiv:2310.14821"
+  }
+ },
+ "buchman2018": {
+  "type": "Article",
+  "title": "The latest gossip on BFT consensus",
+  "author": [
+   "Buchman, Ethan",
+   "Kwon, Jae",
+   "Milosevic, Zarko"
+  ],
+  "date": "2018-07-13",
+  "serial-number": {
+   "arxiv": "1807.04938"
+  },
+  "url": "https://arxiv.org/abs/1807.04938",
+  "parent": {
+   "type": "Periodical",
+   "title": "arXiv:1807.04938"
+  }
+ },
+ "wood2014": {
+  "type": "Web",
+  "title": "Ethereum: A Secure Decentralised Generalised Transaction Ledger",
+  "author": [
+   "Wood, Gavin"
+  ],
+  "date": "2014",
+  "url": "https://ethereum.github.io/yellowpaper/paper.pdf"
+ },
+ "opentensor2024": {
+  "type": "Web",
+  "title": "Weight Copying in Bittensor (Working Paper)",
+  "author": [
+   "Opentensor"
+  ],
+  "date": "2024-05-29",
+  "url": "https://guides.learnbittensor.org/papers/BT_Weight_Copier-29May2024.pdf"
+ },
+ "opentensor2024b": {
+  "type": "Web",
+  "title": "Amplifying the Weight-copying Penalty in Bittensor (Working Paper)",
+  "author": [
+   "Opentensor"
+  ],
+  "date": "2024-07-12",
+  "url": "https://guides.learnbittensor.org/papers/BT-Consensus-based-Weights.pdf"
+ },
+ "steeves2026": {
+  "type": "Web",
+  "title": "Teutonic-I 10B: Competition Parallel Decentralized Training",
+  "author": [
+   "Steeves, Jacob",
+   "Warchol, Krzysztof",
+   "Korzeniewski, Hubert",
+   "Bombala, Antoni"
+  ],
+  "date": "2026-08",
+  "url": {
+   "value": "https://www.teutonic.ai/teutonic-i-10b.pdf",
+   "date": "2026-12-11"
+  }
+ },
+ "fanucci2026": {
+  "type": "Web",
+  "title": "A Market Mechanism for Rollout Selection in Group-Relative RL",
+  "author": [
+   "Fanucci, Romain",
+   "El, Malik"
+  ],
+  "date": "2026-09",
+  "url": "https://www.reliqua.ai/research/rollout-selection-mechanism/paper"
+ },
+ "affine2026": {
+  "type": "Web",
+  "title": "Affine-I-9B: The permissionless training of an open reasoning model",
+  "author": [
+   "Affine"
+  ],
+  "date": "2026-12-16",
+  "url": "https://affine.io/affine-i-9b.pdf"
+ },
+ "rao2025": {
+  "type": "Web",
+  "title": "Dynamic TAO (BIT001)",
+  "author": [
+   "Rao, Yuma",
+   "Nick",
+   "0xcacti"
+  ],
+  "date": "2025",
+  "url": "https://learnbittensor.org/papers/dynamic-tao.pdf"
+ },
+ "bittensordocs": {
+  "type": "Web",
+  "title": "Yuma Consensus, Bittensor documentation",
+  "author": [
+   "Bittensor"
+  ],
+  "date": "2026",
+  "url": "https://www.bittensor.com/docs/internals/consensus"
+ },
+ "lui2025": {
+  "type": "Article",
+  "title": "Bittensor Protocol: The Bitcoin in Decentralized Artificial Intelligence? A Critical and Empirical Analysis",
+  "author": [
+   "Lui, Elizabeth",
+   "Sun, Jiahao"
+  ],
+  "date": "2025-06-29",
+  "serial-number": {
+   "arxiv": "2507.02951"
+  },
+  "url": "https://arxiv.org/abs/2507.02951",
+  "parent": {
+   "type": "Periodical",
+   "title": "arXiv:2507.02951"
+  }
+ },
+ "shafer2021": {
+  "type": "Article",
+  "title": "Testing by betting: A strategy for statistical and scientific communication",
+  "author": [
+   "Shafer, Glenn"
+  ],
+  "date": "2021",
+  "page-range": "407-431",
+  "serial-number": {
+   "doi": "10.1111/rssa.12647"
+  },
+  "parent": {
+   "type": "Periodical",
+   "title": "Journal of the Royal Statistical Society, Series A",
+   "volume": 184,
+   "issue": 2
+  }
+ },
+ "ramdas2022": {
+  "type": "Article",
+  "title": "Game-theoretic statistics and safe anytime-valid inference",
+  "author": [
+   "Ramdas, Aaditya",
+   "Grunwald, Peter",
+   "Vovk, Vladimir",
+   "Shafer, Glenn"
+  ],
+  "date": "2022-10-04",
+  "serial-number": {
+   "arxiv": "2210.01948"
+  },
+  "url": "https://arxiv.org/abs/2210.01948",
+  "parent": {
+   "type": "Periodical",
+   "title": "arXiv:2210.01948"
+  }
+ },
+ "waudbysmith2020": {
+  "type": "Article",
+  "title": "Estimating means of bounded random variables by betting",
+  "author": [
+   "Waudby-Smith, Ian",
+   "Ramdas, Aaditya"
+  ],
+  "date": "2020-10-19",
+  "serial-number": {
+   "arxiv": "2010.09686"
+  },
+  "url": "https://arxiv.org/abs/2010.09686",
+  "parent": {
+   "type": "Periodical",
+   "title": "arXiv:2010.09686"
+  }
+ },
+ "howard2018": {
+  "type": "Article",
+  "title": "Time-uniform Chernoff bounds via nonnegative supermartingales",
+  "author": [
+   "Howard, Steven R.",
+   "Ramdas, Aaditya",
+   "McAuliffe, Jon",
+   "Sekhon, Jasjeet"
+  ],
+  "date": "2018-08-09",
+  "serial-number": {
+   "arxiv": "1808.03204"
+  },
+  "url": "https://arxiv.org/abs/1808.03204",
+  "parent": {
+   "type": "Periodical",
+   "title": "arXiv:1808.03204"
+  }
+ },
+ "wang2020": {
+  "type": "Article",
+  "title": "False discovery rate control with e-values",
+  "author": [
+   "Wang, Ruodu",
+   "Ramdas, Aaditya"
+  ],
+  "date": "2020-09-06",
+  "serial-number": {
+   "arxiv": "2009.02824"
+  },
+  "url": "https://arxiv.org/abs/2009.02824",
+  "parent": {
+   "type": "Periodical",
+   "title": "arXiv:2009.02824"
+  }
+ },
+ "blum2015": {
+  "type": "Article",
+  "title": "The Ladder: A Reliable Leaderboard for Machine Learning Competitions",
+  "author": [
+   "Blum, Avrim",
+   "Hardt, Moritz"
+  ],
+  "date": "2015-02-16",
+  "serial-number": {
+   "arxiv": "1502.04585"
+  },
+  "url": "https://arxiv.org/abs/1502.04585",
+  "parent": {
+   "type": "Periodical",
+   "title": "arXiv:1502.04585"
+  }
+ },
+ "dwork2015": {
+  "type": "Article",
+  "title": "Generalization in Adaptive Data Analysis and Holdout Reuse",
+  "author": [
+   "Dwork, Cynthia",
+   "Feldman, Vitaly",
+   "Hardt, Moritz",
+   "Pitassi, Toniann",
+   "Reingold, Omer",
+   "Roth, Aaron"
+  ],
+  "date": "2015-06-08",
+  "serial-number": {
+   "arxiv": "1506.02629"
+  },
+  "url": "https://arxiv.org/abs/1506.02629",
+  "parent": {
+   "type": "Periodical",
+   "title": "arXiv:1506.02629"
+  }
+ },
+ "douceur2002": {
+  "type": "Article",
+  "title": "The Sybil Attack",
+  "author": [
+   "Douceur, John R."
+  ],
+  "date": "2002",
+  "page-range": "251-260",
+  "serial-number": {
+   "doi": "10.1007/3-540-45748-8_24"
+  },
+  "parent": {
+   "type": "Proceedings",
+   "title": "Peer-to-Peer Systems (IPTPS 2002)"
+  }
+ },
+ "percival2003": {
+  "type": "Web",
+  "title": "Naive differences of executable code",
+  "author": [
+   "Percival, Colin"
+  ],
+  "date": "2003",
+  "url": "https://www.daemonology.net/bsdiff/"
+ },
+ "rfc3284": {
+  "type": "Web",
+  "title": "The VCDIFF Generic Differencing and Compression Data Format, RFC 3284",
+  "author": [
+   "Korn, David",
+   "MacDonald, Joshua",
+   "Mogul, Jeffrey",
+   "Vo, Kiem-Phong"
+  ],
+  "date": "2002-06",
+  "url": "https://www.rfc-editor.org/rfc/rfc3284.html"
+ },
+ "rfc8878": {
+  "type": "Web",
+  "title": "Zstandard Compression and the 'application/zstd' Media Type, RFC 8878",
+  "author": [
+   "Collet, Yann",
+   "Kucherawy, Murray"
+  ],
+  "date": "2021-02",
+  "url": "https://www.rfc-editor.org/rfc/rfc8878.html"
+ },
+ "fips180": {
+  "type": "Web",
+  "title": "Secure Hash Standard, FIPS 180-4",
+  "author": [
+   "National Institute of Standards and Technology"
+  ],
+  "date": "2015-08",
+  "url": "https://csrc.nist.gov/pubs/fips/180-4/upd1/final"
+ },
+ "haas2017": {
+  "type": "Article",
+  "title": "Bringing the web up to speed with WebAssembly",
+  "author": [
+   "Haas, Andreas",
+   "Rossberg, Andreas",
+   "Schuff, Derek L.",
+   "Titzer, Ben L.",
+   "Holman, Michael",
+   "Gohman, Dan",
+   "Wagner, Luke",
+   "Zakai, Alon",
+   "Bastien, JF"
+  ],
+  "date": "2017",
+  "page-range": "185-200",
+  "serial-number": {
+   "doi": "10.1145/3062341.3062363"
+  },
+  "parent": {
+   "type": "Proceedings",
+   "title": "PLDI 2017"
+  }
+ },
+ "gailly2023": {
+  "type": "Web",
+  "title": "tlock: Practical Timelock Encryption from Threshold BLS",
+  "author": [
+   "Gailly, Nicolas",
+   "Melissaris, Kelsey",
+   "Romailler, Yolan"
+  ],
+  "date": "2023",
+  "url": "https://eprint.iacr.org/2023/189"
+ },
+ "hdiffpatch": {
+  "type": "Web",
+  "title": "HDiffPatch",
+  "author": [
+   "sisong"
+  ],
+  "date": "2026",
+  "url": "https://github.com/sisong/HDiffPatch"
+ },
+ "zucchini": {
+  "type": "Web",
+  "title": "Zucchini, a binary patcher in Chromium",
+  "author": [
+   "The Chromium Authors"
+  ],
+  "date": "2026",
+  "url": "https://chromium.googlesource.com/chromium/src/+/main/components/zucchini/README.md"
+ },
+ "presage": {
+  "type": "Web",
+  "title": "presage: A structure-aware binary patcher",
+  "author": [
+   "Jordan, Will"
+  ],
+  "date": "2026",
+  "url": "https://github.com/wjordan/presage"
+ },
+ "wdelta": {
+  "type": "Web",
+  "title": "wdelta: Lossless delta compression for fine-tuned models",
+  "author": [
+   "endriasf"
+  ],
+  "date": "2026-12-23",
+  "url": "https://github.com/endriasf/wdelta"
+ },
+ "subramanian2026": {
+  "type": "Web",
+  "title": "cmx: SOTA Lossless Compression with Per-File Models",
+  "author": [
+   "Subramanian, Shreyas"
+  ],
+  "date": "2026-12-11",
+  "url": "https://labs.scale.com/blog/cmx-lossless-compression"
+ },
+ "hershcovitch2024": {
+  "type": "Article",
+  "title": "ZipNN: Lossless Compression for AI Models",
+  "author": [
+   "Hershcovitch, Moshik",
+   "Wood, Andrew",
+   "Choshen, Leshem",
+   "Girmonsky, Guy",
+   "Leibovitz, Roy",
+   "Ennmouri, Ilias",
+   "Malka, Michal",
+   "Chin, Peter"
+  ],
+  "date": "2024-11-07",
+  "serial-number": {
+   "arxiv": "2411.05239"
+  },
+  "url": "https://arxiv.org/abs/2411.05239",
+  "parent": {
+   "type": "Periodical",
+   "title": "arXiv:2411.05239"
+  }
+ },
+ "wang2025": {
+  "type": "Article",
+  "title": "ZipLLM: Efficient LLM Storage via Model-Aware Synergistic Data Deduplication and Compression",
+  "author": [
+   "Wang, Zirui",
+   "Lan, Tingfeng",
+   "Su, Zhaoyuan",
+   "Yang, Juncheng",
+   "Cheng, Yue"
+  ],
+  "date": "2025-04-30",
+  "serial-number": {
+   "arxiv": "2505.06252"
+  },
+  "url": "https://arxiv.org/abs/2505.06252",
+  "parent": {
+   "type": "Periodical",
+   "title": "arXiv:2505.06252"
+  }
+ },
+ "ning2024": {
+  "type": "Web",
+  "title": "FM-Delta: Lossless Compression for Storing Massive Fine-tuned Foundation Models",
+  "author": [
+   "Ning, Wanyi",
+   "Wang, Jingyu",
+   "Qi, Qi",
+   "Zhu, Mengde",
+   "Sun, Haifeng",
+   "Cheng, Daixuan",
+   "Liao, Jianxin",
+   "Zhang, Ce"
+  ],
+  "date": "2024",
+  "url": "https://proceedings.neurips.cc/paper_files/paper/2024/hash/7b75a7339dfb256ee4b4bec028a6890b-Abstract-Conference.html"
+ },
+ "ashok2026": {
+  "type": "Article",
+  "title": "ULPack: Reference-Conditioned Lossless Compression of Checkpoint Trajectories",
+  "author": [
+   "Srinivasan Ashok, Aniket"
+  ],
+  "date": "2026-10-09",
+  "serial-number": {
+   "arxiv": "2610.14184"
+  },
+  "url": "https://arxiv.org/abs/2610.14184",
+  "parent": {
+   "type": "Periodical",
+   "title": "arXiv:2610.14184"
+  }
+ },
+ "miahi2026": {
+  "type": "Article",
+  "title": "Understanding and Exploiting Weight Update Sparsity for Communication-Efficient Distributed RL",
+  "author": [
+   "Miahi, Erfan",
+   "Belilovsky, Eugene"
+  ],
+  "date": "2026-02-03",
+  "serial-number": {
+   "arxiv": "2602.03839"
+  },
+  "url": "https://arxiv.org/abs/2602.03839",
+  "parent": {
+   "type": "Periodical",
+   "title": "arXiv:2602.03839"
+  }
+ },
+ "lamb2021": {
+  "type": "Article",
+  "title": "Reproducible Builds: Increasing the Integrity of Software Supply Chains",
+  "author": [
+   "Lamb, Chris",
+   "Zacchiroli, Stefano"
+  ],
+  "date": "2021-04-13",
+  "serial-number": {
+   "arxiv": "2104.06020"
+  },
+  "url": "https://arxiv.org/abs/2104.06020",
+  "parent": {
+   "type": "Periodical",
+   "title": "arXiv:2104.06020"
+  }
+ },
+ "apex": {
+  "type": "Web",
+  "title": "Apex, Bittensor subnet 1",
+  "author": [
+   "Macrocosmos"
+  ],
+  "date": "2026",
+  "url": "https://github.com/macrocosm-os/apex"
+ },
+ "glyph": {
+  "type": "Web",
+  "title": "Glyph Subnet: Lossless neural compression on Bittensor",
+  "author": [
+   "glyph-research"
+  ],
+  "date": "2026",
+  "url": "https://github.com/glyph-research/glyph-subnet"
+ },
+ "gradients": {
+  "type": "Web",
+  "title": "The compression tournament, guide for miners",
+  "author": [
+   "Gradients"
+  ],
+  "date": "2026",
+  "url": "https://github.com/gradients-ai/G.O.D/blob/main/docs/miner_compression.md"
+ },
+ "soma": {
+  "type": "Web",
+  "title": "Incentive Mechanism, SOMA documentation",
+  "author": [
+   "Dendrite"
+  ],
+  "date": "2026-10-26",
+  "url": "https://thesoma.ai/docs/miner/INCENTIVE_MECHANISM"
+ },
+ "radiant": {
+  "type": "Web",
+  "title": "RADiant subnet",
+  "author": [
+   "RADiant-subnet"
+  ],
+  "date": "2026",
+  "url": "https://github.com/RADiant-subnet/RADiant-subnet"
+ },
+ "datauniverse": {
+  "type": "Web",
+  "title": "Dynamic Desirability (Gravity), Data Universe",
+  "author": [
+   "Macrocosmos"
+  ],
+  "date": "2026",
+  "url": "https://github.com/macrocosm-os/data-universe/blob/main/docs/dynamic_desirability.md"
+ },
+ "wasmtime": {
+  "type": "Web",
+  "title": "Wasmtime, a WebAssembly runtime",
+  "author": [
+   "Bytecode Alliance"
+  ],
+  "date": "2026",
+  "url": "https://github.com/bytecodealliance/wasmtime"
+ },
+ "bubblewrap": {
+  "type": "Web",
+  "title": "bubblewrap, unprivileged sandboxing",
+  "author": [
+   "containers"
+  ],
+  "date": "2026",
+  "url": "https://github.com/containers/bubblewrap"
+ }
+}

@@ -1,0 +1,71 @@
+# Tries a release of this commit on a fresh machine of each system, and builds one of our own codecs again as it would a
+# winner. Nothing here can write or has a key: a real release is signed where the key is (docs/releases.md).
+name: release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  try:
+    name: try (${{ matrix.machine }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { machine: ubuntu-24.04, image: image, mise: "afd33f0ecd6682a1760541af388d3b3edb005b7b225193af87221cba0bc45128" }
+          - { machine: ubuntu-24.04-arm, image: image, mise: "ddf0f92897d024ee839a6c06358df6a7a2563cf04f33f7fd4d27618dfa525a46" }
+          - { machine: macos-15, image: "", mise: "a59205557d94a9d43f334e5a336a69462df0e965ded1ee3bc9330f42fd92d54d" }
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          version: 2026.12.4
+          sha256: ${{ matrix.mise }}
+          cache: false
+      - name: Build the runner and a codec
+        run: |
+          cargo build --release --locked --manifest-path runner/Cargo.toml
+          uv run --locked python -m nomon.bundle codecs/template n 5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY
+      - name: Install, score, upgrade, roll back and remove
+        run: deploy/try-release.sh runner/target/release/nomon-runner codecs/target/bundle/template "$IMAGE"
+        env:
+          IMAGE: ${{ matrix.image }}
+
+  winner:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          version: 2026.12.4
+          sha256: afd33f0ecd6682a1760541af388d3b3edb005b7b225193af87221cba0bc45128
+          cache: false
+      - name: Build the start line for weights again in the image of its manifest, and publish it into a folder
+        run: |
+          uv run --locked python -m nomon.bundle codecs/start/weights w 5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY
+          uv run --locked deploy/rebuild_winner.py --bundle codecs/target/bundle/weights --source . --out "$RUNNER_TEMP/public"
+          ls -l "$RUNNER_TEMP"/public/*/

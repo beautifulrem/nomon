@@ -1,3 +1,12 @@
+import asyncio
+import json
+import os
+import signal
+import subprocess
+import sys
+import threading
+import time
+from itertools import pairwise
 from types import SimpleNamespace
 from typing import Any
 
@@ -39,6 +48,7 @@ class Link:
         self.genesis, self.finalized_block, self.delay = GENESIS, 1_000, 0
         self.fork = 10_000  # from this block on, the endpoint follows another chain
         self.keys = [ALICE, BOB]
+        self.owner = BOB
         self.rows = [(ALICE, 950, [text(b"one")]), (GONE, 960, ["ResetBondsFlag"])]
         self.missing: set[str] = set()  # left out of lists, as by a page that got lost
         self.pulses = {ROUND: {"signature": "0x" + SIGNATURE}}
@@ -52,13 +62,16 @@ class Link:
         if block > self.block:
             raise bt.ChainError(f"no block at height {block}")
         if item == ("System", "BlockHash"):
-            return self.genesis
+            return self.genesis if params == [0] else self.query(("System", "ParentHash"), block=block + 1)
         if item == ("System", "ParentHash"):
             return f"0x{block - 1:064x}" if block <= self.fork else f"0xf{block - 1:063x}"
         if item == ("Timestamp", "Now"):
             return (NOW - self.delay - 12 * (1_000 - block)) * 1_000
         if item == ("SubtensorModule", "SubnetworkN"):
             return len(self.keys)
+        if item == ("SubtensorModule", "SubnetOwnerHotkey"):
+            assert params == [7] and block == 998
+            return self.owner
         if item == ("Drand", "Pulses"):
             return self.pulses.get(*params)
         raise AssertionError(item)
@@ -209,9 +222,34 @@ def test_an_endpoint_that_is_down_is_left_out_and_tried_again(reader, links, err
     assert calls == ["a", "b", "a"]
 
 
+@pytest.mark.parametrize(
+    "error", [ValueError("storage function SubtensorModule.Keys not found"), KeyError("info"), TypeError("a list")]
+)
+def test_an_answer_in_an_unknown_form_is_left_out_and_the_other_endpoint_serves(reader, links, error):
+    """Seen on testnet with SDK 11.3.14: an item that a runtime does not have is a plain ValueError, not an error of
+    the SDK. While the chain is upgraded, one endpoint can fail in this way and the other one not."""
+
+    def odd(*_, **__):
+        raise error
+
+    links["a"].query_batch = odd
+    assert reader.hotkeys(at(1_000)) == [ALICE, BOB]
+    links["b"].query_batch = odd
+    refused(reader.hotkeys, at(1_000))
+
+
 def test_endpoints_that_contradict_each_other_are_refused(reader, links):
     links["b"].keys = [BOB, ALICE]
     refused(reader.hotkeys, at(1_000))
+
+
+def test_owner_hotkey_is_read_at_the_plan_block_not_assumed_to_be_uid_zero(reader, links):
+    assert reader.owner_hotkey(at(998)) == BOB
+    links["b"].owner = ALICE
+    refused(reader.owner_hotkey, at(998))
+    links["a"].owner = links["b"].owner = chain.NOBODY
+    refused(reader.owner_hotkey, at(998))
+    refused(reader.owner_hotkey, at(1_001))
 
 
 def a_key_too_few(link):
@@ -612,3 +650,250 @@ def test_only_one_endpoint_is_used_at_a_time(monkeypatch):
     pages = seen.pop("substrate")
     assert (seen, pages.endpoint) == ({"network": "wss://example.org"}, "wss://example.org")
     assert (pages.fallback_endpoints, pages.archive_endpoints) == ([], [])
+
+
+# --- The connection: few requests, at the pace of a public endpoint ---
+
+
+class Codec:
+    """Two versions of a runtime. Each reads only the events that it wrote."""
+
+    def __init__(self, version: int):
+        self.version = version
+
+    def storage_entry(self, *item):
+        return SimpleNamespace(item=item, value_type=".".join(item))
+
+    def storage_key(self, entry, params):
+        return " ".join(entry.item).encode()
+
+    def decode(self, kind, data):
+        value = json.loads(data)
+        if kind == "System.Events":
+            assert value[0] == self.version, "decoded with the runtime of another block"
+        return {"spec_version": value} if kind == "System.LastRuntimeUpgrade" else value
+
+
+class Node:
+    """What the SDK's connection offers, and a chain behind it whose runtime changes at block 60."""
+
+    def __init__(self, final=90):
+        self.final, self.asked, self.wrong = final, [], lambda method, said: said
+        self.versions, self._runtimes = {}, self
+        self._spec_by_block_hash = SimpleNamespace(set=self.versions.__setitem__)
+
+    async def codec_at(self, block_hash):
+        return Codec(7 if block_hash is None else self.versions[block_hash])
+
+    async def rpc_request(self, method, params):
+        self.asked.append(method)
+        return self.wrong(method, self._answer(method, *params))
+
+    def _answer(self, method, *params):
+        if method == "chain_getFinalizedHead":
+            return f"0x{self.final:064x}"
+        if method == "chain_getBlockHash":
+            return [f"0x{number:064x}" if number <= self.final + 2 else None for number in params[0]]
+        keys, block_hash = params
+        number = int(block_hash, 16)
+        version = 7 if number < 60 else 8
+        values = [number, f"0x{number - 1:064x}", version, 12_000 * number, [version, f"events of {number}"]]
+        if method == "state_getStorage":
+            assert keys == "0x" + b"System Events".hex()
+            return "0x" + json.dumps(values[-1]).encode().hex()
+        assert method == "state_queryStorageAt"
+        rows = [[key, "0x" + json.dumps(value).encode().hex()] for key, value in zip(keys, values, strict=True)]
+        return [{"block": block_hash, "changes": rows}]
+
+
+@pytest.fixture
+def pages():
+    made: Any = chain.Pages("wss://example.org", fallback_endpoints=[], archive_endpoints=[])
+    made._substrate = Node()
+    return made
+
+
+def ask(pages, item, number):
+    async def both():
+        return await pages.query(*item, None, await pages.block_hash(number))
+
+    return asyncio.run(both())
+
+
+def test_blocks_that_follow_each_other_cost_one_request_each(pages):
+    assert asyncio.run(pages.finalized_block_number()) == 90
+    del pages.raw.asked[:]
+    for number in range(20, 80):
+        assert ask(pages, ("System", "ParentHash"), number + 1) == f"0x{number:064x}"
+        assert ask(pages, ("Timestamp", "Now"), number) == 12_000 * number
+        assert ask(pages, ("System", "Events"), number)[1] == f"events of {number}"
+    assert pages.raw.asked.count("state_queryStorageAt") == 61 and len(pages.raw.asked) == 62
+
+
+def test_an_old_block_costs_one_read_of_one_value(pages):
+    """A public endpoint allows a few reads a minute that ask for several values of an old block."""
+    pages._substrate = Node(final=10_000)
+    asyncio.run(pages.finalized_block_number())
+    del pages.raw.asked[:]
+    for number in range(200, 400):
+        assert ask(pages, ("System", "Events"), number) == [8, f"events of {number}"]
+    assert {method: pages.raw.asked.count(method) for method in pages.raw.asked} == {
+        "state_getStorage": 199,
+        "state_queryStorageAt": 3,  # at both ends of each hundred
+        "chain_getBlockHash": 2,
+    }
+
+
+def test_the_hash_of_an_old_block_comes_with_its_events(pages):
+    pages._substrate = Node(final=10_000)
+    asyncio.run(pages.finalized_block_number())
+    ask(pages, ("System", "Events"), 220)
+    del pages.raw.asked[:]
+
+    async def named():
+        return await pages.query("System", "BlockHash", [220], await pages.block_hash(220))
+
+    assert asyncio.run(named()) == f"0x{220:064x}" and not pages.raw.asked
+
+
+def test_old_blocks_around_a_new_runtime_are_read_with_their_own(pages):
+    pages._substrate = Node(final=10_000)
+    asyncio.run(pages.finalized_block_number())
+    for number in range(1, 130):
+        assert ask(pages, ("System", "Events"), number) == [7 if number < 60 else 8, f"events of {number}"]
+
+
+@pytest.mark.parametrize("said", [None, [], {}, "0xzz", "0x7b"])
+def test_no_events_of_an_old_block_is_a_fault_of_the_endpoint(pages, said):
+    pages._substrate = Node(final=10_000)
+    asyncio.run(pages.finalized_block_number())
+    pages.raw.wrong = lambda asked, right: said if asked == "state_getStorage" else right
+    with pytest.raises(bt.ChainError):
+        ask(pages, ("System", "Events"), 220)
+
+
+def test_a_block_that_is_not_final_is_asked_for_again(pages):
+    asyncio.run(pages.finalized_block_number())
+    del pages.raw.asked[:]
+    assert [asyncio.run(pages.block_hash(91)) for _ in range(2)] == [f"0x{91:064x}"] * 2
+    assert pages.raw.asked == ["chain_getBlockHash"] * 2
+
+
+def _changes(edit):
+    return "state_queryStorageAt", lambda said: [{**said[0], "changes": edit(said[0]["changes"])}]
+
+
+@pytest.mark.parametrize(
+    "method, edit",
+    [
+        _changes(lambda rows: rows[:4]),
+        _changes(lambda rows: [*rows[:4], [rows[4][0], None]]),
+        _changes(lambda rows: [*rows[:4], rows[0]]),
+        _changes(lambda rows: [*rows, rows[0]]),
+        ("state_queryStorageAt", lambda said: []),
+        ("state_queryStorageAt", lambda said: None),
+        ("state_queryStorageAt", lambda said: said * 2),
+        ("state_queryStorageAt", lambda said: [{**said[0], "block": "0x" + "0" * 64}]),
+        ("chain_getBlockHash", lambda said: said[:-1]),
+        ("chain_getBlockHash", lambda said: [*said[:-1], None]),
+        ("chain_getBlockHash", lambda said: [*said[:-1], said[0]]),
+        ("chain_getBlockHash", lambda said: said[::-1]),
+        ("chain_getBlockHash", lambda said: None),
+    ],
+)
+def test_a_wrong_answer_is_a_fault_of_the_endpoint_and_never_an_empty_block(pages, method, edit):
+    asyncio.run(pages.finalized_block_number())
+    pages.raw.wrong = lambda asked, said: edit(said) if asked == method else said
+    with pytest.raises(bt.ChainError):
+        ask(pages, ("System", "Events"), 20)
+    pages.raw.wrong = lambda _, said: said
+    assert ask(pages, ("System", "Events"), 30)[1] == "events of 30"
+
+
+def test_programs_of_one_machine_share_the_pace_of_a_public_endpoint(tmp_path, monkeypatch):
+    monkeypatch.setattr(chain, "PAUSE_SECONDS", 0.1)
+    monkeypatch.setattr(chain.tempfile, "gettempdir", lambda: str(tmp_path))
+    monkeypatch.setattr(chain.Path, "is_dir", lambda path: str(path) != "/run/lock")
+    times = []
+
+    async def program():
+        turns = chain.Turns("node.opentensor.ai", 0.001)
+        for _ in range(4):
+            await turns.take()
+            times.append(time.monotonic())
+
+    threads = [threading.Thread(target=asyncio.run, args=(program(),)) for _ in range(3)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    times.sort()
+    assert len(times) == 12 and all(after - before >= 0.09 for before, after in pairwise(times))
+
+
+def test_a_program_that_hangs_or_dies_with_the_turn_stops_nobody(tmp_path, monkeypatch):
+    monkeypatch.setattr(chain, "PAUSE_SECONDS", 0.1)
+    monkeypatch.setattr(chain, "PATIENCE_SECONDS", 0.5)
+    turns = chain.Turns("node.opentensor.ai", 0.001)
+    turns.path = tmp_path / "lock"
+    hold = "import fcntl, sys, time; f = open(sys.argv[1]); fcntl.flock(f, fcntl.LOCK_EX); print(1, flush=True); time.sleep(60)"
+
+    def waited() -> float:
+        start = time.monotonic()
+        asyncio.run(turns.take())
+        return time.monotonic() - start
+
+    turns.path.touch()
+    with subprocess.Popen([sys.executable, "-c", hold, str(turns.path)], stdout=subprocess.PIPE) as other:
+        assert other.stdout and other.stdout.readline()
+        other.send_signal(signal.SIGSTOP)
+        assert 0.5 <= waited() < 1
+        assert 0.1 <= waited() < 0.4 and 0.1 <= waited() < 0.4, "still no more than one request in a pause"
+        other.kill()
+    assert waited() < 0.09 <= waited(), "the turns are shared again"
+    turns.path = tmp_path / "new"
+    before = os.umask(0o027)  # as in our units
+    try:
+        asyncio.run(turns.take())
+    finally:
+        os.umask(before)
+    assert turns.path.stat().st_mode & 0o777 == 0o644, "the other program runs as another user"
+    turns.path = tmp_path / "no folder" / "lock"
+    assert 0.1 <= waited() < 0.4
+    turns.path, opened = tmp_path / "both", os.open
+
+    def second(path, flags, *more, **named):
+        if flags & os.O_EXCL:
+            turns.path.touch()
+        return opened(path, flags, *more, **named)
+
+    monkeypatch.setattr(os, "open", second)
+    made = turns._open()  # another program made the file in the same moment
+    assert os.path.samestat(os.fstat(made), turns.path.stat())
+    os.close(made)
+
+
+@pytest.mark.parametrize("url, waits", [("wss://test.finney.opentensor.ai:443", True), ("ws://127.0.0.1:9944", False)])
+def test_every_request_to_a_public_endpoint_waits_for_its_turn(url, waits, monkeypatch):
+    taken, sent = [], []
+
+    async def take(turns):
+        taken.append(turns.path.name)
+
+    async def send(message):
+        sent.append(message)
+
+    async def dial(_):
+        return SimpleNamespace(send=send, recv=None, close=None)
+
+    monkeypatch.setattr(chain.Turns, "take", take)
+    monkeypatch.setattr("bittensor._transport.rpc._default_connect", dial)
+    session = chain.Pages(url)._interface(url, [])._session
+
+    async def use():
+        socket = await session._connect(url)
+        await socket.send("one")
+        await socket.send("two")
+
+    asyncio.run(use())
+    assert sent == ["one", "two"] and taken == ["nomon-test.finney.opentensor.ai"] * 3 * waits

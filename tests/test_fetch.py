@@ -4,16 +4,20 @@ No test leaves this machine. Names are looked up in a table of the test, and eve
 ends at one TLS server of ours, which sends what the test tells it.
 """
 
+import concurrent.futures
 import contextlib
 import errno
 import gzip
 import hashlib
+import json
 import multiprocessing
 import os
+import re
 import socket
 import socketserver
 import ssl
 import subprocess
+import sys
 import threading
 import time
 from pathlib import Path
@@ -21,10 +25,11 @@ from pathlib import Path
 import pytest
 
 from nomon import fetch
-from nomon.fetch import Reply, bundle, download, local
+from nomon.fetch import TERMS, Claim, FetchQueue, Reply, bundle, download, local, mirror, mirror_url, network_ok
 from spec.codes import Refused
 from spec.formats import digest, encode, read_text, write_text
 from spec.params import load
+from tests.test_links import ROOT
 
 P = load("testnet")
 MINER, CDN, MIRROR = "https://miner.example", "https://cdn.example", "https://mirror.example"
@@ -91,7 +96,8 @@ class Net:
 @pytest.fixture(scope="session")
 def certificate(tmp_path_factory):
     path = tmp_path_factory.mktemp("tls") / "both.pem"
-    names = "subjectAltName=DNS:miner.example,DNS:cdn.example,DNS:mirror.example"
+    hosts = "miner.example cdn.example mirror.example validator.example huggingface.co deb.debian.org files.pythonhosted.org"
+    names = "subjectAltName=" + ",".join(f"DNS:{host}" for host in hosts.split())
     make = ["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2", "-subj", "/CN=test", "-addext"]
     subprocess.run([*make, names, "-keyout", path, "-out", path], check=True, capture_output=True)
     return path
@@ -268,6 +274,19 @@ def test_a_host_that_never_begins_with_tls_is_given_up_in_time(web, tmp_path, mo
     assert time.monotonic() - began < 10
 
 
+def test_a_name_that_nobody_answers_is_given_up_in_time(net, tmp_path):
+    """The resolver of the system knows no limit of ours, and a deadline that starts after it would not hold."""
+    hung = threading.Event()
+    net.names["miner.example"] = lambda: (hung.wait(20), [PUBLIC])[1]
+    began = time.monotonic()
+    try:
+        assert code(get, FILE, tmp_path, p=P | {"max_first_byte_seconds": 0.5}) == "F_UNREACHABLE"
+    finally:
+        hung.set()
+    assert time.monotonic() - began < 10
+    assert list(tmp_path.iterdir()) == []
+
+
 def test_a_full_disk_is_not_the_fault_of_the_host(web, tmp_path, monkeypatch):
     def full(_):
         raise OSError(errno.ENOSPC, "No space left on device")
@@ -314,11 +333,12 @@ NOT_PUBLIC = """
     :: ::1 100::1 2001:db8::1 4000::1 5f00::1 fc00::1 fd00:ec2::254 fe80::1 fec0::1 ff02::1 ff0e::1
     ::127.0.0.1 ::ffff:127.0.0.1 ::ffff:169.254.169.254 ::ffff:0:127.0.0.1
     64:ff9b::7f00:1 64:ff9b::a9fe:a9fe 64:ff9b::e000:1 64:ff9b:1::a00:1
+    fe80::1%lo0
 """
 RESERVED = ["100.64.0.1", "192.0.0.192", "198.18.0.1", "224.0.0.1", "240.0.0.1", "2002:7f00:1::1"]  # gitleaks:allow
 
 
-@pytest.mark.parametrize("address", NOT_PUBLIC.split() + RESERVED)
+@pytest.mark.parametrize("address", [*NOT_PUBLIC.split(), *RESERVED, f"{PUBLIC_6}%lo0"])
 def test_a_private_address_is_refused_also_beside_a_public_one(net, tmp_path, address):
     for found in [address], [PUBLIC, address], [address, PUBLIC]:
         net.names["miner.example"] = found
@@ -341,12 +361,22 @@ def test_a_public_address_is_connected_to_as_it_was_found(net, web, tmp_path, ad
         "file:///etc/hosts",
         "https://[",
         "https://:443/f",
+        "https://cdn.example:0/f",
         "https://cdn.example:99999/f",
         "https://cdn.example/a b",
+        "https://user:pass@cdn.example/f",
+        "https://miner.example@169.254.169.254/f",
         "https://169.254.169.254/latest/meta-data/",
         "https://127.1/f",
+        "https://0/f",
         "https://2130706433/f",
+        "https://2852039166/f",
+        "https://0x7f000001/f",
+        "https://0177.0.0.1/f",
         "https://[::ffff:7f00:1]/f",
+        "https://[::ffff:169.254.169.254]/f",
+        "https://[64:ff9b::a9fe:a9fe]/f",
+        f"https://[{PUBLIC_6}%25lo0]/f",
         "https://inside.example/f",
         "//inside.example/f",
     ],
@@ -368,6 +398,20 @@ def test_a_second_answer_for_a_name_cannot_lead_elsewhere(net, web, tmp_path):
     get(FILE, tmp_path)
     assert code(get, FILE, tmp_path) == "F_ADDRESS"
     assert net.connected == [(PUBLIC, 443)]
+
+
+def test_dns_rebinding_across_a_redirect_is_refused(net, web, tmp_path):
+    answers = iter([[PUBLIC], [PRIVATE]])
+    net.names["miner.example"] = lambda: next(answers)
+    web.pages[FILE] = moved("/next")
+    web.pages[f"{MINER}/next"] = page(BODY)
+    assert code(get, FILE, tmp_path) == "F_ADDRESS"
+    assert net.connected == [(PUBLIC, 443)]
+
+
+def test_multiple_location_headers_are_refused(web, tmp_path):
+    web.pages[FILE] = page(b"", f"Location: {CDN}/a", f"Location: {CDN}/b", status="302 Found")
+    assert code(get, FILE, tmp_path) == "F_ADDRESS"
 
 
 def test_every_address_of_a_host_gets_a_try(net, web, tmp_path):
@@ -507,8 +551,16 @@ def test_a_bundle_that_is_there_already_is_not_fetched_again(web, tmp_path):
         pytest.param(manifest(files={"LICENSE": PARTS["LICENSE"]}), "B_MANIFEST", id="missing file"),
         pytest.param(manifest().replace(b'{"LICENSE":', b'{"LICENSE":1,"LICENSE":'), "B_MANIFEST", id="file twice"),
         pytest.param(manifest(hotkey=OTHER_HOTKEY), "B_MANIFEST", id="another hotkey than the claim"),
+        pytest.param(
+            manifest(source={"commit": "cd" * 20, "url": "http://example.org/codec"}),
+            "B_MANIFEST",
+            id="non-https source",
+        ),
+        pytest.param(encode({k: v for k, v in MANIFEST.items() if k != "source"}), "B_MANIFEST", id="missing source"),
         pytest.param(b"[" * 65_536, "B_MANIFEST", id="65,536 bytes of brackets"),
         pytest.param(b"[" * 65_537, "F_SIZE", id="65,537 bytes"),
+        pytest.param(manifest(terms=TERMS + 1), "B_MANIFEST", id="terms that nobody has published"),
+        pytest.param(manifest(terms=0), "B_MANIFEST", id="terms without a version"),
         pytest.param(manifest(licence="GPL-3.0"), "B_LICENCE", id="licence not on the list"),
         pytest.param(stating("LICENSE", 0), "B_LICENCE", id="no text of a licence"),
         pytest.param(stating("LICENSE", P["max_manifest_bytes"] + 1), "F_SIZE", id="large licence"),
@@ -563,6 +615,78 @@ def test_nothing_reads_a_manifest_before_its_hash_is_right(web, tmp_path, monkey
     web.pages[f"{BASE}/manifest.json"] = page(manifest(name="another codec"))
     monkeypatch.setattr(fetch, "load", lambda *_: pytest.fail("it was read"))
     assert code(bundle, *claim, tmp_path, P) == "F_HASH"
+
+
+@pytest.mark.parametrize("payload", [b"[" * 65_536, b"\xff\xfe{", b'{"a":' * 10_000])
+def test_a_parser_crashing_payload_is_refused_before_parsing(web, tmp_path, monkeypatch, payload):
+    claim = publish(web)
+    web.pages[f"{BASE}/manifest.json"] = page(payload)
+    monkeypatch.setattr(fetch, "load", lambda *_: pytest.fail("manifest parser called before hash check"))
+    monkeypatch.setattr(json, "loads", lambda *_, **__: pytest.fail("json.loads called before hash check"))
+    assert code(bundle, *claim, tmp_path, P) == "F_HASH"
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_local_bundle_refuses_extra_entries_symlinks_and_special_files(web, tmp_path):
+    claim = publish(web)
+    bundle(*claim, tmp_path, P)
+    folder = tmp_path / claim[1]
+
+    extra = folder / "extra.txt"
+    extra.write_bytes(b"extra")
+    assert code(local, folder, HOTKEY, P) == "B_MANIFEST"
+    extra.unlink()
+
+    subdir = folder / "subdir"
+    subdir.mkdir()
+    assert code(local, folder, HOTKEY, P) == "B_MANIFEST"
+    subdir.rmdir()
+
+    link_dir = tmp_path / "linked-bundle"
+    link_dir.symlink_to(folder)
+    assert code(local, link_dir, HOTKEY, P) == "B_MANIFEST"
+    link_dir.unlink()
+
+    for name in ("manifest.json", *FILES):
+        target = folder / name
+        saved = target.read_bytes()
+        outside = tmp_path / f"outside-{name}"
+        outside.write_bytes(saved)
+        target.unlink()
+        target.symlink_to(outside)
+        assert code(local, folder, HOTKEY, P) == "B_MANIFEST"
+        target.unlink()
+        os.mkfifo(target)
+        assert code(local, folder, HOTKEY, P) == "B_MANIFEST"
+        target.unlink()
+        target.write_bytes(saved)
+
+    assert local(folder, HOTKEY, P) == (claim[0], claim[1])
+
+
+def test_network_canary_tells_our_network_from_the_miners(net, web, tmp_path):
+    source_a, source_b = f"{CDN}/InRelease", f"{MIRROR}/entry.json"
+    web.pages[source_a] = page(b"signed release index")
+    web.pages[source_b] = page(b'{"timestamp":1}')
+    assert network_ok([source_a], P) is True
+
+    # First source down, second healthy -> our network is still fine.
+    web.pages[source_a] = page(status="503 Busy")
+    assert network_ok([source_a, source_b], P) is True
+
+    # Broken local DNS resolver giving private IPs for public names -> our network is at fault.
+    net.names["cdn.example"] = [PRIVATE]
+    net.names["mirror.example"] = [PRIVATE]
+    assert network_ok([source_a, source_b], P) is False
+
+    # No route to any source -> our network is at fault.
+    net.names["cdn.example"] = [PUBLIC]
+    net.names["mirror.example"] = [PUBLIC]
+    net.dead.add(PUBLIC)
+    assert network_ok([source_a, source_b], P) is False
+
+    with pytest.raises(ValueError):
+        network_ok([], P)
 
 
 def test_a_host_that_dies_in_the_middle_can_come_back(web, tmp_path):
@@ -626,3 +750,533 @@ def test_a_mirror_gives_the_same_bundle_after_the_host_is_gone(web, net, tmp_pat
     claim[3] = f"{MIRROR}/bundles/{claim[1]}"
     assert bundle(*claim, tmp_path / "theirs", P) == MANIFEST
     assert content(tmp_path / "theirs") == content(tmp_path / "ours")
+
+
+class StaticWeb(Web):
+    """Real local TLS static server serving a directory tree directly from disk."""
+
+    def __init__(self, certificate: Path, root: Path):
+        super().__init__(certificate)
+        self.root = root.resolve()
+        self.slow: dict[str, int] = {}  # folder -> seconds before each answer
+
+    def finish_request(self, request, client_address):
+        request.settimeout(20)
+        with contextlib.suppress(OSError), self.tls.wrap_socket(request, server_side=True) as sock:
+            if head := sock.recv(65_536).decode():
+                first, *_ = head.strip().split("\r\n")
+                rel = first.split(" ")[1].lstrip("/")
+                time.sleep(self.slow.get(rel.partition("/")[0], 0))
+                target = (self.root / rel).resolve()
+                part = re.search(r"\r\nrange: bytes=(\d+)-(\d+)\r\n", head, re.IGNORECASE)
+                if target.is_relative_to(self.root) and target.is_file() and part:
+                    first, last, whole = int(part[1]), int(part[2]), target.read_bytes()
+                    said = f"Content-Range: bytes {first}-{last}/{len(whole)}"
+                    sock.sendall(page(whole[first : last + 1], said, status="206 Partial Content"))
+                elif target.is_relative_to(self.root) and target.is_file():
+                    sock.sendall(page(target.read_bytes()))
+                else:
+                    sock.sendall(page(status="404 Not Found"))
+
+
+def test_mirror_stays_private_until_published_and_replays_after_host_stops(certificate, monkeypatch, tmp_path):
+    monkeypatch.setenv("SSL_CERT_FILE", str(certificate))
+    private, public = tmp_path / "private", tmp_path / "public"
+    public.mkdir()
+    miner_ip, mirror_ip = "8.8.8.8", "1.1.1.1"  # gitleaks:allow
+
+    miner_server = Web(certificate)
+    mirror_server = StaticWeb(certificate, public)
+    miner_thread = threading.Thread(target=miner_server.serve_forever, args=(0.01,), daemon=True)
+    mirror_thread = threading.Thread(target=mirror_server.serve_forever, args=(0.01,), daemon=True)
+    miner_thread.start()
+    mirror_thread.start()
+    try:
+        routes = {miner_ip: miner_server.server_address, mirror_ip: mirror_server.server_address}
+        names = {"miner.example": [miner_ip], "mirror.example": [mirror_ip]}
+
+        def look_up(host, port, **options):
+            if host not in names:
+                return look_up_numbers(host, port, flags=socket.AI_NUMERICHOST, **options)
+            return [(0, 0, 0, "", (address, port)) for address in names[host]]
+
+        def connect(place, timeout):
+            sock = socket.socket()
+            sock.settimeout(timeout)
+            sock.connect(routes[place[0]])
+            return sock
+
+        monkeypatch.setattr(socket, "getaddrinfo", look_up)
+        monkeypatch.setattr(socket, "create_connection", connect)
+
+        claim = publish(miner_server)
+        domains, manifest_hash, hotkey, _ = claim
+        network = {"mirror": MIRROR}
+        mirrored_base = mirror_url(network, manifest_hash)
+        assert mirrored_base == f"{MIRROR}/bundles/{manifest_hash}"
+
+        # 1. Fetch from the miner into private storage; nothing is public before the list is fixed.
+        assert bundle(*claim, private, P) == MANIFEST
+        assert list(public.iterdir()) == []
+        assert code(bundle, domains, manifest_hash, hotkey, mirrored_base, tmp_path / "early", P) == "F_UNREACHABLE"
+
+        # 2. List is fixed -> mirror in public as a static directory tree.
+        published = mirror(private, public, manifest_hash, domains, hotkey, P)
+        assert published == public / "bundles" / manifest_hash
+        assert sorted(p.name for p in published.iterdir()) == ["LICENSE", "manifest.json", "pack.wasm", "unpack.wasm"]
+        assert mirror(private, public, manifest_hash, domains, hotkey, P) == published
+
+        # 3. Stop the miner's host completely.
+        miner_server.shutdown()
+        miner_server.server_close()
+        assert code(bundle, *claim, tmp_path / "dead", P) == "F_UNREACHABLE"
+
+        # 4. Replay by hash from the static mirror server: identical bytes.
+        replay = tmp_path / "replay"
+        assert bundle(domains, manifest_hash, hotkey, mirrored_base, replay, P) == MANIFEST
+        assert content(replay) == content(private)
+
+        # 5. A mirror that changes even one bit is refused.
+        pack = published / "pack.wasm"
+        raw = pack.read_bytes()
+        pack.write_bytes(bytes([raw[0] ^ 1]) + raw[1:])
+        assert code(bundle, domains, manifest_hash, hotkey, mirrored_base, tmp_path / "tampered", P) == "F_HASH"
+        assert code(mirror, private, public, manifest_hash, domains, hotkey, P) == "F_HASH"
+    finally:
+        with contextlib.suppress(OSError):
+            miner_server.shutdown()
+            miner_server.server_close()
+        mirror_server.shutdown()
+        mirror_server.server_close()
+
+
+def test_mirror_url_reads_networks_config_and_refuses_missing_or_invalid():
+    h = "ab" * 32
+    assert mirror_url({"mirror": f"{MIRROR}/"}, h) == f"{MIRROR}/bundles/{h}"
+    with pytest.raises(KeyError):
+        mirror_url({}, h)
+    assert code(mirror_url, {"mirror": MIRROR}, "../bad") == "B_MANIFEST"
+    assert code(mirror_url, {"mirror": "http://mirror.example"}, h) == "F_ADDRESS"
+    assert code(mirror_url, {"mirror": "https://mirror.example/a/../b"}, h) == "F_ADDRESS"
+
+
+# --- Hourly retries, concurrency, persistence, and network fault checks ---
+
+
+def make_claim(web: Web, entry: str, slug: str, hotkey: str = HOTKEY, deadline: int = 1_800, **changes) -> Claim:
+    base = f"{MINER}/{slug}"
+    data = manifest(hotkey=hotkey, **changes)
+    domains = str(changes.get("domains", MANIFEST["domains"]))
+    web.pages |= {f"{base}/{name}": page(content) for name, content in {"manifest.json": data, **FILES}.items()}
+    return Claim(entry, domains, digest("manifest", data), hotkey, base, deadline)
+
+
+def test_fetch_queue_retries_hourly_until_deadline_and_persists_across_restarts(web, tmp_path):
+    canary = f"{CDN}/InRelease"
+    web.pages[canary] = page(b"signed release")
+    db, private = tmp_path / "fetch.sqlite", tmp_path / "private"
+
+    ok = make_claim(web, f"{HOTKEY}:10", "ok", HOTKEY, deadline=1_800)
+    dead = make_claim(web, f"{OTHER_HOTKEY}:11", "dead", OTHER_HOTKEY, deadline=1_800, name="dead codec")
+    bad = make_claim(web, f"{OTHER_HOTKEY}:12", "bad", OTHER_HOTKEY, deadline=1_800, name="bad codec")
+
+    saved_ok = dict(web.pages)
+    # ok and dead are unreachable at first; bad has a one-bit change in pack.wasm.
+    for slug in ("ok", "dead"):
+        web.pages[f"{MINER}/{slug}/manifest.json"] = page(status="503 Busy")
+    raw_pack = FILES["pack.wasm"]
+    web.pages[f"{MINER}/bad/pack.wasm"] = page(bytes([raw_pack[0] ^ 1]) + raw_pack[1:])
+
+    with FetchQueue(db, private, P, canaries=[canary], retry_seconds=3_600) as queue:
+        for claim in (ok, dead, bad):
+            queue.add(claim)
+        r1 = queue.step(block=0, now=1_000)
+        assert set(r1.tried) == {ok.entry, dead.entry, bad.entry}
+        assert not r1.network_fault
+        assert r1.states[bad.entry].state == "invalid"
+        assert r1.states[bad.entry].reason == "F_HASH"
+        assert r1.states[ok.entry].state == "pending"
+        assert r1.states[ok.entry].last_code == "F_UNREACHABLE"
+        assert r1.states[ok.entry].next_try == 4_600
+        assert r1.states[dead.entry].state == "pending"
+        assert (private.stat().st_mode & 0o777) == 0o700
+
+        # Before an hour passes, nothing is retried.
+        assert queue.step(block=100, now=2_000).tried == []
+
+    # Restart from SQLite: next_try and invalid state survive.
+    with FetchQueue(db, private, P, canaries=[canary], retry_seconds=3_600) as queue:
+        assert queue.add(ok).attempts == 1
+        with pytest.raises(ValueError):
+            queue.add(ok._replace(base=f"{MINER}/other"))
+        assert queue.step(block=200, now=3_000).tried == []
+
+        # ok comes back online before block 1,800.
+        web.pages[f"{MINER}/ok/manifest.json"] = saved_ok[f"{MINER}/ok/manifest.json"]
+        r4 = queue.step(block=300, now=4_600)
+        assert set(r4.tried) == {ok.entry, dead.entry}
+        assert r4.states[ok.entry].state == "fetched"
+        assert r4.states[ok.entry].reason is None
+        assert (private / ok.manifest / "manifest.json").is_file()
+        assert r4.states[dead.entry].state == "pending"
+        assert r4.states[dead.entry].attempts == 2
+
+    # Second restart: at block 1,800, dead ends as unreachable (distinct from invalid).
+    with FetchQueue(db, private, P, canaries=[canary], retry_seconds=3_600) as queue:
+        r5 = queue.step(block=1_800, now=21_600)
+        assert r5.tried == [dead.entry]
+        assert not r5.network_fault
+        assert r5.states[dead.entry].state == "unreachable"
+        assert r5.states[dead.entry].reason == "F_UNREACHABLE"
+        assert r5.states[dead.entry].state != r5.states[bad.entry].state
+
+        # Coming back after block 1,800 does not revive an ended entry.
+        web.pages[f"{MINER}/dead/manifest.json"] = saved_ok[f"{MINER}/dead/manifest.json"]
+        assert queue.step(block=1_801, now=30_000).tried == []
+        assert queue.state(dead.entry) == r5.states[dead.entry]
+
+
+def test_fetch_queue_fetches_all_hosts_concurrently(web, tmp_path):
+    barrier = threading.Barrier(3, timeout=5)
+    db, private = tmp_path / "fetch.sqlite", tmp_path / "private"
+    claims = [make_claim(web, f"{HOTKEY}:{i}", f"c{i}", name=f"codec {i}") for i in range(3)]
+    for claim in claims:
+        url = f"{claim.base}/manifest.json"
+        reply = web.pages[url]
+
+        def synced(sock, data=reply):
+            barrier.wait()
+            sock.sendall(data)
+
+        web.pages[url] = synced
+
+    with FetchQueue(db, private, P, canaries=[f"{CDN}/InRelease"]) as queue:
+        for claim in claims:
+            queue.add(claim)
+        result = queue.step(block=0, now=1_000)
+        assert len(result.tried) == 3
+        assert {result.states[c.entry].state for c in claims} == {"fetched"}
+
+
+@pytest.mark.parametrize("where", ["name", "file"])
+def test_a_hung_download_recovers_and_no_other_entry_waits_for_it(net, web, tmp_path, where):
+    """OBS-05: the pass ends within its limits, the queue keeps its state, and the next hour gets the bundle."""
+    hung = threading.Event()
+    stuck = make_claim(web, f"{HOTKEY}:1", "stuck")
+    fine = make_claim(web, f"{OTHER_HOTKEY}:2", "fine", OTHER_HOTKEY, name="fine codec")
+    fine = fine._replace(base=f"{MIRROR}/fine")
+    web.pages |= {url.replace(MINER, MIRROR): reply for url, reply in web.pages.items()}
+    last = f"{stuck.base}/unpack.wasm"
+    whole = web.pages[last]
+    if where == "name":
+        net.names["miner.example"] = lambda: (hung.wait(20), [PUBLIC])[1]
+    else:
+        web.pages[last] = lambda sock: (sock.sendall(whole[:-1]), hung.wait(20))
+    short = P | {"max_first_byte_seconds": 2, "max_bundle_seconds": 3}
+    began = time.monotonic()
+    try:
+        with FetchQueue(tmp_path / "db", tmp_path / "private", short) as queue:
+            queue.add(stuck), queue.add(fine)
+            states = queue.step(block=0, now=1_000).states
+    finally:
+        hung.set()
+    assert time.monotonic() - began < 10
+    assert {entry: (s.state, s.last_code) for entry, s in states.items()} == {
+        stuck.entry: ("pending", "F_UNREACHABLE"),
+        fine.entry: ("fetched", None),
+    }
+    net.names["miner.example"], web.pages[last] = [PUBLIC], whole
+    with FetchQueue(tmp_path / "db", tmp_path / "private", P) as queue:  # as after a restart
+        again = queue.step(block=300, now=4_600)
+        assert again.tried == [stuck.entry] and again.states[stuck.entry].state == "fetched"
+    assert sorted(path.name for path in (tmp_path / "private").iterdir()) == sorted([stuck.manifest, fine.manifest])
+
+
+def test_fetch_queue_checks_task_source_before_ending_with_f_address_or_f_unreachable(net, web, tmp_path):
+    canary = f"{CDN}/InRelease"
+    web.pages[canary] = page(b"signed release")
+    db, private = tmp_path / "fetch.sqlite", tmp_path / "private"
+
+    # A. Broken local DNS resolver returning PRIVATE for public names: entry must NOT end with F_ADDRESS.
+    honest = make_claim(web, f"{HOTKEY}:1", "honest", deadline=1_800)
+    net.names["miner.example"] = [PRIVATE]
+    net.names["cdn.example"] = [PRIVATE]
+    with FetchQueue(db, private, P, canaries=[canary], retry_seconds=3_600) as queue:
+        queue.add(honest)
+        r = queue.step(block=10, now=1_000)
+        assert r.network_fault is True
+        assert r.states[honest.entry].state == "pending"
+        assert r.states[honest.entry].reason is None
+
+        # Fix our resolver: the honest miner is fetched on the next try.
+        net.names["miner.example"] = [PUBLIC]
+        net.names["cdn.example"] = [PUBLIC]
+        r2 = queue.step(block=310, now=4_600)
+        assert r2.network_fault is False
+        assert r2.states[honest.entry].state == "fetched"
+
+        # B. Healthy local network, miner redirects to 169.254.169.254 -> ends immediately as invalid (F_ADDRESS).
+        ssrf = make_claim(web, f"{OTHER_HOTKEY}:2", "ssrf", OTHER_HOTKEY, deadline=1_800, name="ssrf")
+        web.pages[f"{MINER}/ssrf/manifest.json"] = moved("https://169.254.169.254/latest/meta-data/")
+        queue.add(ssrf)
+        r3 = queue.step(block=320, now=4_700)
+        assert r3.network_fault is False
+        assert r3.states[ssrf.entry].state == "invalid"
+        assert r3.states[ssrf.entry].reason == "F_ADDRESS"
+
+        # C. Our own host loses its route at block 1,800: entry must NOT end with F_UNREACHABLE.
+        down = make_claim(web, f"{OTHER_HOTKEY}:3", "down", OTHER_HOTKEY, deadline=1_800, name="down")
+        web.pages[f"{MINER}/down/manifest.json"] = page(status="503 Busy")
+        queue.add(down)
+        net.dead.add(PUBLIC)
+        r4 = queue.step(block=1_800, now=21_600)
+        assert r4.network_fault is True
+        assert r4.states[down.entry].state == "pending"
+        assert r4.states[down.entry].reason is None
+
+        # Restore our route while the miner stays dead -> now ends as unreachable (F_UNREACHABLE).
+        net.dead.clear()
+        r5 = queue.step(block=1_801, now=25_200)
+        assert r5.network_fault is False
+        assert r5.states[down.entry].state == "unreachable"
+        assert r5.states[down.entry].reason == "F_UNREACHABLE"
+
+
+def test_fetch_queue_recovers_online_miner_after_outage_past_deadline(net, web, tmp_path):
+    canary = f"{CDN}/InRelease"
+    web.pages[canary] = page(b"signed release")
+    db, private = tmp_path / "fetch.sqlite", tmp_path / "private"
+
+    honest = make_claim(web, f"{HOTKEY}:1", "honest", deadline=1_800)
+    dead = make_claim(web, f"{OTHER_HOTKEY}:2", "dead", OTHER_HOTKEY, deadline=1_800, name="dead")
+    web.pages[f"{MINER}/dead/manifest.json"] = page(status="503 Busy")
+
+    with FetchQueue(db, private, P, canaries=[canary], retry_seconds=3_600) as queue:
+        queue.add(honest)
+        queue.add(dead)
+        net.dead.add(PUBLIC)
+        r1 = queue.step(block=1_800, now=21_600)
+        assert r1.network_fault is True
+        assert r1.states[honest.entry].state == "pending"
+        assert r1.states[dead.entry].state == "pending"
+
+        # Route recovers before next_try: neither entry is ended without a healthy fetch attempt.
+        net.dead.clear()
+        r2 = queue.step(block=1_801, now=21_612)
+        assert r2.network_fault is True
+        assert r2.tried == []
+        assert r2.states[honest.entry].state == "pending"
+        assert r2.states[dead.entry].state == "pending"
+
+        # Once next_try arrives, both are tried under the healthy network: honest succeeds, dead ends unreachable.
+        r3 = queue.step(block=1_801, now=25_200)
+        assert r3.network_fault is False
+        assert set(r3.tried) == {honest.entry, dead.entry}
+        assert r3.states[honest.entry].state == "fetched"
+        assert (private / honest.manifest / "manifest.json").is_file()
+        assert r3.states[dead.entry].state == "unreachable"
+        assert r3.states[dead.entry].reason == "F_UNREACHABLE"
+
+
+def test_fetch_queue_final_try_at_deadline_and_backward_clock_step(web, tmp_path):
+    canary = f"{CDN}/InRelease"
+    web.pages[canary] = page(b"signed release")
+    db, private = tmp_path / "fetch.sqlite", tmp_path / "private"
+
+    # A. Unaligned retries set next_try past block 1,800; miner comes online at block 1,600.
+    late_ok = make_claim(web, f"{HOTKEY}:1", "late", deadline=1_800)
+    saved_manifest = web.pages[f"{MINER}/late/manifest.json"]
+    web.pages[f"{MINER}/late/manifest.json"] = page(status="503 Busy")
+
+    with FetchQueue(db, private, P, canaries=[canary], retry_seconds=3_600) as queue:
+        queue.add(late_ok)
+        for block, now in ((610, 7_320), (910, 10_920), (1_210, 14_520), (1_510, 18_120)):
+            r = queue.step(block=block, now=now)
+            assert r.states[late_ok.entry].state == "pending"
+        st = queue.state(late_ok.entry)
+        assert st is not None and st.next_try == 21_720
+
+        web.pages[f"{MINER}/late/manifest.json"] = saved_manifest
+        r_end = queue.step(block=1_800, now=21_600)
+        assert r_end.tried == [late_ok.entry]
+        assert r_end.states[late_ok.entry].state == "fetched"
+
+        # B. Fast local clock corrected backward by NTP does not freeze retries until deadline.
+        skew = make_claim(web, f"{OTHER_HOTKEY}:2", "skew", OTHER_HOTKEY, deadline=1_800, name="skew")
+        saved_skew = web.pages[f"{MINER}/skew/manifest.json"]
+        web.pages[f"{MINER}/skew/manifest.json"] = page(status="503 Busy")
+        queue.add(skew)
+        assert queue.step(block=0, now=50_000).states[skew.entry].state == "pending"
+        web.pages[f"{MINER}/skew/manifest.json"] = saved_skew
+        r_ntp = queue.step(block=100, now=1_000)
+        assert r_ntp.tried == [skew.entry]
+        assert r_ntp.states[skew.entry].state == "fetched"
+
+
+def test_fetch_queue_rechecks_f_address_when_local_dns_recovers_mid_batch(net, web, tmp_path):
+    canary = f"{CDN}/InRelease"
+    web.pages[canary] = page(b"signed release")
+    db, private = tmp_path / "fetch.sqlite", tmp_path / "private"
+
+    honest = make_claim(web, f"{HOTKEY}:1", "honest", deadline=1_800)
+    # Second claim lives on mirror.example so its slow transfer outlasts a transient DNS fault on miner/cdn.
+    slow_data = manifest(hotkey=OTHER_HOTKEY, name="slow")
+    slow_base = f"{MIRROR}/slow"
+    web.pages |= {f"{slow_base}/{name}": page(data) for name, data in {"manifest.json": slow_data, **FILES}.items()}
+    slow = Claim(f"{OTHER_HOTKEY}:2", "nw", digest("manifest", slow_data), OTHER_HOTKEY, slow_base, 1_800)
+
+    honest_failed = threading.Event()
+    original_lookup = net.names["miner.example"]
+    net.names["cdn.example"] = [PRIVATE]
+
+    def flappy_miner():
+        if not honest_failed.is_set():
+            honest_failed.set()
+            return [PRIVATE]
+        return original_lookup
+
+    net.names["miner.example"] = flappy_miner
+    slow_manifest_reply = web.pages[f"{slow_base}/manifest.json"]
+
+    def slow_then_recover(sock):
+        assert honest_failed.wait(5)
+        net.names["cdn.example"] = [PUBLIC]
+        sock.sendall(slow_manifest_reply)
+
+    web.pages[f"{slow_base}/manifest.json"] = slow_then_recover
+
+    with FetchQueue(db, private, P, canaries=[canary], retry_seconds=3_600) as queue:
+        queue.add(honest)
+        queue.add(slow)
+        r = queue.step(block=10, now=1_000)
+        assert r.network_fault is False
+        assert r.states[slow.entry].state == "fetched"
+        assert r.states[honest.entry].state == "fetched"
+
+
+def test_bundle_validates_manifest_and_hotkey_before_io(web, tmp_path):
+    victim = tmp_path / "victim"
+    victim.mkdir()
+    (victim / "keep").write_bytes(b"safe")
+    store = tmp_path / "bundles"
+    store.mkdir()
+
+    assert code(bundle, "nw", "../victim", HOTKEY, BASE, store, P) == "B_MANIFEST"
+    assert code(bundle, "nw", "AB" * 32, HOTKEY, BASE, store, P) == "B_MANIFEST"
+    assert code(bundle, "nw", "ab" * 32, "../bad", BASE, store, P) == "B_MANIFEST"
+    assert web.asked == []
+    assert (victim / "keep").read_bytes() == b"safe"
+
+    # Empty cached folder without manifest.json is B_MANIFEST in bundle() and FileNotFoundError in local().
+    empty = store / ("ab" * 32)
+    empty.mkdir()
+    assert code(bundle, "nw", "ab" * 32, HOTKEY, BASE, store, P) == "B_MANIFEST"
+    with pytest.raises(FileNotFoundError):
+        local(empty, HOTKEY, P)
+
+
+def test_a_bundle_in_this_repository_is_the_one_that_its_folder_names():
+    """The entries of our own miners lead to `bundles/`, at the commit that published it."""
+    for folder in (ROOT / "bundles").glob("*"):
+        assert local(folder, None, P)[1] == folder.name
+
+
+def test_mirror_and_fetch_queue_handle_same_target_concurrently(web, tmp_path):
+    claim = publish(web)
+    domains, manifest_hash, hotkey, base = claim
+    private, public = tmp_path / "private", tmp_path / "public"
+    bundle(*claim, private, P)
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+        results = list(pool.map(lambda _: mirror(private, public, manifest_hash, domains, hotkey, P), range(4)))
+    assert set(results) == {public / "bundles" / manifest_hash}
+    assert [p.name for p in (public / "bundles").iterdir()] == [manifest_hash]
+
+    # Two queue entries sharing (manifest, hotkey) do not collide on staging dir .<manifest>.<hotkey>.
+    db, qprivate = tmp_path / "dup.sqlite", tmp_path / "qprivate"
+    c1 = Claim(f"{hotkey}:1", domains, manifest_hash, hotkey, base, 1_800)
+    c2 = Claim(f"{hotkey}:2", domains, manifest_hash, hotkey, base, 1_800)
+    with FetchQueue(db, qprivate, P, canaries=[f"{CDN}/InRelease"]) as queue:
+        queue.add(c1)
+        queue.add(c2)
+        r = queue.step(block=0, now=1_000)
+        assert {r.states[c1.entry].state, r.states[c2.entry].state} == {"fetched"}
+
+
+# --- A draw of an engine through the real download ---
+
+
+def test_a_draw_of_weights_fetches_ranges_and_reads_the_kept_ones_again(net, web, tmp_path):
+    from nomon.sources import weights
+    from tests.test_round import RecordedChain, _build_engine, _network
+    from tests.test_weights_sources import _st_blob
+
+    total, cutoff = P["sample_bytes"] + 16, 1_798_200_000
+    net.names["huggingface.co"] = [PUBLIC]
+    sides = {}
+    for side, letter in (("old", b"a"), ("new", b"b")):
+        blob = _st_blob({"w": ("BF16", [total // 2], letter * total)})
+        address = f"https://huggingface.co/{side}/m/resolve/{letter.hex() * 20}/model.safetensors"
+        sides[side] = address, blob, [[address, len(blob), hashlib.sha256(blob).hexdigest(), "stated"]]
+    row = {
+        "domain": "weights",
+        "first_seen": cutoff + 200,
+        "licence": "Apache-2.0",
+        "new_files": sides["new"][2],
+        "old_files": sides["old"][2],
+        "platform": "any",
+        "project": "huggingface:new",
+        "project_since": cutoff - 200 * 86_400,
+        "published": cutoff + 100,
+        "published_from": "lastCommit:date",
+        "source": "huggingface",
+        "v": 1,
+        "version_new": "62" * 20,
+        "version_old": "61" * 20,
+    }
+
+    def part(blob):
+        def send(sock):
+            first, last = map(int, web.asked[-1][1]["range"].removeprefix("bytes=").split("-"))
+            said = f"Content-Range: bytes {first}-{last}/{len(blob)}"
+            sock.sendall(page(blob[first : last + 1], said, status="206 Partial Content"))
+
+        return send
+
+    engine = _build_engine(tmp_path, RecordedChain(_network()))[0]
+    p = P | {"tasks_per_round": 1}
+
+    def draw(name):
+        return engine._default_selector([row], "ab" * 32, cutoff, tmp_path / name, p)["tasks"]
+
+    web.pages |= {address: page(blob) for address, blob, _ in sides.values()}  # The whole file is a wrong answer.
+    web.pages[weights.FILES["canaries"][0]] = page(b"here")
+    assert [passed["code"] for passed in draw("whole")["passed"]] == ["T_GONE"]
+    assert not engine.downloads.exists()
+
+    web.pages |= {address: part(blob) for address, blob, _ in sides.values()}
+    (task,) = draw("first")["tasks"]
+    asked = [(address, headers["range"]) for address, headers in web.asked if headers.get("range")][1:]
+    web.pages.clear()
+    assert draw("second")["tasks"] == [task] and len(asked) >= 4
+    assert asked == [(address, headers["range"]) for address, headers in web.asked if headers.get("range")][1:]
+    # Whoever reads the published archive finds a range by this name (docs/formats.md, section 5).
+    names = {hashlib.sha256(encode([address, [["Range", span]]])).hexdigest() for address, span in asked}
+    assert {file.name for file in engine.downloads.iterdir() if file.suffix != ".json"} == names
+
+
+def test_a_resolver_that_never_answers_does_not_hold_the_program():
+    """getaddrinfo takes no time limit. The thread that waits for it must not keep a finished program alive."""
+    program = """
+import socket, time
+from nomon import fetch
+socket.getaddrinfo = lambda *_, **__: time.sleep(600)
+try:
+    fetch._look_up("host.example", 443, time.monotonic() + 0.1)
+except TimeoutError as error:
+    print(error)
+"""
+    done = subprocess.run(
+        [sys.executable, "-c", program], check=False, cwd=ROOT, capture_output=True, text=True, timeout=30
+    )
+    assert done.stdout == "host.example: no answer from the resolver\n", done.stderr

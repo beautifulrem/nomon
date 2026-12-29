@@ -1,4 +1,6 @@
 $ uv run --locked pytest -q tests/test_spec.py tests/test_spec_source.py tests/test_tasks.py tests/test_vectors.py
-............x........................................................... [ 82%]
-...............                                                          [100%]
-86 passed, 1 xfailed in 0.84s
+.
+STR-02: 100000 random histories with 649373 seasons; limits reached: {'pool': 1468, 'cap': 13781, 'step up': 399037, 'step down': 188751}
+....................................................................... [ 73%]
+..........................                                               [100%]
+98 passed in 20.23s

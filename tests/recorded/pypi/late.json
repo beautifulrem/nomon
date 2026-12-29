@@ -1,0 +1,61 @@
+{
+ "index": {
+  "meta": {
+   "_last-serial": 45688399,
+   "api-version": "1.4"
+  },
+  "projects": [
+   {
+    "_last-serial": 45673146,
+    "name": "livekit-plugins-accelvoice"
+   }
+  ]
+ },
+ "page": {
+  "files": [
+   {
+    "core-metadata": {
+     "sha256": "0e6af22ece0d1c292f9b2af2ecffedb22c83f9ef119439df371dffba84798b43"
+    },
+    "data-dist-info-metadata": {
+     "sha256": "0e6af22ece0d1c292f9b2af2ecffedb22c83f9ef119439df371dffba84798b43"
+    },
+    "filename": "livekit_plugins_accelvoice-0.1.0-py3-none-any.whl",
+    "hashes": {
+     "sha256": "bae9da6baed41b1eeeda386e17fc4945a13ebb84a56483332e01b49a53d21424"
+    },
+    "provenance": "https://pypi.org/integrity/livekit-plugins-accelvoice/0.1.0/livekit_plugins_accelvoice-0.1.0-py3-none-any.whl/provenance",
+    "requires-python": ">=3.10",
+    "size": 16009,
+    "upload-time": "2026-12-24T18:21:45.961595Z",
+    "url": "https://files.pythonhosted.org/packages/85/a9/2afe05298f49fb57f218d66e687b153bd90eefbbd7b691bd78c3eb163ba1/livekit_plugins_accelvoice-0.1.0-py3-none-any.whl",
+    "yanked": false
+   },
+   {
+    "core-metadata": false,
+    "data-dist-info-metadata": false,
+    "filename": "livekit_plugins_accelvoice-0.1.0.tar.gz",
+    "hashes": {
+     "sha256": "55ab839c0178e050a924fbb045cbf2bc1b24d92351fb5db361c98cd900b16b77"
+    },
+    "provenance": "https://pypi.org/integrity/livekit-plugins-accelvoice/0.1.0/livekit_plugins_accelvoice-0.1.0.tar.gz/provenance",
+    "requires-python": ">=3.10",
+    "size": 14253,
+    "upload-time": "2026-12-24T18:21:46.980490Z",
+    "url": "https://files.pythonhosted.org/packages/bd/c8/0711d60790f90372565ed986dda912bd686f2bf7d654972a55004044daf4/livekit_plugins_accelvoice-0.1.0.tar.gz",
+    "yanked": false
+   }
+  ],
+  "meta": {
+   "_last-serial": 45671418,
+   "api-version": "1.4"
+  },
+  "name": "livekit-plugins-accelvoice",
+  "project-status": {
+   "status": "active"
+  },
+  "versions": [
+   "0.1.0"
+  ]
+ }
+}
