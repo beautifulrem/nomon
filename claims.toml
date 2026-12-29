@@ -158,7 +158,7 @@ go-to-market = { name = "Go-to-market strategy", points = 10 }
 "website/src/index.html" = "b372bffbced9b7c4"
 "website/src/page.html" = "562b895de39456bd"
 "website/src/search.html" = "0fec17343baefc5f"
-"website/src/try.html" = "ce9deb3e6fa11b83"
+"website/src/try.html" = "4131c8ca920e541a"
 
 # Incentive mechanism design
 

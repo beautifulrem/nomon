@@ -82,3 +82,6 @@ mark { color: var(--stone); background: #9c1f1f; font-weight: 700; }
   dl { display: block; }
   dd + dt { margin-top: .8em; }
 }
+@media (scripting: none) {
+  main section { display: none; }
+}
