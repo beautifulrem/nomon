@@ -321,25 +321,36 @@ process.exit(0);
     assert after == [[True, True], True, True, 0, 0]
 
 
-def test_canvas_noise_leaves_the_ground_flat():
+def test_canvas_noise_leaves_the_ground_and_each_step_flat():
     script = """
-import { build, SCENES } from "./src/scenes.js";
+import { GRID } from "./src/render.js";
+import { build, MARK, SCENES, STEP, STEPS } from "./src/scenes.js";
 globalThis.Path2D = class {};
 globalThis.OffscreenCanvas = class {
   getContext() { return this; }
-  fillRect(x, y) { if (x === 0 && y === 0) this.covered = true; }
   fill() {}
   setTransform() {}
-  resetTransform() {}
-  getImageData() {
-    // A stray red bit on bare ground, then the low bar of the night mark.
-    return { data: new Uint8ClampedArray([1, 0, 0, this.covered ? 255 : 0, 5, 0, 255, 255]) };
+  getImageData(x, y, w, h) {
+    const data = new Uint8ClampedArray(w * h * 4);
+    // One empty pixel and one solid pixel, both with noise in the colour.
+    data.set([1, 0, 0, 0, 254, 1, 0, 255]);
+    return { data };
   }
 };
-const mark = build(false)[SCENES.indexOf("mark")];
-console.log(JSON.stringify([mark[0], mark[4], mark[6]]));
+const scenes = build(false), mark = scenes[SCENES.indexOf("mark")], growth = scenes[SCENES.indexOf("growth")];
+const word = scenes[SCENES.indexOf("word")];
+const letters = word.filter((height, i) => i % 4 === 0 && height);
+const bar = ((MARK.z + MARK.size - 1) * GRID + MARK.x) * 4;
+const edge = (GRID - STEP * STEPS) / 2;
+let uneven = 0;
+for (let z = 0; z < STEP * STEPS; z++) for (let x = 0; x < STEP * STEPS; x++) {
+  const i = ((GRID - edge - 1 - z) * GRID + edge + x) * 4;
+  const step = Math.floor(Math.max(x, z) / STEP);
+  if (growth[i] !== 255 || growth[i + 1] !== Math.round(255 * step / STEPS)) uneven++;
+}
+console.log(JSON.stringify([mark[0], mark[bar], mark[bar + 2], uneven, [...letters]]));
 """
-    assert run(script, None) == [0, 5, 255]
+    assert run(script, None) == [0, 5, 255, 0, [255] * 5]
 
 
 def test_words_on_the_home_page_have_a_ground_that_holds():

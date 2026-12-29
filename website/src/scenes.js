@@ -2,44 +2,53 @@ import { GRID } from "./render.js";
 import { LETTERS, WORD } from "./letters.js";
 import relief from "./relief.json" with { type: "json" };
 
-// A scene is a GRID x GRID picture: red is height, green is when the stone
-// rises (0 first, 255 last), blue marks dark stone.
+// Write the field directly. Even one bit of canvas colour noise can cast a shadow.
 function paint(draw) {
-  const c = new OffscreenCanvas(GRID, GRID).getContext("2d", { willReadFrequently: true });
-  draw(c, (height, when = 0, dark = 0) => (c.fillStyle = `rgb(${height * 255} ${when * 255} ${dark * 255})`));
-  const scene = c.getImageData(0, 0, GRID, GRID).data;
-  // Use coverage for the edge of a stone. Canvas readback can add colour to bare ground.
-  for (let i = 0; i < scene.length; i += 4) {
-    if (scene[i + 3] < 128) scene[i] = 0;
-  }
+  const scene = new Uint8Array(GRID * GRID * 4);
+  draw((x, z, width, depth, height, when = 0, dark = 0) => {
+    const h = Math.round(height * 255), start = Math.round(when * 255);
+    for (let row = z; row < z + depth; row++) {
+      let i = (row * GRID + x) * 4;
+      for (let col = 0; col < width; col++, i += 4) {
+        scene[i] = h;
+        scene[i + 1] = start;
+        scene[i + 2] = dark * 255;
+      }
+    }
+  });
   return scene;
 }
 
 function word(tall) {
   const rows = tall ? ["NO", "M", "ON"] : [WORD];
   const size = tall ? 66 : 42, step = size + (tall ? 6 : 4);
-  return paint((c, stone) => {
+  // Only the outlines need a canvas. Read coverage alone, never the colour.
+  const c = new OffscreenCanvas(GRID, GRID).getContext("2d", { willReadFrequently: true });
+  return paint((rect) => {
     let i = 0;
     rows.forEach((row, y) => {
       const x0 = (GRID - row.length * step + step - size) / 2, y0 = (GRID - rows.length * step + step - size) / 2 + y * step;
       for (const [x, letter] of [...row].entries()) {
-        c.setTransform(size / 100, 0, 0, size / 100, Math.round(x0 + x * step), Math.round(y0));
-        stone(1, (i++ / WORD.length) * 0.9);
+        const left = Math.round(x0 + x * step), top = Math.round(y0), when = (i++ / WORD.length) * 0.9;
+        c.setTransform(size / 100, 0, 0, size / 100, left, top);
         c.fill(new Path2D(LETTERS[letter]), "evenodd");
+        const mask = c.getImageData(left, top, size, size).data;
+        for (let j = 0; j < size * size; j++) {
+          if (mask[j * 4 + 3] >= 128) rect(left + j % size, top + Math.floor(j / size), 1, 1, 1, when);
+        }
       }
     });
-    c.resetTransform();
   });
 }
 
 // Odd numbers add up to squares: 1, 3, 5, 7 ... each one an L around the last.
 export const STEP = 24, STEPS = 7;
 const growth = () =>
-  paint((c, stone) => {
+  paint((rect) => {
     const x = (GRID - STEP * STEPS) / 2, y = x + STEP * STEPS;
     for (let n = STEPS; n--; ) {
-      stone(1, n / STEPS);
-      c.fillRect(x, y - (n + 1) * STEP, (n + 1) * STEP, (n + 1) * STEP);
+      const side = (n + 1) * STEP;
+      rect(x, y - side, side, side, 1, n / STEPS);
     }
   });
 
@@ -52,11 +61,8 @@ export const WALLS = [
 ];
 export const WALL = { x: 52, wide: 22, high: 38 };
 const walls = () =>
-  paint((c, stone) =>
-    WALLS.forEach(({ mb, z }, i) => {
-      stone(mb / WALLS[0].mb, i * 0.12);
-      c.fillRect(WALL.x, z, 3, WALL.wide);
-    }),
+  paint((rect) =>
+    WALLS.forEach(({ mb, z }, i) => rect(WALL.x, z, 3, WALL.wide, mb / WALLS[0].mb, i * 0.12)),
   );
 
 const plain = () => paint(() => {});
@@ -70,15 +76,14 @@ export function plates(tall) {
   });
 }
 function updates(tall) {
-  return paint((c, stone) => {
+  return paint((rect) => {
     for (const { name, x, z } of plates(tall)) {
       const map = Uint8Array.from(atob(relief[name].map), (ch) => ch.charCodeAt(0));
       // Every weight moves a little, so the flip rate is stretched to show its grain.
       const height = name === "weights" ? (v) => Math.max(0, Math.min(1, (v - 40) / 90)) : (v) => v / 255;
       map.forEach((v, i) => {
         const cx = i % PLATE, cz = (i / PLATE) | 0;
-        stone(0.12 + 0.88 * height(v), (cx + cz) / (PLATE * 2.4));
-        c.fillRect(x + cx, z + cz, 1, 1);
+        rect(x + cx, z + cz, 1, 1, 0.12 + 0.88 * height(v), (cx + cz) / (PLATE * 2.4));
       });
     }
   });
@@ -87,13 +92,12 @@ function updates(tall) {
 // Two dark bars and a post. The third stroke of the letter is its shadow.
 export const MARK = { size: 100, x: 78, z: 78 };
 const mark = () =>
-  paint((c, stone) => {
+  paint((rect) => {
     const { size, x, z } = MARK;
-    stone(0.02, 0, 1);
-    c.fillRect(x, z, size * 0.3, size);
-    c.fillRect(x + size * 0.7, z, size * 0.3, size);
-    stone(1, 0.3, 1);
-    c.fillRect(x, z, size * 0.3, size * 0.3);
+    const width = size * 0.3;
+    rect(x, z, width, size, 0.02, 0, 1);
+    rect(x + size - width, z, width, size, 0.02, 0, 1);
+    rect(x, z, width, width, 1, 0.3, 1);
   });
 
 export const SCENES = ["word", "growth", "walls", "plain", "updates", "mark"];
