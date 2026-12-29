@@ -31,7 +31,8 @@ header nav { display: flex; flex-wrap: wrap; gap: .3em clamp(18px, 2.4vw, 40px);
 .home .shadow { fill: var(--shadow); }
 form { display: flex; gap: .5em; align-items: center; }
 input, button { font: inherit; min-height: 2.1em; padding: .1em .6em; border: 1px solid var(--night); background: #fff; color: var(--ink); }
-input { width: 9em; }
+input { width: 9em; min-width: 0; }
+header form { max-width: 100%; }
 input[type="file"] { width: auto; max-width: 100%; }
 select { font: inherit; min-height: 2.1em; border: 1px solid var(--night); background: #fff; color: var(--ink); max-width: 100%; }
 button:disabled { background: #fff; color: var(--night); cursor: default; }
@@ -53,6 +54,7 @@ button { background: var(--ink); color: var(--stone); cursor: pointer; }
 .menu [aria-current] { color: var(--ink); font-weight: 600; box-shadow: calc(-.9em + 0px) 0 0 var(--stone), calc(-.9em - 3px) 0 0 var(--shadow); }
 .menu small { color: var(--night); }
 
+main { overflow-wrap: anywhere; }
 main:focus { outline: none; }
 main > * { max-width: 44em; }
 :is(main, main > section) > * + * { margin-top: 1.1em; }
@@ -81,6 +83,10 @@ table { border-collapse: collapse; font-size: .86em; }
 th, td { min-width: 7em; padding: .55em 1.4em .55em 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
 th { font-weight: 600; white-space: nowrap; }
 tbody th { font-weight: 400; white-space: normal; }
+.fields + [role=status] { color: var(--night); }
+form.fields ~ .wide :is(td, th) { font-variant-numeric: tabular-nums; }
+form.fields ~ .wide :is(td, thead th:not(:first-child)) { text-align: right; }
+#found li + li { margin-top: .85em; }
 
 .neighbours { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1em; margin-top: 3em; }
 .stale { font-weight: 600; border-left: 3px solid var(--shadow); padding-left: 1em; }
@@ -89,5 +95,7 @@ footer { margin-top: 2em; padding-top: 1em; border-top: 1px solid var(--rule); f
 @media (max-width: 60em) {
   .columns { grid-template-columns: minmax(0, 1fr); }
   .menu { grid-row: 2; }
+  .menu a { padding-block: .35em; }
+  input, button, select { min-height: 2.75em; }
 }
 @media print { header, .menu, .neighbours, .skip { display: none; } }

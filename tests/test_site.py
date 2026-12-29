@@ -163,6 +163,18 @@ def test_the_site_links_to_the_files_and_folders_of_its_branch():
 
 
 @NODE
+def test_repeating_a_search_word_does_not_crowd_out_a_better_match():
+    script = """
+import { find } from "./src/search.js";
+const page = { id: "", parts: [], defines: "" };
+const pages = [{ ...page, title: "gain", text: "" }, { ...page, title: "rules", text: "gain cost" }];
+console.log(find(pages, "cost " + "gain ".repeat(20))[0].page.title);
+"""
+    result = subprocess.run(["node", "--input-type=module", "-e", script], cwd=SITE, capture_output=True, check=True)
+    assert result.stdout.strip() == b"rules"
+
+
+@NODE
 def test_the_search_finds_the_page_that_answers():
     script = (
         'import fs from "node:fs"; import { find } from "./src/search.js";'
