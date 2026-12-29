@@ -155,7 +155,7 @@ go-to-market = { name = "Go-to-market strategy", points = 10 }
 "website/README.md" = "34e3719850c8cc94"
 "website/src/calculate.html" = "a52f6c9eb4d5c3ef"
 "website/src/check-round.html" = "0956015274e2905a"
-"website/src/index.html" = "1ca67db8ac9c50cb"
+"website/src/index.html" = "b372bffbced9b7c4"
 "website/src/page.html" = "562b895de39456bd"
 "website/src/search.html" = "0fec17343baefc5f"
 "website/src/try.html" = "ce9deb3e6fa11b83"

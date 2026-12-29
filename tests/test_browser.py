@@ -451,13 +451,18 @@ def test_a_wish_for_less_motion_gives_the_still_page(less):
 import { JSDOM } from "jsdom";
 let drawn = 0;
 const { window } = new JSDOM(fs.readFileSync("dist/index.html", "utf8"), { pretendToBeVisual: true, runScripts: "dangerously", beforeParse(window) {
-  window.matchMedia = (query) => ({ matches: given && query.includes("reduced-motion"), addListener() {}, addEventListener() {} });
+  window.matchMedia = (query) => ({
+    matches: given && query.includes("reduced-motion"), addListener() {},
+    addEventListener(type, fn) { if (query.includes("reduced-motion")) window.change = () => { this.matches = false; fn(); }; }
+  });
   window.HTMLCanvasElement.prototype.getContext = () => { drawn += 1; return null; };
 } });
-console.log(JSON.stringify([drawn > 0, window.document.documentElement.className]));
+const before = drawn > 0;
+if (given) window.change?.();
+console.log(JSON.stringify([before, drawn > 0, window.document.documentElement.className]));
 process.exit(0);
 """
-    assert run(script, less) == [not less, "still"]
+    assert run(script, less) == [not less, True, "still"]
 
 
 def test_a_changed_file_is_found(contest):

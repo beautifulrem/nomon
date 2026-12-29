@@ -4,12 +4,12 @@ import { clamp, createHand, createWater, spring } from "./hand.js";
 import { PIT } from "./render.js";
 import { PLATE, plates } from "./scenes.js";
 
-const mix = (a, b, t) => a + (b - a) * t;
+export const mix = (a, b, t) => a + (b - a) * t;
 const REST = 0.5; // seconds of stillness before the pointer stands up
 const FLICK = 420; // stones per second that count as a full-speed stroke
 
-export function createReactions() {
-  const hand = createHand(), water = createWater();
+export function createReactions(signal) {
+  const hand = createHand(signal), water = createWater();
   const sun = { turn: spring(0, 70, 9), lift: spring(0, 70, 11), x: spring(0, 40, 11), z: spring(0, 40, 11) };
   const needle = { x: 0, z: 0, half: 1, height: 0, spring: spring(0, 150, 15) };
   const ring = Array.from({ length: 12 }, (_, i) => ({ angle: (i * Math.PI) / 6, major: i % 3 === 0, spring: spring(0, 170, 17) }));
@@ -115,6 +115,7 @@ export function createReactions() {
 
   return {
     hand,
+    get active() { return water.live || wrong.length > 0; },
     // locate: finds a screen point on the field, or null. wind: scroll speed.
     step(seconds, { locate, now, tall, sunHeight, wind }) {
       if (hand.jump) last = null;

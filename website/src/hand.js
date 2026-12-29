@@ -107,7 +107,7 @@ export const spring = (value, stiffness, damping) => ({
 });
 
 // Reads the pointer once per frame: where it is, how fast, and what it is doing.
-export function createHand() {
+export function createHand(signal) {
   const hand = { x: innerWidth / 2, y: innerHeight / 2, moved: false, down: false, released: false, turning: false, blank: true, dx: 0, dy: 0, still: 0, held: 0, free: true, touch: false };
   let startX = 0, startY = 0;
   const at = (e) => {
@@ -118,14 +118,15 @@ export function createHand() {
     hand.y = e.clientY;
   };
   addEventListener("pointermove", (e) => {
+    if (!e.isPrimary) return;
     if (e.clientX === hand.x && e.clientY === hand.y) return;
     if (hand.down && hand.blank && !hand.turning && Math.hypot(e.clientX - startX, e.clientY - startY) > 8) hand.turning = true;
     at(e);
     hand.moved = true;
     hand.still = 0;
-  });
+  }, { signal });
   addEventListener("pointerdown", (e) => {
-    if (e.button) return;
+    if (e.button || !e.isPrimary) return;
     // A finger lands where the hand has never been, so it must not draw a line there.
     hand.jump = e.pointerType === "touch";
     at(e);
@@ -135,18 +136,21 @@ export function createHand() {
     hand.blank = !e.target.closest?.("h1, h2, p, cite");
     hand.held = 0;
     hand.moved = true;
-  });
+  }, { signal });
   // A quick tap can start and end between two frames, so the release is kept for the next one.
   const end = (e) => {
+    if (e.isPrimary === false) return;
     hand.released = hand.down && !hand.turning && e.type === "pointerup";
     hand.down = hand.turning = false;
+    hand.jump = true;
   };
-  addEventListener("pointerup", end);
-  addEventListener("pointercancel", end);
-  addEventListener("selectstart", (e) => hand.down && hand.blank && e.preventDefault());
+  addEventListener("pointerup", end, { signal });
+  addEventListener("pointercancel", end, { signal });
+  addEventListener("blur", end, { signal });
+  addEventListener("selectstart", (e) => hand.down && hand.blank && e.preventDefault(), { signal });
   // A lifted finger also "leaves", but what it touched should stay touched.
   document.documentElement.addEventListener("pointerleave", (e) => {
     if (e.pointerType !== "touch") { hand.moved = false; hand.jump = true; }
-  });
+  }, { signal });
   return hand;
 }
