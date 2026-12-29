@@ -18,6 +18,7 @@ async function result(round, known) {
 // Only the last question of the visitor is answered: an answer that comes after a newer one belongs to another round.
 async function work(what) {
   const mine = ++turn, latest = () => mine === turn;
+  find("#steps").replaceChildren();
   find("#said").textContent = "Working. The first time reads a file of about 2.5 MB beside this page.";
   let said, steps;
   try {

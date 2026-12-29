@@ -141,6 +141,23 @@ process.exit(0);
     assert shown == [f"{claim['native'] / 10_000:.2f}".rstrip("0").rstrip(".") + "%" for claim in claimed(200_000)]
 
 
+def test_changing_an_input_discards_an_unfinished_calculation():
+    script = """
+const form = find("#miner"), said = form.parentElement.querySelector("[role=status]");
+let finish;
+window.NOMON.ask = () => new Promise(resolve => { finish = resolve; });
+form.querySelector("button").click();
+await new Promise(done => setTimeout(done, 0));
+form.elements.gain.value = 7;
+form.elements.gain.dispatchEvent(new window.Event("input", { bubbles: true }));
+finish([{error: "old"}, {error: "old"}]);
+await new Promise(done => setTimeout(done, 0));
+console.log(JSON.stringify([said.textContent, find("#paid").rows.length]));
+process.exit(0);
+"""
+    assert run(PAGE + script, {"page": "calculate.html"}) == ["Press Calculate for the new values.", 0]
+
+
 def test_the_page_names_a_file_that_is_too_large():
     script = """
 const file = { name: "results.json", size: 1e9, webkitRelativePath: "7/results.json" };
@@ -308,7 +325,7 @@ find("#files").dispatchEvent(new window.Event("change"));
 const first = await settled(find("#said"));
 files = [Object.assign(new Blob(["no round"]), { name: "round.json", webkitRelativePath: "testnet/0/round.json" })];
 find("#files").dispatchEvent(new window.Event("change"));
-const during = [find("#round").disabled, find("#chain").disabled];
+const during = [find("#round").disabled, find("#chain").disabled, find("#steps").rows.length];
 await settled(find("#said"));
 find("#chain").click();
 await new Promise((done) => setTimeout(done, 200));
@@ -318,7 +335,7 @@ process.exit(0);
     files = [[f"testnet/0/{name}.json", raw.decode()] for name, raw in contest[0].items()]
     first, *after = run(PAGE + script, {"page": "check-round.html", "files": files})
     assert first.startswith("Round 0:")
-    assert after == [[True, True], True, True, 0, 0]
+    assert after == [[True, True, 0], True, True, 0, 0]
 
 
 def test_a_ripple_travels_outward_and_fades_before_the_field_sleeps():

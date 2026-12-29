@@ -155,18 +155,31 @@ export function mountDemo(doc, data, wasmBytes) {
   const actualEl = doc.getElementById("out-actual");
   const metaEl = doc.getElementById("out-meta");
   const noteEl = doc.getElementById("out-note");
-  verdictEl.parentElement?.setAttribute("aria-live", "polite");
+  verdictEl.setAttribute("role", "status");
 
+  offsetInput.required = true;
   offsetInput.max = String(originalPatch.length - 1);
   expectedEl.textContent = data.new_tree_sha256;
   metaEl.textContent = `${data.label} | old ${oldBytes.length} B | patch ${originalPatch.length} B | unpack.wasm ${wasmBytes.length} B (${data.unpack_wasm_sha256.slice(0, 12)})`;
 
   const renderPatch = () => {
-    patchHex.textContent = toHexLines(activePatch, flippedIndex);
+    const hex = toHexLines(activePatch, flippedIndex);
+    if (flippedIndex === null) {
+      patchHex.textContent = hex;
+      patchHex.scrollTop = 0;
+      return;
+    }
+    const at = hex.indexOf("["), mark = doc.createElement("mark");
+    mark.textContent = hex.slice(at, at + 4);
+    patchHex.replaceChildren(hex.slice(0, at), mark, hex.slice(at + 4));
+    patchHex.scrollTop = mark.offsetTop - patchHex.clientHeight / 2;
   };
 
+  let turn = 0;
   const evaluate = async () => {
+    const mine = ++turn;
     const res = await runUnpack(wasmBytes, oldBytes, activePatch);
+    if (mine !== turn) return;
     const matched = res.ok && res.sha256 === data.new_tree_sha256;
     rcEl.textContent = `${res.rc} (${res.ok && !matched ? "X_HASH" : res.code})`;
     actualEl.textContent = res.sha256 ?? "none (unpacker refused the patch)";
@@ -187,8 +200,8 @@ export function mountDemo(doc, data, wasmBytes) {
   };
 
   flipBtn.addEventListener("click", async () => {
-    const idx = Math.max(0, Math.min(originalPatch.length - 1, Number.parseInt(offsetInput.value, 10) || 0));
-    offsetInput.value = String(idx);
+    if (!offsetInput.reportValidity()) return;
+    const idx = offsetInput.valueAsNumber;
     flippedIndex = idx;
     activePatch = flipPatchByte(originalPatch, idx);
     renderPatch();

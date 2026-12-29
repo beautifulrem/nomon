@@ -15,7 +15,7 @@ body {
 }
 header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1.5rem; margin-bottom: 2rem; }
 header a { color: var(--ink); text-decoration: none; font-weight: 600; }
-nav { display: flex; gap: 1.5rem; font-size: 0.95em; }
+nav { display: flex; flex-wrap: wrap; gap: .5rem 1rem; font-size: 0.95em; }
 nav a { color: var(--night); text-decoration: underline; text-underline-offset: 0.2em; }
 main { max-width: 48em; }
 h1 { font-size: clamp(32px, 4.5vw, 56px); font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 0.75rem; }
@@ -63,10 +63,13 @@ button.secondary { background: transparent; color: var(--ink); }
 .verdict { font-size: 1.2em; font-weight: 700; margin-bottom: 0.5rem; }
 .verdict.ok { color: #165b33; }
 .verdict.fail { color: #9c1f1f; }
-dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 1rem; font-size: 0.92em; }
+dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.35rem 1rem; font-size: 0.92em; }
 dt { color: var(--night); font-weight: 600; }
 dd, code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
 pre {
+  position: relative;
+  max-height: 32vh;
+  overflow: auto;
   margin-top: 0.75rem;
   padding: 0.75rem;
   background: color-mix(in srgb, var(--ink) 5%, var(--stone));
@@ -74,4 +77,8 @@ pre {
   font-size: 0.85em;
   white-space: pre-wrap;
 }
-.byte-flip { color: #9c1f1f; font-weight: 700; text-decoration: underline; }
+mark { color: var(--stone); background: #9c1f1f; font-weight: 700; }
+@media (max-width: 32em) {
+  dl { display: block; }
+  dd + dt { margin-top: .8em; }
+}

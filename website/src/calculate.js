@@ -37,13 +37,27 @@ function start() {
   const value = (form, name) => Number(form.elements[name].value);
   const calculate = (id, work) => {
     const form = document.querySelector(id), said = form.parentElement.querySelector("[role=status]");
+    const table = form.parentElement.querySelector("tbody");
+    let turn = 0;
+    form.addEventListener("input", () => {
+      turn++;
+      table.replaceChildren();
+      said.textContent = "Press Calculate for the new values.";
+    });
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
+      const mine = ++turn;
+      table.replaceChildren();
       said.textContent = "Calculating. The first time reads a file of about 2.5 MB beside this page.";
       try {
-        said.textContent = await work(form, await checker());
+        const engine = await checker();
+        if (mine !== turn) return;
+        const { rows, message } = await work(form, engine);
+        if (mine !== turn) return;
+        fill(table, rows);
+        said.textContent = message;
       } catch (error) {
-        said.textContent = error.message;
+        if (mine === turn) said.textContent = error.message;
       }
     });
   };
@@ -55,18 +69,18 @@ function start() {
       pool: numbers.miners * (numbers.weights[domain] / PPM),
     });
     const sum = (days) => paid.slice(0, days).reduce((all, day) => all + day, 0);
-    fill(document.querySelector("#paid"), [1, 7, 30].map((days) => [
+    const rows = [1, 7, 30].map((days) => [
       `${days} ${days === 1 ? "day" : "days"}`, coins(sum(days)), coins(sum(days) * price), coins(sum(days) * price - spent),
-    ]));
+    ]);
     const left = sum(DAYS) * price - spent;
-    return `After ${DAYS} days you would have ${left < 0 ? "lost" : "gained"} ${coins(Math.abs(left))} TAO, if nobody else took the record and the price stayed.`;
+    return { rows, message: `After ${DAYS} days you would have ${left < 0 ? "lost" : "gained"} ${coins(Math.abs(left))} TAO, if nobody else took the record and the price stayed.` };
   });
   calculate("#staker", async (form, { ask }) => {
     const domain = form.elements.domain.value, part = Math.round(value(form, "part") * 10_000);
     const claims = await staker(ask, { domain, part, seasons: 6 });
-    fill(document.querySelector("#moved"), claims.map((claim, at) => [`${at + 1}`, percent(claim[domain] ?? 0)]));
+    const rows = claims.map((claim, at) => [`${at + 1}`, percent(claim[domain] ?? 0)]);
     const earned = numbers.stakers * (part / PPM) * DAYS;
-    return `In ${DAYS} days this stake would earn about ${coins(earned)} alpha, or ${coins(earned * value(form, "price"))} TAO, before the fee of the validator.`;
+    return { rows, message: `In ${DAYS} days this stake would earn about ${coins(earned)} alpha, or ${coins(earned * value(form, "price"))} TAO, before the fee of the validator.` };
   });
 }
 
