@@ -6,13 +6,12 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { posix } from "node:path";
 import { gzipSync } from "node:zlib";
-import { inScript, plain, render } from "./document.mjs";
+import { inScript, plain, render, REPOSITORY } from "./document.mjs";
 
 const FIRST_VIEW = 300_000; // bytes of one page with its style sheet
 // Where website/src/age.js says how old the reading is. Without a script the text above and below names the hour.
 const AGE = '<p class="age" data-read="%read%" data-due="%due%"></p>';
 const ROOT = new URL("../", import.meta.url).pathname;
-const REPOSITORY = "https://github.com/beautifulrem/nomon";
 
 // What checker/ has to say in a page: the program itself, from its source, and the rules that it reads.
 const GOROOT = execFileSync("go", ["env", "GOROOT"], { encoding: "utf8" }).trim();

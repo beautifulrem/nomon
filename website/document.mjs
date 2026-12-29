@@ -1,5 +1,6 @@
 // Turns one Markdown document of the repository into a page of the site, with the list of all pages beside it.
 import { Marked } from "marked";
+import { statSync } from "node:fs";
 import { posix } from "node:path";
 
 const escape = (text) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
@@ -16,6 +17,14 @@ const slugs = () => {
   };
 };
 
+// Nomon publishes the site on next. Other repositories use their default main branch.
+export const REPOSITORY = "https://github.com/beautifulrem/nomon";
+function sourceLink(repository, file) {
+  const folder = file.endsWith("/") || statSync(new URL(`../${file}`, import.meta.url), { throwIfNoEntry: false })?.isDirectory();
+  const branch = repository === REPOSITORY ? "next" : "main";
+  return `${repository}/${folder ? "tree" : "blob"}/${branch}/${file}`;
+}
+
 // A link to another page of the site stays inside the site. Every other file is shown where the repository is.
 const linked = (page, sections, repository) => {
   // The page of a round is made from a folder, and its links are written from inside that folder.
@@ -27,7 +36,7 @@ const linked = (page, sections, repository) => {
     const [file, anchor] = href.split("#");
     const target = posix.join(folder, file);
     const local = paths.get(target);
-    return (local ? to(page.path, `${local}.html`) : `${repository}/blob/main/${target}`) + (anchor ? `#${anchor}` : "");
+    return (local ? to(page.path, `${local}.html`) : sourceLink(repository, target)) + (anchor ? `#${anchor}` : "");
   };
 };
 
@@ -136,7 +145,7 @@ export function render({ page, text, sections, known = sections, frame, reposito
   content = content.replace("<p><strong>Reader:</strong>", '<p class="about"><strong>Reader:</strong>');
   const start = content.indexOf("<h2");
   if (start > 0) content = content.slice(0, start) + contents(headings) + content.slice(start);
-  const source = `${repository}/blob/main/${page.file}`;
+  const source = sourceLink(repository, page.file);
   const report = `${repository}/issues/new?title=${encodeURIComponent(`Page ${page.id || page.label}: `)}`;
   const { ran, rules, today } = checked ?? {};
   const review = whole.match(/\*\*Review:\*\* (\d{4}-\d\d-\d\d)/)?.[1];

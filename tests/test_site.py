@@ -156,6 +156,13 @@ ASKED = {
 
 
 @NODE
+def test_the_site_links_to_the_files_and_folders_of_its_branch():
+    doc = (SITE / "dist/rounds/index.html").read_text()
+    assert "/blob/next/docs/rounds.md" in doc
+    assert "/tree/next/checker" in doc
+
+
+@NODE
 def test_the_search_finds_the_page_that_answers():
     script = (
         'import fs from "node:fs"; import { find } from "./src/search.js";'

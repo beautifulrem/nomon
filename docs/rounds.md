@@ -36,7 +36,7 @@ The quick way needs no installation: [check a round in the browser](../website/s
 
 1. Look up the two blocks of `round.json` on chain. The cutoff has to come before the tasks were drawn.
 2. Order the candidates with the hash of the selection block.
-3. Compute evidence, records and weights from `results.json`. The [Go checker](https://github.com/beautifulrem/nomon/tree/main/checker) does this without our Python code.
+3. Compute evidence, records and weights from `results.json`. The [Go checker](../checker/) does this without our Python code.
 4. Run the codecs on the original files. Only this step shows that the sizes in `results.json` are true.
 
 [Recompute a result](validate/recompute.md) has the commands for step 4, for the one update of the trial. For a round with all its tasks there is no single command yet.
