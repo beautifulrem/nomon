@@ -32,6 +32,7 @@ export function createReactions() {
 
   function release(point, now) {
     const { held } = hand;
+    hand.still = -1; // Let the ripple pass before the sundial rises again.
     water.push(point[0], point[1], 6, -mix(150, 30, Math.min(1, held * 2)));
     // At noon a click is a wrong byte: it stands, the light finds it, it goes.
     if (held < 0.35 && now.growth === 1 && now.elevation > 88 && now.hour < 14.5)

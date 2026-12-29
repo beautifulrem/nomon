@@ -11,7 +11,8 @@ const FRAG = `#version 300 es
 precision highp float;
 uniform highp sampler2D field;  // height of every stone
 uniform highp sampler2D blocks; // tallest and lowest stone in every ${BLOCK} x ${BLOCK} block
-uniform sampler2D around;       // r height from pit to top, g dark stone; blurred by its mips
+uniform highp sampler2D around; // r height, g dark stone, ba slope of the water
+uniform bool waves;
 uniform vec2 res;
 uniform vec3 eye, right, up, fwd;
 uniform vec3 sun, sunColor, skyColor, hazeColor;
@@ -76,9 +77,16 @@ vec3 look(vec2 frag, float seed){
     n = vec3(0, 1, 0);
   }
   vec3 p = eye + d * t;
+  vec3 normal = n;
+  if (waves && n.y > 0.) {
+    vec2 tilt = textureLod(around, p.xz / G, 0.).ba - 128. / 255.;
+    // A high sun flattens the light. Let the sloping faces catch more of the sky.
+    tilt *= 1. + 2.5 * sun.y;
+    normal = normalize(vec3(tilt.x, 1., tilt.y));
+  }
 
   // The sun is a disc, so a shadow softens with distance from what casts it.
-  float facing = max(dot(n, sun), 0.), lit = 0.;
+  float facing = max(dot(normal, sun), 0.), lit = 0.;
   if (facing > 0.) {
     vec3 side = normalize(cross(sun, vec3(0, 1, .01))), over = cross(side, sun);
     float turn = 6.2831853 * hash(frag + seed);
@@ -106,13 +114,14 @@ vec3 look(vec2 frag, float seed){
   vec3 bounce = sunColor * max(sun.y, 0.) * .10 * (1. - n.y);
   vec3 warm = vec3(0);
   vec3 l = lamp - p;
-  float away = length(l), glow = max(dot(n, l / away), 0.) * max(1. / (1. + away * away / 700.) - .05, 0.); // dark beyond 115 stones
+  float away = length(l), glow = max(dot(normal, l / away), 0.) * max(1. / (1. + away * away / 700.) - .05, 0.); // dark beyond 115 stones
   if (glow * lampColor.r > 0.) {
     vec3 ray = normalize(l / away + (vec3(hash(frag + seed), hash(frag.yx + seed), hash(frag + 9. + seed)) - .5) * .07), ns;
     float ts;
     if (!walk(p + n * .02, ray, 160, ts, ns) || ts > away) warm = lampColor * glow;
   }
   vec3 c = albedo * (warm + sunColor * facing * lit + skyColor * open * (.62 + .38 * n.y) + bounce);
+  if (waves) c = mix(c, skyColor * albedo, min(.5, length(normal - n) * sun.y * 1.3));
   return mix(c, hazeColor, 1. - exp(-max(t / far - 1.15, 0.) * .55));
 }
 
@@ -144,6 +153,16 @@ function rise(progress, when) {
   return 1 + t * t * ((OVERSHOOT + 1) * t + OVERSHOOT);
 }
 
+// Keep the outer texels flat. The two signed slopes share the height and shade texture.
+function slopes(around, wave) {
+  for (let z = 1; z < GRID - 1; z++) {
+    for (let i = z * GRID + 1, end = i + GRID - 2; i < end; i++) {
+      around[i * 4 + 2] = 128 + (wave[i - 1] - wave[i + 1]) * 192;
+      around[i * 4 + 3] = 128 + (wave[i - GRID] - wave[i + GRID]) * 192;
+    }
+  }
+}
+
 export function createRenderer(canvas) {
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" });
   if (!gl) return null;
@@ -156,17 +175,18 @@ export function createRenderer(canvas) {
   gl.bindVertexArray(gl.createVertexArray());
 
   const side = GRID / BLOCK;
-  const field = new Float32Array(GRID * GRID), blocks = new Float32Array(side * side * 2), around = new Uint8Array(GRID * GRID * 2);
+  const field = new Float32Array(GRID * GRID), blocks = new Float32Array(side * side * 2), around = new Uint8ClampedArray(GRID * GRID * 4);
+  around.fill(128);
   const uploads = [
     ["field", GRID, gl.R32F, gl.RED, gl.FLOAT, field, 1],
     ["blocks", side, gl.RG32F, gl.RG, gl.FLOAT, blocks, 1],
-    ["around", GRID, gl.RG8, gl.RG, gl.UNSIGNED_BYTE, around, 9],
+    ["around", GRID, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, around, 9],
   ].map(([name, size, internal, format, type, data, levels], unit) => {
     gl.activeTexture(gl.TEXTURE0 + unit);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
     gl.texStorage2D(gl.TEXTURE_2D, levels, internal, size, size);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, levels > 1 ? gl.LINEAR_MIPMAP_LINEAR : gl.NEAREST);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, levels > 1 ? gl.LINEAR : gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.uniform1i(at[name], unit);
@@ -189,7 +209,7 @@ export function createRenderer(canvas) {
       for (let b = 0; b < blocks.length; b += 2) { blocks[b] = -PIT; blocks[b + 1] = 1e3; }
       top = 0.5;
       for (let i = 0; i < field.length; i++) {
-        let h = 0, dark = 0;
+        let h = water.relief[i], dark = 0;
         for (const { scene, rises } of parts) {
           if (!scene[i * 4]) continue;
           const r = rises[scene[i * 4 + 1]];
@@ -197,16 +217,17 @@ export function createRenderer(canvas) {
           if (r > 0) dark = Math.max(dark, scene[i * 4 + 2]);
         }
         const x = i % GRID, z = (i / GRID) | 0;
-        if (water.live) h += water.surface[i];
         for (const p of posts) if (Math.abs(x + 0.5 - p.x) < p.half && Math.abs(z + 0.5 - p.z) < p.half) h += p.height;
         field[i] = h = Math.max(h, -PIT);
-        around[i * 2 + 1] = dark;
+        around[i * 4 + 1] = dark;
         const b = (((z / BLOCK) | 0) * side + ((x / BLOCK) | 0)) * 2;
         if (h > blocks[b]) blocks[b] = h;
         if (h < blocks[b + 1]) blocks[b + 1] = h;
         if (h > top) top = h;
       }
-      for (let i = 0; i < field.length; i++) around[i * 2] = ((field[i] + PIT) / (top + PIT)) * 255;
+      for (let i = 0; i < field.length; i++) around[i * 4] = Math.floor(((field[i] + PIT) / (top + PIT)) * 255);
+      gl.uniform1i(at.waves, water.live);
+      if (water.live) slopes(around, water.surface);
       uploads.forEach((upload) => upload());
     },
     draw(uniforms) {

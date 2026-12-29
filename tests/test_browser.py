@@ -321,6 +321,30 @@ process.exit(0);
     assert after == [[True, True], True, True, 0, 0]
 
 
+def test_a_ripple_travels_outward_and_fades_before_the_field_sleeps():
+    script = """
+import { createWater } from "./src/hand.js";
+import { GRID } from "./src/render.js";
+const water = createWater(), mid = GRID / 2, start = mid * GRID + mid;
+water.push(mid, mid, 6, -150);
+const frames = [];
+for (let i = 1; i <= 240 && water.live; i++) {
+  water.step(1 / 60);
+  const line = water.surface.slice(start, start + mid);
+  const peak = Math.max(...line.map(Math.abs));
+  frames.push([Math.min(...line), Math.max(...line), line.findIndex(v => Math.abs(v) === peak), peak]);
+}
+console.log(JSON.stringify([frames, water.live, water.surface.some(Boolean)]));
+"""
+    frames, live, raised = run(script, None)
+    trough, crest, first, _ = frames[11]
+    assert trough < 0 < crest
+    assert first < frames[23][2] < frames[35][2]
+    assert 0 < frames[59][3] < frames[35][3]
+    assert max(row[3] for row in frames[-6:]) < 0.03
+    assert not live and not raised
+
+
 def test_canvas_noise_leaves_the_ground_and_each_step_flat():
     script = """
 import { GRID } from "./src/render.js";

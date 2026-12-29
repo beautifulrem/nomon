@@ -3,23 +3,18 @@
 import { GRID, PIT } from "./render.js";
 
 const CELL = 2, SIDE = GRID / CELL;
-const STEP = 1 / 120, SPEED = 44, PULL = 26, DRAG = 2.1, HEAL = 0.965, EDGE = 9, TERRACE = 1.1;
+const STEP = 1 / 120, SPEED = 34, PULL = 26, DRAG = 2.6, HEAL = 0.965, EDGE = 18;
+const QUIET = 0.01, TRAIL_MIN = 0.3;
 
 export const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
-// The first terrace is half a step: under a low sun even that throws a clear shadow.
-const terrace = (h) => {
-  const steps = Math.abs(h) / TERRACE;
-  return steps < 0.3 ? 0 : Math.sign(h) * TERRACE * (steps < 0.9 ? 0.45 : Math.round(steps));
-};
-
 export function createWater() {
   const height = new Float32Array(SIDE * SIDE), speed = new Float32Array(SIDE * SIDE), trail = new Float32Array(SIDE * SIDE);
-  const surface = new Float32Array(GRID * GRID);
+  const surface = new Float32Array(GRID * GRID), relief = new Float32Array(GRID * GRID);
   // Waves die before the rim, so the field never shows where it ends.
   const calm = Float32Array.from(height, (_, i) => {
     const x = i % SIDE, z = (i / SIDE) | 0, rim = Math.min(x, z, SIDE - 1 - x, SIDE - 1 - z);
-    return rim < 1 ? 0 : Math.exp(-STEP * (DRAG + 14 * Math.max(0, 1 - rim / EDGE)));
+    return Math.exp(-STEP * 36 * Math.max(0, 1 - rim / EDGE) ** 2);
   });
   let left = 0;
 
@@ -30,23 +25,26 @@ export function createWater() {
         act(j * SIDE + i, Math.exp(-((i - cx) ** 2 + (j - cz) ** 2) / (r * r)));
   }
 
-  // The height of every stone: waves in terraces, and over them the trail of the hand.
   // Waves spread; the trail stays where it was drawn and heals.
   function settle() {
     for (let i = 0; i < surface.length; i++) {
       const fx = clamp(((i % GRID) + 0.5) / CELL - 0.5, 0, SIDE - 1.001), fz = clamp((((i / GRID) | 0) + 0.5) / CELL - 0.5, 0, SIDE - 1.001);
       const k = (fz | 0) * SIDE + (fx | 0), u = fx % 1, v = fz % 1;
       const at = (a) => (a[k] * (1 - u) + a[k + 1] * u) * (1 - v) + (a[k + SIDE] * (1 - u) + a[k + SIDE + 1] * u) * v;
-      const line = at(trail);
-      surface[i] = terrace(at(height)) + (line < 0.3 ? 0 : line < 0.75 ? 0.45 : 0.9);
+      const h = at(height), line = at(trail);
+      // Small waves tilt the light. Only deep presses need vertical stone faces.
+      surface[i] = h;
+      relief[i] = h * clamp((h * h - 1) / 15, 0, 1) + (line < TRAIL_MIN ? 0 : line < 0.75 ? 0.45 : 0.9);
     }
   }
 
   return {
     surface,
+    relief,
     live: false,
     push(x, z, radius, amount) {
-      around(x, z, radius, (i, near) => (speed[i] += amount * near));
+      // Balance the dip with a wider rim of displaced water.
+      around(x, z, radius, (i, near) => (speed[i] += amount * near * (2 * near - 1)));
       this.live = true;
     },
     draw(x, z, radius, amount) {
@@ -67,21 +65,24 @@ export function createWater() {
     step(seconds) {
       if (!this.live) return;
       let most = Infinity;
-      for (left = Math.min(left + seconds, 5 * STEP); left >= STEP; left -= STEP) {
+      for (left = Math.min(left + seconds, 12 * STEP); left >= STEP; left -= STEP) {
         most = 0;
         for (let j = 1; j < SIDE - 1; j++)
           for (let i = j * SIDE + 1, end = i + SIDE - 2; i < end; i++) {
             const h = height[i];
-            const slope = height[i - 1] + height[i + 1] + height[i - SIDE] + height[i + SIDE] - 4 * h;
-            speed[i] = (speed[i] + (SPEED * SPEED * slope - PULL * h) * STEP) * calm[i];
+            // Include diagonal neighbours so the rings stay round as they spread.
+            const cross = height[i - 1] + height[i + 1] + height[i - SIDE] + height[i + SIDE];
+            const corners = height[i - SIDE - 1] + height[i - SIDE + 1] + height[i + SIDE - 1] + height[i + SIDE + 1];
+            const slope = (4 * cross + corners - 20 * h) / 6;
+            speed[i] = (speed[i] + (SPEED * SPEED * slope - PULL * h - DRAG * speed[i]) * STEP) * calm[i];
           }
         for (let i = 0; i < height.length; i++) {
           trail[i] *= HEAL;
-          height[i] = clamp(height[i] + speed[i] * STEP, -PIT, 16);
-          most = Math.max(most, Math.abs(height[i]), Math.abs(speed[i]) * 0.1, trail[i]);
+          height[i] = clamp((height[i] + speed[i] * STEP) * calm[i], -PIT, 16);
+          most = Math.max(most, Math.abs(height[i]), Math.abs(speed[i]) * 0.1, trail[i] * (QUIET / TRAIL_MIN));
         }
       }
-      if (most < 0.3) {
+      if (most < QUIET) {
         height.fill(0);
         speed.fill(0);
         trail.fill(0);
