@@ -321,6 +321,27 @@ process.exit(0);
     assert after == [[True, True], True, True, 0, 0]
 
 
+def test_canvas_noise_leaves_the_ground_flat():
+    script = """
+import { build, SCENES } from "./src/scenes.js";
+globalThis.Path2D = class {};
+globalThis.OffscreenCanvas = class {
+  getContext() { return this; }
+  fillRect(x, y) { if (x === 0 && y === 0) this.covered = true; }
+  fill() {}
+  setTransform() {}
+  resetTransform() {}
+  getImageData() {
+    // A stray red bit on bare ground, then the low bar of the night mark.
+    return { data: new Uint8ClampedArray([1, 0, 0, this.covered ? 255 : 0, 5, 0, 255, 255]) };
+  }
+};
+const mark = build(false)[SCENES.indexOf("mark")];
+console.log(JSON.stringify([mark[0], mark[4], mark[6]]));
+"""
+    assert run(script, None) == [0, 5, 255]
+
+
 def test_words_on_the_home_page_have_a_ground_that_holds():
     """WCAG 2.2, 1.4.3: 4.5 to 1 at every hour, also where the ink turns from dark to light and a shadow passes."""
     script = """

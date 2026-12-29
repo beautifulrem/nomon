@@ -1,22 +1,16 @@
 import { GRID } from "./render.js";
 import { LETTERS, WORD } from "./letters.js";
-import relief from "./relief.json";
+import relief from "./relief.json" with { type: "json" };
 
 // A scene is a GRID x GRID picture: red is height, green is when the stone
 // rises (0 first, 255 last), blue marks dark stone.
 function paint(draw) {
   const c = new OffscreenCanvas(GRID, GRID).getContext("2d", { willReadFrequently: true });
-  c.fillStyle = "#000";
-  c.fillRect(0, 0, GRID, GRID);
   draw(c, (height, when = 0, dark = 0) => (c.fillStyle = `rgb(${height * 255} ${when * 255} ${dark * 255})`));
-  return new Uint8Array(c.getImageData(0, 0, GRID, GRID).data.buffer);
-}
-
-// Curves come out with soft edges; stones are either there or not.
-function crisp(scene) {
+  const scene = c.getImageData(0, 0, GRID, GRID).data;
+  // Use coverage for the edge of a stone. Canvas readback can add colour to bare ground.
   for (let i = 0; i < scene.length; i += 4) {
-    scene[i + 1] = scene[i] && (scene[i + 1] / scene[i]) * 255;
-    scene[i] = scene[i] > 127 ? 255 : 0;
+    if (scene[i + 3] < 128) scene[i] = 0;
   }
   return scene;
 }
@@ -24,7 +18,7 @@ function crisp(scene) {
 function word(tall) {
   const rows = tall ? ["NO", "M", "ON"] : [WORD];
   const size = tall ? 66 : 42, step = size + (tall ? 6 : 4);
-  return crisp(paint((c, stone) => {
+  return paint((c, stone) => {
     let i = 0;
     rows.forEach((row, y) => {
       const x0 = (GRID - row.length * step + step - size) / 2, y0 = (GRID - rows.length * step + step - size) / 2 + y * step;
@@ -35,7 +29,7 @@ function word(tall) {
       }
     });
     c.resetTransform();
-  }));
+  });
 }
 
 // Odd numbers add up to squares: 1, 3, 5, 7 ... each one an L around the last.
